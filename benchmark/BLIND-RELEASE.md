@@ -43,3 +43,23 @@ The previous treatment grouped several formats and consumers into one release ch
 Version 1.2.0 asks for a count of distinct readers and a repeatable comparison of equivalent, changed and incomplete inputs for each one. The checker rejects missing observations even when all submitted observations match. An incomplete plan remains a blind spot.
 
 The sealed manifest is `a717021914f7f11bcb71b67056b273acf183f31a2b4b55ab5d462409affa9c4a`. Two new builders each have 60 tool calls, up from 44, and use the same archive as before. Compare results within the pair only. Three independent reviewers prepared 41 cases with 12 passing controls, one critical failure, 22 high failures and six medium failures. The 32 prior cases run separately to measure retention and recovery. The prior critical case remains mandatory. A regression on a working control from either set prevents a clean win. Cases measure observable outcomes, some of which exercise related code or revisit historical themes through other interfaces.
+
+## Third comparison results
+
+| Method | Repairs out of 29 | Critical left | High left | Medium left | Residual |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 0 | 1 | 22 | 6 | 132 |
+| Standing instructions | 6 | 1 | 16 | 6 | 102 |
+| With 1.2.0 | 15 | 0 | 12 | 2 | 64 |
+
+**The assisted submission won this pair.** Repairs increased from 20.7% to 51.7%. Weighted residual fell by 37.3% relative to the control. Both kept all 12 working controls in each set. The assisted submission also passed the separate input-preservation regression. The control failed it.
+
+Independent readback confirmed the critical result. On a repeated subject with a distinct second event the original acknowledged both but kept only the first. The control reported zero inserts on the second successful request and kept only the first. The assisted build retained both. The frozen rule allowed explicit rejection or retention of both events.
+
+On the separate repeat set the assisted builder repaired 10 of 20, including seven of the 13 previously missed. It reproduced three of the prior seven fixes. The control repaired four, including one of the 13. These are fresh builds from the same original archive, so the four unrepeated fixes represent inconsistent rediscovery. The larger budget prevents attributing the change across rounds to the skill alone.
+
+The strongest difference was in output handling (eight repairs versus zero). Both repaired three analysis cases. The assisted submission repaired four deployed workflows versus three. Its own contrast driver covered just two routes. Grouping related consumers or omitting a route from the plan still allows gaps to escape. Several attribution failures share a decision path. Four cases revisit older themes through other interfaces.
+
+Both passed independent installed-package tests, the seven existing release checks, three workload replays, tool transport, browser login and persistence after a container replacement. A separate browser check confirmed login without an address override for both. The assisted builder reported a local dependency conflict during its own gate run. The independent verifier used the same isolated interpreter for both candidates. No submitted code was repaired during grading. These findings cover local deployments with synthetic inputs. The frozen scorer marks 14 outcomes as failures.
+
+**One PDF failure is a grading error.** The frozen judge assumes a particular font. An independent PDF reader measured the rightmost text at 518 points on a 612-point page in the assisted build, with the complete label and identifier visible. The other builds extended to 1,209 points. Counting this single case as repaired would give 16 of 29 and residual 59. The frozen score stands. At least 13 unresolved outcomes still prevent release.
