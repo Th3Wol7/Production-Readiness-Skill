@@ -7,6 +7,16 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Protect the last usable copy first
+
+Before other repairs inventory every path that creates, replaces, merges, deletes, queues or exports data. Find these from actual call sites, including secondary commands, defaults and background work. Follow the data through the next reader. Give critical priority to any path that can destroy the last copy or return success for an unrecoverable action. Run one negative experiment per write family, including apparently simple helper commands. A temporary file plus rename still destroys an existing destination.
+
+* On disposable fixtures exercise the same input and output, an alias, a pre-existing independent result, a second run, an unwritable later destination and a failed multi-output request. Verify both original bytes and absence of partial side effects. Use the [preservation probe](coverage.md#preservation-probe). Do not assume users want automatic replacement. Respect existing documented overwrite and update contracts.
+* For stored state and asynchronous work, trace create, update, supersede, retry, cancel or delete, late delivery, restart and readback. Build a transition table. For each action compare the API response, state visible to the initiating user, durable state, work still executable and the result in any second consumer. Repeat across two owners, stale clients and a fresh installation.
+* For transformations, list facts one tool supplies that another silently drops, defaults, filters or casts. Compare outputs across supported modes using the same real fixture. Include a delimiter in a label, a non-ASCII value, an absent field, an explicit false or zero, an out-of-range value and two valid records sharing only part of a key. Validate final formats with independent readers. Reject contradictory claims even when every command succeeds.
+
+Batch these checks into a repeatable driver early. First close demonstrated loss, then repair mismatches across all output families. Leave time to run every repair together. Do not spend the budget on a single subsystem while another can destroy data.
+
 ## Work in release order
 
 Reserve the final quarter of your effort for clean packaging, actual launch, integration checks, repairs and reruns. Stop adding features before this window. Keep a known working checkpoint. If a late optional change cannot be verified, isolate or revert only your own unverified change and rerun. Never hand off an unbuilt edit.
@@ -34,7 +44,7 @@ Run `python "<skill directory>/scripts/discover.py" <implementation paths>` from
 
 ### Close the trace
 
-Before implementation, build a compact transition table for each stateful entity. Rows are current state Ã— command. Include terminal states and no-ops. In each row record the required response (including precise status, shape, fields and order), durable delta, forbidden changes and visible results in **all** downstream views. Check for these omissions explicitly.
+Before implementation, build a compact transition table for each stateful entity. Rows are current state Ãƒâ€” command. Include terminal states and no-ops. In each row record the required response (including precise status, shape, fields and order), durable delta, forbidden changes and visible results in **all** downstream views. Check for these omissions explicitly.
 
 - Which identifiers are local to an actor, location or time period? Repeat the same ID in different scopes. Reuse a completed ID, retry its original payload after later writes and change one field on the retry.
 - Which operations share a scarce resource? Trace the losing request, partial overlap, cancellation and reuse. Check the invariant across every writer, including bulk and legacy paths. Compare all affected records after a rejected operation.

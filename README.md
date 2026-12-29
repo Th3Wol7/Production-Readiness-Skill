@@ -36,6 +36,10 @@ Alternatively copy the entire `skills/production-readiness` folder into a skill 
 
 Reinstalling identical files is safe. To upgrade, move the old installation outside the search path, pull the reviewed version and reinstall. To uninstall, remove the installed folder and any instruction you added.
 
+## Check for destructive writes
+
+Use the [preservation probe](skills/production-readiness/coverage.md#preservation-probe) on disposable fixtures to verify existing files after success and rejection. It detects changes after execution and cannot prevent or reverse them.
+
 ## Verify the final build
 
 Run the [final build check](skills/production-readiness/coverage.md#release-proof) with the exact release command. It rejects a failed build and invalidates a successful result after a source change. A successful command still needs evidence from the deployed artifact.
@@ -94,6 +98,8 @@ For records that must survive a handoff, start with distinct facts that share a 
 ```sh
 python /path/to/scripts/handoffs.py expected.json first.json retry.json reopened.json --key order
 ```
+
+The [blind release comparisons](benchmark/BLIND-RELEASE.md) record wins and losses against the same engineering instructions.
 
 See the [whole-application trial](benchmark/WHOLE-APPLICATION.md) for the comparison against standing engineering instructions and the limits of that evidence.
 

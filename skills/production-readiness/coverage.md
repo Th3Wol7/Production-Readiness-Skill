@@ -60,3 +60,14 @@ python /path/to/scripts/finish.py verify -- python tests/release.py
 ```
 
 Use a single writer in a disposable checkout. Keep generated files and evidence outside the tree. Ignore .readiness/release.sha256 in version control. Avoid secrets on the command line. A failed run removes the previous receipt. Verification compares source, contract, helper, working directory and command arguments. It cannot establish what a command did, detect a dishonest receipt, inspect ignored dependency directories or verify an external service. Pin dependencies, compare deployed image identity and check real observations separately. On environments without command execution, report the barrier as unverified.
+
+## Preservation probe
+
+Run only on synthetic copies in a disposable folder. This command executes the program and checks results afterward. It cannot prevent writes or restore data.
+
+```sh
+python /path/to/scripts/preserve.py --keep source.json --exit 0 -- tool export source.json new.txt
+python /path/to/scripts/preserve.py --keep source.json --keep prior.txt --exit 2 -- tool export source.json prior.txt
+```
+
+Use the documented exit status and assert the precise error independently. Check that the first command actually produced readable output. Exercise aliases separately. Compare store state through independent queries. This probe covers the bytes of named regular files only. It does not detect temporary changes, permissions, other files or unrelated side effects.

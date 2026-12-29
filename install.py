@@ -11,6 +11,7 @@ FILES = (
     "coverage.md",
     "scripts/gate.py",
     "scripts/finish.py",
+    "scripts/preserve.py",
     "scripts/discover.py",
     "scripts/handoffs.py",
 )
