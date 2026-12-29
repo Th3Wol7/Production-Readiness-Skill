@@ -14,11 +14,16 @@ def install(parent):
     parent.mkdir(parents=True, exist_ok=True)
     target = parent / SOURCE.name
     if target.exists():
-        if all((target / f).is_file() and
-               (target / f).read_bytes() == (SOURCE / f).read_bytes() for f in FILES):
+        if all(
+            (target / f).is_file()
+            and (target / f).read_bytes() == (SOURCE / f).read_bytes()
+            for f in FILES
+        ):
             print("Already installed:", target)
             return
-        raise SystemExit(f"Move the existing installation aside before upgrading: {target}")
+        raise SystemExit(
+            f"Move the existing installation aside before upgrading: {target}"
+        )
     with TemporaryDirectory(dir=parent) as temp:
         stage = Path(temp) / SOURCE.name
         (stage / "scripts").mkdir(parents=True)

@@ -1,13 +1,22 @@
 """Additional failures discovered during independent review."""
 
-from pathlib import Path
 import subprocess
 import sys
 import unittest
+from pathlib import Path
+
 import test_gate
 
 
 class Regressions(test_gate.Acceptance):
+    def test_missing_or_repeated_probe(self):
+        self.checks[0]["argv"] = [sys.executable, "--version"]
+        self.save()
+        self.invoke("freeze", False)
+        self.checks[0]["argv"] = self.checks[1]["argv"]
+        self.save()
+        self.invoke("freeze", False)
+
     def test_excluded_probe(self):
         (self.plan.parent / "probe.py").write_text("raise SystemExit(0)")
         self.checks[0]["argv"][1] = ".readiness/probe.py"
@@ -34,7 +43,9 @@ class Regressions(test_gate.Acceptance):
         subprocess.run(args, check=True)
         skill = self.root / "production-readiness/SKILL.md"
         skill.write_text("local")
-        self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+        self.assertNotEqual(
+            subprocess.run(args, check=False, capture_output=True).returncode, 0
+        )
         self.assertEqual(skill.read_text(), "local")
 
 

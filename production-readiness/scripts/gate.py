@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import stat
 import subprocess
@@ -12,6 +11,7 @@ import sys
 import tempfile
 import time
 import uuid
+from pathlib import Path
 
 STATE = Path(".readiness")
 PLAN = STATE / "plan.json"
@@ -19,8 +19,15 @@ LOCK = STATE / "lock.json"
 REPORT = STATE / "evidence.json"
 SEAL = STATE / "evidence.sha256"
 AREAS = ("journey", "data", "access", "failure", "operations", "release")
-IGNORED = {".git", "node_modules", ".venv", "__pycache__", ".pytest_cache",
-           ".mypy_cache", ".ruff_cache"}
+IGNORED = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+}
 
 
 def require(condition, message):
@@ -40,11 +47,16 @@ def digest(data):
 
 def check_path(path):
     info = path.lstat()
-    require(not stat.S_ISLNK(info.st_mode) and
-            getattr(info, "st_reparse_tag", 0) != getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1),
-            f"Unsupported link: {path}")
-    require(stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
-            f"Unsupported file: {path}")
+    require(
+        not stat.S_ISLNK(info.st_mode)
+        and getattr(info, "st_reparse_tag", 0)
+        != getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1),
+        f"Unsupported link: {path}",
+    )
+    require(
+        stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode),
+        f"Unsupported file: {path}",
+    )
 
 
 def snapshot():
@@ -73,29 +85,59 @@ def snapshot():
 def contract():
     raw = PLAN.read_bytes()
     plan = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
-    require(isinstance(plan, dict) and set(plan) == {"checks"} and
-            isinstance(plan["checks"], list), "Expected a checks array")
+    require(
+        isinstance(plan, dict)
+        and set(plan) == {"checks"}
+        and isinstance(plan["checks"], list),
+        "Expected a checks array",
+    )
+    commands = set()
     ids = set()
     areas = set()
     for c in plan["checks"]:
-        require(isinstance(c, dict) and set(c) == {"id", "area", "expect", "argv"},
-                "Check fields must be id, area, expect, argv")
+        require(
+            isinstance(c, dict) and set(c) == {"id", "area", "expect", "argv"},
+            "Check fields must be id, area, expect, argv",
+        )
         name, area, expect, argv = c["id"], c["area"], c["expect"], c["argv"]
-        require(isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_.-]+", name)
-                and name.casefold() not in ids, f"Invalid or repeated id: {name}")
-        require(area in AREAS and isinstance(expect, str) and expect.strip(),
-                f"{name}: invalid area or missing expectation")
-        require(isinstance(argv, list) and argv and all(
-            isinstance(arg, str) and arg.strip() and "\0" not in arg for arg in argv
-        ), f"{name}: supply an argument array")
-        require(Path(argv[0]).stem.lower() not in {"true", "echo", "exit", "printf"}
-                and not any(x.lower() in {"-c", "-command", "/c", "-e", "--eval"}
-                            for x in argv), f"{name}: use a reviewable probe file")
+        require(
+            isinstance(name, str)
+            and re.fullmatch(r"[a-zA-Z0-9_.-]+", name)
+            and name.casefold() not in ids,
+            f"Invalid or repeated id: {name}",
+        )
+        require(
+            area in AREAS and isinstance(expect, str) and expect.strip(),
+            f"{name}: invalid area or missing expectation",
+        )
+        require(
+            isinstance(argv, list)
+            and argv
+            and all(
+                isinstance(arg, str) and arg.strip() and "\0" not in arg for arg in argv
+            ),
+            f"{name}: supply an argument array",
+        )
+        require(
+            Path(argv[0]).stem.lower() not in {"true", "echo", "exit", "printf"}
+            and not any(
+                x.lower() in {"-c", "-command", "/c", "-e", "--eval"} for x in argv
+            ),
+            f"{name}: use a reviewable probe file",
+        )
+        require(tuple(argv) not in commands, f"{name}: duplicate probe command")
+        commands.add(tuple(argv))
+        has_probe = False
         for arg in argv[1:]:
             if not arg.startswith("-") and Path(arg).is_file():
-                path = Path(arg).resolve().relative_to(Path.cwd())
-                require(path.parts[0] != STATE.name and not IGNORED.intersection(path.parts),
-                        f"{name}: keep probe files in the project source tree")
+                has_probe = True
+                path = Path(arg).resolve().relative_to(Path.cwd().resolve())
+                require(
+                    path.parts[0] != STATE.name
+                    and not IGNORED.intersection(path.parts),
+                    f"{name}: keep probe files in the project source tree",
+                )
+        require(has_probe, f"{name}: pass a versioned probe file as an argument")
         ids.add(name.casefold())
         areas.add(area)
     require(areas == set(AREAS), f"Missing areas: {sorted(set(AREAS) - areas)}")
@@ -106,15 +148,26 @@ def probe(check):
     started = time.time()
     with tempfile.TemporaryFile() as log:
         try:
-            code = subprocess.run(check["argv"], stdin=subprocess.DEVNULL, stdout=log,
-                                  stderr=subprocess.STDOUT, timeout=300).returncode
+            code = subprocess.run(
+                check["argv"],
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=False,
+                timeout=300,
+            ).returncode
             log.seek(max(0, log.tell() - 2048))
             tail = log.read(2048).decode("utf-8", "replace")
         except (OSError, subprocess.TimeoutExpired) as exc:
             code, tail = None, str(exc)
     print(check["id"], "PASS" if code == 0 else f"FAILED ({code})", flush=True)
-    return {"id": check["id"], "exit": code, "started": started,
-            "finished": time.time(), "tail": tail}
+    return {
+        "id": check["id"],
+        "exit": code,
+        "started": started,
+        "finished": time.time(),
+        "tail": tail,
+    }
 
 
 def create(path, payload):
@@ -126,9 +179,15 @@ def create(path, payload):
 def main(action):
     if action == "init":
         STATE.mkdir(mode=0o700)
-        create(PLAN, {"checks": [{"id": area, "area": area,
-                                  "expect": f"Verify {area} behavior", "argv": []}
-                                 for area in AREAS]})
+        create(
+            PLAN,
+            {
+                "checks": [
+                    {"id": area, "area": area, "expect": "", "argv": []}
+                    for area in AREAS
+                ]
+            },
+        )
         print(f"Review and complete {PLAN} before freezing")
         return
 
@@ -156,15 +215,24 @@ def evaluate(action):
 
     raw = LOCK.read_bytes()
     lock = json.loads(raw, object_pairs_hook=unique_keys)
-    require(lock["plan"] == fingerprint and uuid.UUID(lock["generation"]).version == 4,
-            "Plan differs from frozen contract")
-    context = {"lock": digest(raw), "source": snapshot(), "root": str(Path.cwd()),
-               "gate": digest(Path(__file__).read_bytes())}
+    require(
+        lock["plan"] == fingerprint and uuid.UUID(lock["generation"]).version == 4,
+        "Plan differs from frozen contract",
+    )
+    context = {
+        "lock": digest(raw),
+        "source": snapshot(),
+        "root": str(Path.cwd().resolve()),
+        "gate": digest(Path(__file__).read_bytes()),
+    }
     if action == "run":
         results = [probe(c) for c in checks]
-        require(snapshot() == context["source"] and raw == LOCK.read_bytes()
-                and digest(PLAN.read_bytes()) == fingerprint,
-                "Files changed during run. Keep generated artifacts outside the tree")
+        require(
+            snapshot() == context["source"]
+            and raw == LOCK.read_bytes()
+            and digest(PLAN.read_bytes()) == fingerprint,
+            "Files changed during run. Keep generated artifacts outside the tree",
+        )
         create(REPORT, {**context, "results": results})
         with SEAL.open("x", encoding="ascii") as stream:
             stream.write(digest(REPORT.read_bytes()))
@@ -177,9 +245,13 @@ def evaluate(action):
     require(len(results) == len(checks), "Incomplete evidence")
     now = time.time()
     for c, row in zip(checks, results):
-        require(row["id"] == c["id"] and type(row["exit"]) is int and row["exit"] == 0
-                and now - 86400 <= row["started"] <= row["finished"] <= now,
-                f"{c['id']}: failed or stale evidence. Inspect {REPORT}")
+        require(
+            row["id"] == c["id"]
+            and type(row["exit"]) is int
+            and row["exit"] == 0
+            and now - 86400 <= row["started"] <= row["finished"] <= now,
+            f"{c['id']}: failed or stale evidence. Inspect {REPORT}",
+        )
     print(f"PASS: {len(results)} frozen checks verified")
 
 
@@ -188,5 +260,12 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("init", "freeze", "run", "verify"))
     try:
         main(parser.parse_args().action)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as error:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        RecursionError,
+    ) as error:
         sys.exit(f"BLOCKED: {error}")
