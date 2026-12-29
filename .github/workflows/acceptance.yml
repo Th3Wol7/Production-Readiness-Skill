@@ -1,0 +1,20 @@
+name: Acceptance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python benchmark/regressions.py
+      - run: python benchmark/adversary.py production-readiness/scripts/gate.py
+      - run: python install.py .test-skills
+      - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py

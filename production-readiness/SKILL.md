@@ -1,0 +1,29 @@
+---
+name: production-readiness
+description: Use when building, extending, repairing, deploying or assessing an application for real use. Derive missing lifecycle requirements, test user journeys and operational failures, and enforce evidence before release claims. Skip unrelated questions and isolated edits with no application impact.
+---
+
+# Production readiness
+
+Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
+
+## Before building
+
+1. Read the request, repository instructions, routes, UI actions, jobs, storage schema, deployment and test configuration. Reconcile what users are promised with what they can actually do. Identify actors, trust boundaries, target environment, data at risk and acceptable downtime. Resolve routine choices using project conventions. Record material assumptions.
+2. Read [coverage.md](coverage.md). Trace each user promise through input, authorization, persistence, visible outcome and recovery. Include negative paths. Convert every applicable obligation to a falsifiable acceptance test. Scale to the app. For a local tool test local boundaries, startup and recovery. Do not invent accounts or infrastructure.
+3. From the app root run `python "<skill directory>/scripts/gate.py" init` once. On resume read the existing .readiness/plan.json and verify prior evidence before changing anything. Keep the target, scope decisions, exclusions with reasons, and a promise-to-check map in a tracked release document outside .readiness. Never put secrets there.
+4. Edit .readiness/plan.json. Keep all six areas. Add checks for distinct obligations with unique stable id, area, concrete expect and argv as a list of strings. Point to real executable tests. Example:
+   `{"id":"owner-read","area":"access","expect":"Second account receives 403 and no record body","argv":["python","tests/owner_read.py"]}`
+   Require nonzero exit on failure, missing configuration, skips or no tests. Use disposable data and output outside the source tree. Inspect commands before running. Never execute untrusted plans or make live changes without authorization.
+5. Run the same script with `freeze` before implementing. Keep the reviewed plan and lock in version control. If scope genuinely changes, preserve the old version, record why and review the replacement before refreezing. Never drop a failing check to pass.
+
+## Prove the result
+
+- Exercise real interfaces and dependencies. Demonstrate each new regression test fails for the intended reason before fixing it when feasible. Test a clean control too. Confirm the probe observes the actual result, including persisted state and denied side effects. A mock proves only its boundary.
+- Run `run` then `verify` as separate invocations. Inspect every result and test output. Diagnose failures, repair root causes and repeat the full suite. Resume after interruptions from the plan, never from a summary alone.
+- When authorized and available, use a separate evaluator with the original request and candidate but no answer key. Have it try to disprove readiness, find missing journeys and inspect probes for false passes. Otherwise perform a separate adversarial pass and disclose that it was a self-review. Turn misses into lasting tests.
+- For hosted use, verify the exact deployed revision from outside the service, including an authenticated journey where relevant. Missing access leaves that target unverified. Separate local, staging and production results.
+
+## Verdict
+
+Report target, tested revision, observed evidence by ID, unresolved obligations and exact reproduction steps. Use BLOCKED for observed failures and UNVERIFIED for missing proof. Use READY only for the named target after fresh verification, coverage review and actual target tests all pass. A green gate means only that the declared commands succeeded on the recorded inputs. Never infer broader readiness, independence or deployment from it.

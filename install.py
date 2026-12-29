@@ -1,0 +1,35 @@
+"""Install a standalone skill into one or more user skill directories."""
+
+import argparse
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+
+SOURCE = Path(__file__).resolve().parent / "production-readiness"
+FILES = ("SKILL.md", "coverage.md", "scripts/gate.py")
+
+
+def install(parent):
+    parent = parent.expanduser().resolve()
+    parent.mkdir(parents=True, exist_ok=True)
+    target = parent / SOURCE.name
+    if target.exists():
+        if all((target / f).is_file() and
+               (target / f).read_bytes() == (SOURCE / f).read_bytes() for f in FILES):
+            print("Already installed:", target)
+            return
+        raise SystemExit(f"Move the existing installation aside before upgrading: {target}")
+    with TemporaryDirectory(dir=parent) as temp:
+        stage = Path(temp) / SOURCE.name
+        (stage / "scripts").mkdir(parents=True)
+        for name in FILES:
+            copyfile(SOURCE / name, stage / name)
+        stage.rename(target)
+    print("Installed:", target)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directories", nargs="+", type=Path)
+    for directory in parser.parse_args().directories:
+        install(directory)
