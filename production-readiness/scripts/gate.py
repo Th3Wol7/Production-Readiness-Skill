@@ -82,6 +82,20 @@ def snapshot():
     return tree.hexdigest()
 
 
+def canonical(value):
+    return json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
+def matches(check, output):
+    if "cases" not in check:
+        return True
+    try:
+        observed = json.loads(output, object_pairs_hook=unique_keys)
+        return canonical(observed) == canonical(check["cases"])
+    except (ValueError, RecursionError):
+        return False
+
+
 def contract():
     raw = PLAN.read_bytes()
     plan = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
@@ -96,8 +110,9 @@ def contract():
     areas = set()
     for c in plan["checks"]:
         require(
-            isinstance(c, dict) and set(c) == {"id", "area", "expect", "argv"},
-            "Check fields must be id, area, expect, argv",
+            isinstance(c, dict)
+            and set(c) - {"cases"} == {"id", "area", "expect", "argv"},
+            "Use id, area, expect, argv and optional cases",
         )
         name, area, expect, argv = c["id"], c["area"], c["expect"], c["argv"]
         require(
@@ -125,6 +140,14 @@ def contract():
             ),
             f"{name}: use a reviewable probe file",
         )
+        if "cases" in c:
+            cases = c["cases"]
+            require(
+                isinstance(cases, dict)
+                and all(k.strip() for k in cases)
+                and len({canonical(v) for v in cases.values()}) >= 2,
+                f"{name}: provide two or more named cases with different expected outcomes",
+            )
         require(tuple(argv) not in commands, f"{name}: duplicate probe command")
         commands.add(tuple(argv))
         has_probe = False
@@ -156,11 +179,20 @@ def probe(check):
                 check=False,
                 timeout=300,
             ).returncode
-            log.seek(max(0, log.tell() - 2048))
-            tail = log.read(2048).decode("utf-8", "replace")
-        except (OSError, subprocess.TimeoutExpired) as exc:
+            size = log.tell()
+            if "cases" in check and size > 2048:
+                tail = "Decision output exceeded 2048 bytes"
+            else:
+                log.seek(max(0, size - 2048))
+                tail = log.read(2048).decode(
+                    "utf-8", "strict" if "cases" in check else "replace"
+                )
+        except (OSError, UnicodeDecodeError, subprocess.TimeoutExpired) as exc:
             code, tail = None, str(exc)
-    print(check["id"], "PASS" if code == 0 else f"FAILED ({code})", flush=True)
+    status = f"FAILED ({code})"
+    if code == 0:
+        status = "PASS" if matches(check, tail) else "FAILED (decision mismatch)"
+    print(check["id"], status, flush=True)
     return {
         "id": check["id"],
         "exit": code,
@@ -176,7 +208,7 @@ def create(path, payload):
         stream.write("\n")
 
 
-def main(action):
+def main(action, decisions):
     if action == "init":
         STATE.mkdir(mode=0o700)
         create(
@@ -195,12 +227,12 @@ def main(action):
     marker = STATE / "running"
     marker.mkdir()
     try:
-        evaluate(action)
+        evaluate(action, decisions)
     finally:
         marker.rmdir()
 
 
-def evaluate(action):
+def evaluate(action, decisions):
     for path in (PLAN, LOCK, REPORT, SEAL):
         if os.path.lexists(path):
             check_path(path)
@@ -209,6 +241,10 @@ def evaluate(action):
         REPORT.unlink(missing_ok=True)
     checks, fingerprint = contract()
     if action == "freeze":
+        require(
+            not decisions or any("cases" in c for c in checks),
+            "Add a paired cases check before freezing",
+        )
         create(LOCK, {"plan": fingerprint, "generation": uuid.uuid4().hex})
         print(f"Frozen {fingerprint}")
         return
@@ -247,6 +283,7 @@ def evaluate(action):
     for c, row in zip(checks, results):
         require(
             row["id"] == c["id"]
+            and matches(c, row["tail"])
             and type(row["exit"]) is int
             and row["exit"] == 0
             and now - 86400 <= row["started"] <= row["finished"] <= now,
@@ -258,8 +295,14 @@ def evaluate(action):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("init", "freeze", "run", "verify"))
+    parser.add_argument(
+        "--decisions", action="store_true", help="require a cases check at freeze"
+    )
+    args = parser.parse_args()
+    if args.decisions and args.action != "freeze":
+        parser.error("--decisions applies only to freeze")
     try:
-        main(parser.parse_args().action)
+        main(args.action, args.decisions)
     except (
         OSError,
         ValueError,

@@ -9,6 +9,44 @@ import test_gate
 
 
 class Regressions(test_gate.Acceptance):
+    def test_decision_observations(self):
+        probe = self.root / "observe.py"
+        probe.write_text("from pathlib import Path\nprint(Path('result').read_text())")
+        self.checks[0].update(
+            argv=[sys.executable, "observe.py"], cases={"short": [1], "full": [1]}
+        )
+        self.save()
+        self.invoke("freeze", False)
+        self.checks[0]["cases"]["full"] = [1, 2]
+        self.save()
+        self.invoke("freeze")
+        output = self.root / "result"
+        good = '{"full":[1,2],"short":[1]}'
+        output.write_text(good)
+        self.invoke("run")
+        self.invoke("verify")
+        for bad in (
+            '{"short":[1],"full":[1]}',
+            '{"short":[1]}',
+            '{"short":[true],"full":[1,2]}',
+            '{"short":[0],"short":[1],"full":[1,2]}',
+            " " * 2048 + good,
+            "OK",
+        ):
+            output.write_text(bad)
+            self.invoke("run", False)
+            self.invoke("verify", False)
+
+    def test_require_decisions(self):
+        args = [sys.executable, test_gate.GATE, "freeze", "--decisions"]
+        result = subprocess.run(args, cwd=self.root, capture_output=True, check=False)
+        self.assertIn(b"paired cases", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.plan.parent / "lock.json").exists())
+        self.checks[0]["cases"] = {"small": 1, "large": 2}
+        self.save()
+        subprocess.run(args, cwd=self.root, check=True)
+
     def test_missing_or_repeated_probe(self):
         self.checks[0]["argv"] = [sys.executable, "--version"]
         self.save()

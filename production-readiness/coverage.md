@@ -14,3 +14,11 @@ Read each row against the product promises. Add as many checks per area as neede
 For every check ask what plausible defect would still pass. Inspect skipped suites, swallowed exceptions, placeholder data, hidden feature flags and configuration differences. Compare the original request to the final UI or CLI, API, schema and jobs in both directions. Revisit newly discovered surfaces before accepting.
 
 For visual or manual proof, retain a reviewed artifact and a test that validates its target and provenance. If automated verification cannot establish the observation, identify the remaining human judgment explicitly. Never substitute a command that just prints success.
+
+## How to prove a decision
+
+Build paired fixtures from one valid starting point. Change one input at a time. When conditions can overlap, exercise each separately and together. Check the winning value, the attributes that must stay unchanged and any forbidden output. For invalid inputs, confirm the intended diagnostic and absence of side effects. Another error is a failed test.
+
+For example, a receipt with two items can show a subtotal of 30 in both variants. Parse the final amount due from the correct section. Freeze `"cases":{"standard":30,"discounted":24}` and print the values read back from both receipts. Never echo the plan, repeat the implementation formula, or return a boolean for successful execution. A probe that reads the subtotal instead will now fail.
+
+For collections compare exact identities, order, multiplicity and omitted records. Test more than one page or batch. Reject plausible wrong output such as the wrong variant, a missing record or a swapped label. Show that the assertion detects it on a disposable copy. Record a failed control as missing proof until the test is fixed. Raw invocation counts cannot establish coverage.

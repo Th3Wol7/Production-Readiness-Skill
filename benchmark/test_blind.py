@@ -37,8 +37,8 @@ class BlindTrial(unittest.TestCase):
 
     def test_weight_and_controls(self):
         levels = json.loads('{"a":"high","b":"medium","c":"control"}')
-        initial = dict(a=False, b=False, c=True)
-        result = score(levels, initial, dict(a=False, b=True, c=False))
+        initial = {"a": False, "b": False, "c": True}
+        result = score(levels, initial, {"a": False, "b": True, "c": False})
         self.assertEqual(result["residual"], 5)
         self.assertEqual(result["possible"], 7)
         self.assertEqual(result["broken_controls"], ["c"])
