@@ -2,7 +2,9 @@
 
 Use Python 3.10 or newer from the application environment. Run at the project root. Replace ENGINE with the absolute path of this skill's scripts/engine.py. No network, package manager or background service is needed.
 
-1. Run `python -B ENGINE scan`. Inspect signals. The output is a list of review candidates, never a defect report. Use `catalog` to see the entire library. Match against user intent and the actual technology. Add missed topics via repeated `--add TOPIC` on scan and init. The detector uses source text, skips tests, hidden directories and files over 1 MB, and can miss dynamic wiring or match strings.
+Use `python -B ENGINE suggest --terms "csv export null"` to rank the offline experiments and upstream release references against the request and current implementation. Use `lookup --terms "retry shutdown"` for cross-project searches including features with no implementation yet. Terms are literal tokens. Results are capped at five per list. Check the original context and applicability before borrowing an experiment. Create a local expectation when a historical analogy applies. These suggestions are separate from the required decisions below.
+
+1. Run `python -B ENGINE scan`. Inspect signals. The output is a list of review candidates, never a defect report. Use `catalog` to see the mandatory rule library. Match against user intent and the actual technology. Add missed topics via repeated `--add TOPIC` on scan and init. The detector uses source text, skips tests, hidden directories and files over 1 MB, and can miss dynamic wiring or match strings.
 2. Run `python -B ENGINE init` once. In .readiness/obligations.json keep the catalog digest and added topics. Resolve each decision as either an expectation or a concrete exclusion of at least 12 characters. A deployment-specific exclusion must explain why the cited rule does not apply. Include the positive requirements implied by the task and existing users as local IDs. Keep observation names unique. For example, individual entries inside decisions might look like this.
 
 ```json

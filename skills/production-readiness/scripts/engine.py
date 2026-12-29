@@ -11,6 +11,7 @@ import tempfile
 import time
 
 import catalog
+import history
 from gate import STATE, check_path, create, digest, snapshot, unique_keys
 from handoffs import canonical
 
@@ -68,8 +69,7 @@ def prepare(plan, rules):
     insist(set(plan) == {"added", "decisions", "catalog"} and isinstance(plan["added"], list)
             and all(k in catalog.MATCH for k in plan["added"]), "Invalid scope")
     insist(plan["catalog"] == digest(catalog.PACK.read_bytes()), "Catalog changed. Review again")
-    signals = catalog.detect(Path.cwd(), plan["added"])
-    needed = {k for k, r in rules.items() if r["topic"] in signals}
+    needed = set(catalog.select(Path.cwd(), plan["added"], rules))
     decisions = plan["decisions"]
     insist(isinstance(decisions, dict) and needed <= decisions.keys(), "Missing or new obligations")
     expected = {}
@@ -123,19 +123,28 @@ def adapter(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("catalog", "scan", "init", "freeze", "run", "verify"))
+    parser.add_argument("action", choices=("lookup", "suggest", "catalog", "scan", "init", "freeze", "run", "verify"))
     parser.add_argument("--add", action="append", choices=sorted(catalog.MATCH), default=[])
+    parser.add_argument("--terms")
     parser.add_argument("--driver", type=Path)
     args = parser.parse_args()
     action = args.action
     if bool(args.driver) != (action in ("freeze", "run")) or (args.add and action not in ("init", "scan")):
         parser.error("Use --driver for freeze/run and --add only for scan/init")
+    if action in ("lookup", "suggest"):
+        evidence = None
+        if action == "suggest":
+            evidence = {}
+            catalog.inspect(Path.cwd(), [], evidence)
+        return history.search(args.terms or "", evidence)
+    if args.terms:
+        parser.error("--terms is for lookup or suggest")
     rules = catalog.load()
     if action == "catalog":
         return list(rules.values())
     if action in ("scan", "init"):
-        signals = catalog.detect(Path.cwd(), args.add)
-        rows = [dict(r, evidence=signals[r["topic"]]) for r in rules.values() if r["topic"] in signals]
+        signals = catalog.select(Path.cwd(), args.add, rules)
+        rows = [dict(rules[k], evidence=refs) for k, refs in signals.items()]
         if action == "init":
             STATE.mkdir(exist_ok=True)
             check_path(STATE)
@@ -167,8 +176,8 @@ def main():
             scripts = Path(__file__).resolve().parent
             return {"source": snapshot(), "root": str(Path.cwd().resolve()),
                     "interpreter": sys.executable, "version": sys.version,
-                    "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK,
-                               *(scripts / x for x in ("engine.py","catalog.py","gate.py","handoffs.py","discover.py")))]}
+                    "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK, history.INDEX, history.CARDS,
+                               *(scripts / x for x in ("engine.py","catalog.py","history.py","gate.py","handoffs.py","discover.py")))]}
         before = context()
         if action == "run":
             failed = observe(driver, expected)

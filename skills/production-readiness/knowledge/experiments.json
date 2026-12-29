@@ -1,0 +1,632 @@
+[
+  [
+    "retry.arguments",
+    "celery:35",
+    "retry countdown delay callback",
+    "Schedule a retry with nondefault parameters. Compare callback arguments, attempt identity and delay to the original dispatch."
+  ],
+  [
+    "queue.fanout",
+    "celery:338",
+    "chain group fanout chord",
+    "Compose two groups in sequence and count terminal effects by input key, including a partially failed group. Nest chains with groups. Sequential groups alone omit chaining chains."
+  ],
+  [
+    "queue.shutdown",
+    "celery:471",
+    "shutdown pending drain terminate",
+    "Stop with one job in flight and one waiting. Restart and compare durable effects by job ID to accepted work."
+  ],
+  [
+    "queue.stop",
+    "celery:505",
+    "sigquit shutdown terminate",
+    "Request shutdown in both acknowledgement modes. Confirm the worker exits and unfinished work follows the configured recovery policy. Specify SIGQUIT cold shutdown with late acknowledgements off and on."
+  ],
+  [
+    "deployment.mixed",
+    "redis:51",
+    "cluster rolling upgrade",
+    "Exercise administration from both versions during a rolling update. Verify every membership view and ordinary reads."
+  ],
+  [
+    "deployment.remove",
+    "redis:67",
+    "cluster remove_node decommission",
+    "Remove a node under traffic, refresh topology and verify reads after its former address stops responding."
+  ],
+  [
+    "queue.subscribe",
+    "redis:108",
+    "subscribe pubsub reconnect",
+    "Disconnect a subscriber, reconnect and publish a distinct marker. Verify subscription state and delivery count."
+  ],
+  [
+    "storage.residue",
+    "redis:291",
+    "zadd xadd sortedset",
+    "Fail a first insertion into an absent collection. Check existence independently of its reported size. Use the module API where applicable. The cited methods are RM_ZsetAdd, RM_ZsetIncrby and RM_StreamAdd."
+  ],
+  [
+    "storage.decoding",
+    "redispy:7",
+    "decode_responses read_response encoding",
+    "Read the same non-ASCII bytes through sync and async clients with decoding disabled. Compare types and exact bytes. Set disable_decoding per read with connection decoding enabled to expose an ignored override."
+  ],
+  [
+    "pagination.cluster",
+    "redispy:44",
+    "scan_iter scan cursor cluster",
+    "Walk every shard past one batch. Resume at a saved cursor and compare the distinct key set to a reference enumeration."
+  ],
+  [
+    "queue.writer",
+    "redispy:47",
+    "asyncio connection_pool writer",
+    "Disconnect during an asynchronous write, then bound the next operation and verify that the writer lock was released."
+  ],
+  [
+    "cache.topology",
+    "redispy:51",
+    "cluster topology refresh",
+    "Move a key to another node. Refresh routes and verify no further write reaches a retired connection."
+  ],
+  [
+    "queue.dependencies",
+    "airflow:50",
+    "dependency trigger upstream dag",
+    "Complete one mapped input while another is running. Confirm downstream readiness is calculated per group and trigger policy."
+  ],
+  [
+    "logging.executor",
+    "airflow:53",
+    "executor task_id log_file",
+    "Run the same task on a secondary executor. Retrieve its log by execution ID and check provenance."
+  ],
+  [
+    "api.null-default",
+    "airflow:59",
+    "default nullable schema",
+    "Distinguish omitted, null, empty array and empty object parameters. Validate each through serialization and readback."
+  ],
+  [
+    "retry.statistics",
+    "airflow:94",
+    "attempt retry metrics statistics",
+    "Fail one member of a batch then recover it. Reconcile attempts and final status totals against durable task records."
+  ],
+  [
+    "ui.clear",
+    "airflow:98",
+    "form patch clear update",
+    "Clear a populated optional field and reload in a new session. Contrast explicit removal with leaving the field untouched."
+  ],
+  [
+    "ui.history",
+    "airflow:105",
+    "history attempts retry",
+    "Retry one failed operation. Count distinct attempts on list and detail after refresh and back navigation."
+  ],
+  [
+    "cli.eof",
+    "click:12",
+    "stdin readline input",
+    "Feed a final record without newline, then EOF. Confirm termination and that the last record is processed exactly once."
+  ],
+  [
+    "cli.blank-default",
+    "click:123",
+    "default show_default help",
+    "Set an empty string default. Compare help output and actual omitted-option behavior against an unset default."
+  ],
+  [
+    "cli.errors",
+    "click:630",
+    "stderr click argparse",
+    "Capture streams independently on invalid input. Verify diagnostics stay out of consumable output and status indicates failure."
+  ],
+  [
+    "cli.redirect",
+    "click:650",
+    "stdout stderr redirect",
+    "Run with redirected output and the platform null sink. Compare status against a normal file destination."
+  ],
+  [
+    "http.byte-count",
+    "requests:76",
+    "content_length encode body",
+    "Send a supplementary Unicode character. Compare declared size to actual wire octets, including final delimiters."
+  ],
+  [
+    "logging.payload",
+    "requests:197",
+    "payload exception logging",
+    "Return malformed JSON with a marker in the response and force decoding. Inspect the error and logs for leakage of the response contents."
+  ],
+  [
+    "http.chunked",
+    "requests:238",
+    "chunked transfer_encoding host",
+    "Capture a chunked upload with a custom host and verify the receiving endpoint observes exactly one effective host."
+  ],
+  [
+    "http.headers",
+    "httpx:220",
+    "headers set_cookie multidict",
+    "Pass two same-name values through the update itself. Verify all repeatable values survive independently."
+  ],
+  [
+    "http.upload",
+    "httpx:226",
+    "upload stream multipart",
+    "Upload a generator split in the middle of a record. Compare receiver bytes to a buffered upload and check completion. Include explicit sync and async byte-stream wrappers."
+  ],
+  [
+    "http.multipart",
+    "httpx:403",
+    "multipart files upload",
+    "Upload Unicode file content with multiple form fields. Verify the body length and independent decoding at the receiver."
+  ],
+  [
+    "http.close",
+    "httpx:475",
+    "aclose stream connection_pool",
+    "Stop reading after one chunk with a one-slot pool. Close the response and prove a subsequent request completes."
+  ],
+  [
+    "http.lines",
+    "httpx:646",
+    "iter_lines readline stream",
+    "Split CRLF across chunks and end with an unterminated line. Compare line boundaries with a single buffered read."
+  ],
+  [
+    "api.partial",
+    "werkzeug:467",
+    "route router path",
+    "Request a valid dynamic segment and a longer near-match. Confirm only the intended handler can change state."
+  ],
+  [
+    "api.size",
+    "werkzeug:899",
+    "max_content_length upload body_limit",
+    "Send payloads immediately below and above the configured limit. Confirm a usable failure response, no partial write and a successful follow-up."
+  ],
+  [
+    "export.duration",
+    "pandas:1137",
+    "to_json timedelta datetime",
+    "Serialize repeated batches containing dates and durations. Check round trips and retained memory after discarding each batch."
+  ],
+  [
+    "export.group-order",
+    "pandas:1154",
+    "groupby categorical category",
+    "Group in an explicitly nonalphabetic category order. Compare order before and after aggregation, including unused categories."
+  ],
+  [
+    "time.invalid-offset",
+    "pandas:1162",
+    "to_datetime parse_dates utc_offset",
+    "Mix valid and malformed offsets with format inference. Under coercion assert NaT only for malformed values. Under strict mode assert rejection."
+  ],
+  [
+    "time.open-range",
+    "pandas:1165",
+    "date_range interval holiday",
+    "Leave each boundary open in turn. Check returned type, inclusive endpoint and empty result against the fully bounded form."
+  ],
+  [
+    "time.zero",
+    "pandas:1171",
+    "round frequency precision",
+    "Pass a zero interval to rounding. Verify a defined outcome without a plausible but fabricated timestamp."
+  ],
+  [
+    "time.epoch",
+    "pandas:1189",
+    "epoch timestamp origin",
+    "Convert a negative and positive tick from a nondefault origin. Check both offsets against direct arithmetic in the specified unit."
+  ],
+  [
+    "time.overlap",
+    "pandas:1244",
+    "interval overlap range",
+    "Use two intervals sharing a start and one touching only an end. Verify overlap under the chosen endpoint rules."
+  ],
+  [
+    "storage.join",
+    "pandas:1293",
+    "join merge composite",
+    "Join on duplicate composite keys with numeric-looking strings. Check row multiplicity, key types and unmatched rows."
+  ],
+  [
+    "import.width",
+    "pandas:1303",
+    "read_csv csv dictreader",
+    "Give a single short row with explicit column names. Compare handling to the same row after a valid row and check output residue."
+  ],
+  [
+    "import.table-null",
+    "pandas:1304",
+    "read_json table json",
+    "Read a typed JSON table with an explicit null, a missing field and zero. Compare schema and missingness after export."
+  ],
+  [
+    "export.headerless",
+    "pandas:1306",
+    "header headerless to_string",
+    "Turn headers off while using a named index. Check the first record is still data and every row has the expected width."
+  ],
+  [
+    "export.format",
+    "pandas:1307",
+    "formatter float_format decimal",
+    "Run the same custom formatter on native and nullable numeric columns. Verify separators, rounding and missing markers."
+  ],
+  [
+    "import.prefix",
+    "pandas:1309",
+    "normalize flatten json_normalize",
+    "Flatten keys sharing a prefix with the path separator. Compare original names and check for accidental collisions."
+  ],
+  [
+    "time.extreme",
+    "pandas2.1.0:672",
+    "timestamp round datetime",
+    "Round near both representable limits. Assert either an in-range result or an explicit failure rather than wraparound."
+  ],
+  [
+    "time.partial",
+    "pandas2.1.0:674",
+    "strptime fromisoformat parse_time",
+    "Check the inferred time unit and fractional precision for date-free input."
+  ],
+  [
+    "money.numeric-text",
+    "pandas2.1.0:699",
+    "mean average amount",
+    "Aggregate numeric-looking strings beside numbers and nulls. Verify explicit conversion or rejection against independent arithmetic."
+  ],
+  [
+    "import.repeated",
+    "pandas2.1.0:734",
+    "columns csv dataframe",
+    "Assign into existing duplicate labels, using typed replacement columns. Verify each replacement column retains its dtype and positional values."
+  ],
+  [
+    "import.date-columns",
+    "pandas2.1.0:757",
+    "parse_dates read_csv date_parser",
+    "Request multiple date columns with a custom mapping. Compare the default and alternative parser on invalid and empty input."
+  ],
+  [
+    "time.aware",
+    "pandas2.2.0:770",
+    "timezone tzinfo to_datetime",
+    "Mix aware and naive values, including two offsets for the same instant. Confirm the documented normalization or rejection."
+  ],
+  [
+    "time.resolution",
+    "pandas2.2.0:772",
+    "resolution timestamp shift",
+    "Shift a low-resolution timestamp forward and back. Verify representation precision and equality by instant."
+  ],
+  [
+    "cache.derived",
+    "pandas2.2.0:774",
+    "is_unique monotonic unique",
+    "Lead with NaT and repeat another value. Compare uniqueness before and after the monotonicity check on fresh indexes."
+  ],
+  [
+    "import.large-number",
+    "pandas2.2.0:805",
+    "read_csv csv integer",
+    "Import adjacent integers above the exact range of binary floating point. Compare decimal digits after a round trip."
+  ],
+  [
+    "import.batches",
+    "pandas2.2.0:861",
+    "chunksize skiprows batch",
+    "Skip records on both sides of a chunk boundary. Check chunk lengths and concatenated output against one-pass processing."
+  ],
+  [
+    "storage.nested",
+    "sql:205",
+    "begin_nested savepoint get_transaction",
+    "Inspect nested and outer transaction state before and after rolling back the inner write. Verify the outer commit independently. Release async transaction proxy references and force collection before reacquiring nested and outer transaction handles."
+  ],
+  [
+    "storage.computed",
+    "sql:269",
+    "returning column_property subquery",
+    "Insert and return a computed field backed by another query. Compare returned fields to a fresh read after commit."
+  ],
+  [
+    "storage.multitable",
+    "sql:277",
+    "update join returning",
+    "Request mapped columns from both tables via RETURNING. Verify secondary values and names alongside write effects."
+  ],
+  [
+    "storage.scalar",
+    "sql:286",
+    "scalar_one scalar asyncresult",
+    "Run an async scalar read with zero, one and multiple rows. Distinguish a null value from no row where promised."
+  ],
+  [
+    "storage.refresh",
+    "sql:613",
+    "populate_existing returning bulk",
+    "Cache a record then bulk-update it with returned fields. Compare cached state, operation response and a new connection. Explicitly enable populate_existing with bulk RETURNING to exercise the cited option."
+  ],
+  [
+    "storage.filtered",
+    "sql:707",
+    "returning synchronize_session update",
+    "Filter a write to a proper subset and request a projection without the ID. Check returned rows and session state against disk. Use fetch synchronization and vary primary key position in RETURNING as well as omitting it."
+  ],
+  [
+    "storage.upsert",
+    "sql:862",
+    "upsert on_duplicate_key_update insert",
+    "Insert from a query containing both new and conflicting keys. Verify each branch on the actual database version."
+  ],
+  [
+    "storage.reuse",
+    "sql:964",
+    "history version revision",
+    "Delete and recreate an entity using the same key. Check version progression, prior history and effects of an old handle."
+  ],
+  [
+    "api.union",
+    "pydantic:22",
+    "union anyof url",
+    "Serialize both alternatives of a union containing a URL. Validate the selected branch and decode through the consumer."
+  ],
+  [
+    "api.references",
+    "pydantic:178",
+    "schema ref definitions",
+    "Reference the same nested schema twice. Resolve every emitted reference using the exported document alone."
+  ],
+  [
+    "api.annotation",
+    "pydantic:191",
+    "annotated validate_call field",
+    "Exercise bounds declared on a parameter annotation via the public entrypoint. Check both default and explicit values."
+  ],
+  [
+    "ui.transition",
+    "react:54",
+    "usetransition starttransition transition",
+    "Issue two conflicting transitions around a synchronous change. Resolve them in reverse order and check the final visible selection."
+  ],
+  [
+    "ui.load",
+    "react:176",
+    "onload suspense lazy",
+    "Load an asset before and after its component becomes interactive. Verify completion is observed once in both orders. Enable concurrent rendering for the asset load test and compare to a synchronous control."
+  ],
+  [
+    "ui.input",
+    "react:287",
+    "onbeforeinput beforeinput composition",
+    "Enter text using composition and ordinary keystrokes. Check event classification and the exact committed text."
+  ],
+  [
+    "ui.dispose",
+    "angular:231",
+    "router dispose subscribe",
+    "Mount, navigate, dispose and remount. Verify only the new subscriber sees the next event. Observe completion of the original events stream on dispose. Absence of later events alone cannot establish completion."
+  ],
+  [
+    "ui.ssr",
+    "angular:280",
+    "ssr idle timer",
+    "Render with an idle or timer trigger on the server. Check no client-only effect runs until activation in the browser."
+  ],
+  [
+    "logging.multiline",
+    "airflow:95",
+    "filter traceback multiline",
+    "Filter logs by a marker on the first line of a multiline event. Verify continuation lines stay attached to the right event."
+  ],
+  [
+    "logging.json",
+    "airflow:56",
+    "json request event_log",
+    "Record nested request metadata with null and numeric values. Read through the audit viewer and check the promised shape and redactions."
+  ],
+  [
+    "ui.refresh",
+    "airflow:252",
+    "refresh attempts selector",
+    "Select an old attempt while a new one is created. Refresh and compare selected identity to the displayed detail."
+  ],
+  [
+    "migration.constraints",
+    "airflow:645",
+    "alembic constraint rename",
+    "Rename a constraint and regenerate migration metadata. Check that the upgrade is stable on a second schema comparison."
+  ],
+  [
+    "cache.race",
+    "airflow:1561",
+    "cache lock concurrent",
+    "Run two cold builders against one cache key. Interrupt the first writer and compare the surviving entry to a clean build."
+  ],
+  [
+    "pagination.total",
+    "airflow:1849",
+    "count total deleted",
+    "Delete an item from a nonfinal page. Reconcile the displayed total, last page and fresh enumeration after reload."
+  ],
+  [
+    "queue.recovery",
+    "airflow:1850",
+    "restart heartbeat orphan",
+    "Kill a worker during restart. Confirm a subsequent cleanup recovers abandoned work without affecting active owners."
+  ],
+  [
+    "deployment.address",
+    "kube:277",
+    "cluster node cidr",
+    "Delay removal of a node. Check that its assigned range cannot be reused before the old allocation is released."
+  ],
+  [
+    "cli.spaces",
+    "kube:1081",
+    "editor subprocess argv",
+    "Invoke a helper installed under a path with spaces and pass a filename containing spaces. Verify the exact child argument list. Include Windows cmd.exe with a double-quoted editor path."
+  ],
+  [
+    "deployment.readiness",
+    "kube26:856",
+    "readinessprobe readiness traffic",
+    "Make a local backend unready while other hosts remain ready. Observe traffic distribution and subsequent recovery. Set externalTrafficPolicy to Local and inspect delivery per host."
+  ],
+  [
+    "cache.parallel",
+    "kube26:1211",
+    "cache concurrent threading",
+    "Read a derived cache view while refreshing it repeatedly. Check for partial membership and compare the settled result to the source."
+  ],
+  [
+    "deployment.order",
+    "kube29:1897",
+    "initcontainers sidecar restartpolicy",
+    "Restart during initialization. Trace dependency readiness and first main-container work to verify startup order."
+  ],
+  [
+    "deployment.eviction",
+    "kube29:1925",
+    "statefulset eviction replicas",
+    "Simulate loss of a stateful replica. Verify replacement identity, retained state and restoration to the target replica count."
+  ],
+  [
+    "deployment.partition",
+    "kube29:1940",
+    "partition rollingupdate statefulset",
+    "Apply a partitioned rollout. Inspect instance identities on both sides of the partition boundary. Verify image revisions as well as instance identities below and above the partition."
+  ],
+  [
+    "ui.timer",
+    "traefik:30",
+    "setinterval unmount autoreload",
+    "Navigate away during automatic refresh. Advance the timer and check for orphan requests after remount."
+  ],
+  [
+    "logging.level",
+    "traefik:843",
+    "log_level loglevel setlevel",
+    "Change the configured log threshold and emit one message at each level. Verify the actual sink after restart."
+  ],
+  [
+    "logging.trace",
+    "grafana:79",
+    "trace spans resources",
+    "Query overlapping resource groups. Compare unique trace and span IDs to the union of single-resource results."
+  ],
+  [
+    "ui.subpath",
+    "grafana:226",
+    "base_url basename subpath",
+    "Serve under a nonroot prefix. Enter and exit edit mode, reload the resulting URL and verify the same resource opens."
+  ],
+  [
+    "ui.shortcuts",
+    "grafana:228",
+    "keydown shortcut basepath",
+    "Use keyboard and pointer navigation under a nested base path. Compare the resulting resource and mode."
+  ],
+  [
+    "migration.legacy",
+    "grafana:334",
+    "migration legacy upgrade",
+    "Upgrade a fixture generated by the oldest supported writer with optional fields absent. Execute a representative saved query."
+  ],
+  [
+    "api.case",
+    "grafana:668",
+    "filter group name",
+    "Create two case-distinct names and filter by one. Compare membership to the declared identity policy and direct lookup."
+  ],
+  [
+    "deployment.manifest",
+    "vite:67",
+    "manifest watch rebuild",
+    "Remove an entry between two incremental builds. Compare manifest references and served assets against a clean build."
+  ],
+  [
+    "deployment.environment",
+    "vite:68",
+    "dotenv env_file environ",
+    "Declare a variable before and after its dependency. Compare resolved runtime settings against the documented expansion order."
+  ],
+  [
+    "ui.styles",
+    "vite:70",
+    "stylesheet css entrypoints",
+    "Build multiple pages with shared and page-specific styles. Compare cascade order and visible results to separate builds."
+  ],
+  [
+    "files.fragment",
+    "vite:77",
+    "fileurl as_uri file_url",
+    "Resolve a file URL carrying a query and fragment. Compare resource identity and retained suffix after conversion."
+  ],
+  [
+    "cache.asset",
+    "vite:86",
+    "hmr inline stylesheet",
+    "Modify an inlined asset without changing its parent stylesheet. Verify both watched and clean builds display the new content."
+  ],
+  [
+    "files.long",
+    "node:465",
+    "realpath resolve abspath",
+    "Round-trip a deep supported path through canonicalization, then compare identity with the opened file on the target OS. Include Windows async realpath with a supported long path."
+  ],
+  [
+    "cache.url",
+    "node:1188",
+    "cache fileurl json",
+    "Load similar JSON paths using URL and filesystem forms. Check alias equivalence and isolation of genuinely distinct files."
+  ],
+  [
+    "http.shutdown",
+    "node:1659",
+    "socket shutdown close",
+    "Close both ends while shutdown is pending. Check bounded completion, cleanup and one terminal notification per endpoint."
+  ],
+  [
+    "http.loop",
+    "requests:1181",
+    "redirect follow_redirects location",
+    "Follow a self-redirect and a two-hop cycle. Check bounded termination and reuse of the client afterward."
+  ],
+  [
+    "http.replay",
+    "requests:1562",
+    "redirect upload files",
+    "Redirect a file POST using a method-preserving status. Check exact replay or explicit refusal when the source cannot rewind."
+  ],
+  [
+    "queue.broker",
+    "celery:1753",
+    "broker redis reconnect",
+    "Restart the broker with a consumer running, then publish a new marker. Verify consumption resumes without operator intervention."
+  ],
+  [
+    "cli.remote-stop",
+    "celery:1928",
+    "shutdown exit_code worker",
+    "Compare normal remote shutdown and an unexpected crash. Verify the supervisor can distinguish their exit statuses."
+  ],
+  [
+    "retry.startup",
+    "celery:2044",
+    "broker reconnect startup",
+    "Start disconnected, then disconnect an established session. Verify initial and steady-state retry settings independently."
+  ]
+]

@@ -1,0 +1,126 @@
+{
+  "airflow": {
+    "path": "apache/airflow/2.10.5/RELEASE_NOTES.rst",
+    "sha256": "ef4951baef973cbcdc201074505d9a96f62cbfcadb191045a3548f9e726b8c66"
+  },
+  "angular": {
+    "path": "angular/angular/19.2.0/CHANGELOG.md",
+    "sha256": "3d9433e52352941b01d06a228235813bb57df52438e1690b8e8c70c2fa7c3c0a"
+  },
+  "celery": {
+    "path": "celery/celery/v5.5.3/Changelog.rst",
+    "sha256": "760e2e5e103b2f4ce1860cef621a62cbbe3a3bac04fc1340d9de2324f09089ff"
+  },
+  "click": {
+    "path": "pallets/click/8.2.1/CHANGES.rst",
+    "sha256": "ee3157166cac1cfff808b1fe0d4152a6d29b1de9b3a77e0709190c690e6a54e5"
+  },
+  "flask": {
+    "path": "pallets/flask/3.1.1/CHANGES.rst",
+    "sha256": "d4b56940bf288b5d0c279a0b776ed56be381daf6fc4af6f97e4ce80c68b1cf3d"
+  },
+  "grafana": {
+    "path": "grafana/grafana/v11.5.0/CHANGELOG.md",
+    "sha256": "71e430db43a74b2b5b68d4c0d4e08b8a924787c7d2f8ac5026fb0f40180a3013"
+  },
+  "httpx": {
+    "path": "encode/httpx/0.28.1/CHANGELOG.md",
+    "sha256": "2cd04b965b20eff7a4d3b30cc020c63b125da9f731874513bad2e59ca9743258"
+  },
+  "kube": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.31.md",
+    "sha256": "ade99f2da706f60dfa46e12b7ad9d6738b926a7886f7122a51c61216a6cc8c7f"
+  },
+  "kube25": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.25.md",
+    "sha256": "3586eb457c8d0691bbf71ba434b5af2967d5b3e446cba63a3b24795a9a73f5c8"
+  },
+  "kube26": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.26.md",
+    "sha256": "38fc9ea299c2433a41e35fa4351796f7b43fa9a5427155b835b90616b5f5e959"
+  },
+  "kube27": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.27.md",
+    "sha256": "40ef3d8ae717001e058711fd45977088ae5244cc5791794cd452ee565952aa5c"
+  },
+  "kube28": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.28.md",
+    "sha256": "f864f179a3cf7e17935818d7242a7f47dc3bf224875777c6c6b74736f6c29d93"
+  },
+  "kube29": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.29.md",
+    "sha256": "e0c72776f163d4339761d5f7348704d730706a7bb34971af7e0ff4d4caad1341"
+  },
+  "kube30": {
+    "path": "kubernetes/kubernetes/v1.32.0/CHANGELOG/CHANGELOG-1.30.md",
+    "sha256": "a32d30bf1e04bcf1a922563827f75f3a18d455c834672b32dc185932d854937e"
+  },
+  "node": {
+    "path": "nodejs/node/v22.14.0/doc/changelogs/CHANGELOG_V20.md",
+    "sha256": "92f66acde6895fbdbbaf6ddf4debe54c27334bbe7dab09d60b022959d388cce2"
+  },
+  "pandas": {
+    "path": "pandas-dev/pandas/v2.2.3/doc/source/whatsnew/v2.0.0.rst",
+    "sha256": "641d9c09241207ae3d9136ace2b73a4f6d0c51b5377b5cc83b05b340184ad835"
+  },
+  "pandas1.5.0": {
+    "path": "pandas-dev/pandas/v2.2.3/doc/source/whatsnew/v1.5.0.rst",
+    "sha256": "96efaeacadd5427dee78da2f0801fa72369406a47c38d20a996c006102c2d232"
+  },
+  "pandas2.1.0": {
+    "path": "pandas-dev/pandas/v2.2.3/doc/source/whatsnew/v2.1.0.rst",
+    "sha256": "1303e16811101aad2fca3b43b26a652987f8c560bc4e70f59dacca5e6b9b01c8"
+  },
+  "pandas2.2.0": {
+    "path": "pandas-dev/pandas/v2.2.3/doc/source/whatsnew/v2.2.0.rst",
+    "sha256": "17edb7c15c23d99e49ed907d067fc16ce979a9eafbb12a5dc76cefdce8053a73"
+  },
+  "pandas2.2.1": {
+    "path": "pandas-dev/pandas/v2.2.3/doc/source/whatsnew/v2.2.1.rst",
+    "sha256": "32a19f1cfa5d71bdacd2a7b2950d8f718817b5372a67586d65b739ffa2cfeea6"
+  },
+  "pandas2.2.2": {
+    "path": "pandas-dev/pandas/v2.2.3/doc/source/whatsnew/v2.2.2.rst",
+    "sha256": "d2762231c400821cc5dd6b8068fed3c743327a31c0f1fd539e15af518698a40d"
+  },
+  "pydantic": {
+    "path": "pydantic/pydantic/v2.10.6/HISTORY.md",
+    "sha256": "9ac19ca9def890f508d1deb8606b5eadea599b217b0679bbc496332f7665c7be"
+  },
+  "pytest": {
+    "path": "pytest-dev/pytest/8.4.1/doc/en/changelog.rst",
+    "sha256": "f015162290450bbfcfb8d1413bd0c748c8ed7635a49cd8558803b8699d38823e"
+  },
+  "react": {
+    "path": "facebook/react/v19.0.0/CHANGELOG.md",
+    "sha256": "9344bf9a52cbf32d7b9fec4f8665ed7d64e68ecc04561f20b846926989480787"
+  },
+  "redis": {
+    "path": "redis/redis/7.2.5/00-RELEASENOTES",
+    "sha256": "91fd1d75670e5e41f32cca4a70b47e7e96bbc82c421276f2789f9681cb55e77c"
+  },
+  "redispy": {
+    "path": "redis/redis-py/v5.2.1/CHANGES",
+    "sha256": "f75d4c7a81f344aafe4d685920157f35ee92209a6b95afc8bad4083055f3b20e"
+  },
+  "requests": {
+    "path": "psf/requests/v2.32.4/HISTORY.md",
+    "sha256": "d87f6a0878eec47a33747962d1ab3e19d805bde83e1bbb7da20d2960324d964f"
+  },
+  "sql": {
+    "path": "sqlalchemy/sqlalchemy/rel_2_0_41/doc/build/changelog/changelog_20.rst",
+    "sha256": "c9506848b4970b13d607caa044feecbef8e2c3669793bd39a146c8cd4182634f"
+  },
+  "traefik": {
+    "path": "traefik/traefik/v3.3.3/CHANGELOG.md",
+    "sha256": "af29e0f09fb5cef6823ed0245e1a75e78e05ef65e02397e3a2f9ccb3735d0d68"
+  },
+  "vite": {
+    "path": "vitejs/vite/v6.2.0/packages/vite/CHANGELOG.md",
+    "sha256": "b93552035e49d943466f93e95f67f3523ac47a31de6203ce77cbedece067ea00"
+  },
+  "werkzeug": {
+    "path": "pallets/werkzeug/3.1.3/CHANGES.rst",
+    "sha256": "f92ad99caca344cdd886be1f615a52cc0bbc5f72353e5a11bc3253bb74e19c2a"
+  }
+}

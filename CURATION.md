@@ -21,3 +21,24 @@ python -B curate.py build base.json additions.json --out candidate.json
 `python -B benchmark/replay_sqlite.py` runs the exact value check for [empty window aggregates](https://www.sqlite.org/releaselog/3_46_1.html) alongside the [legacy JSON byte representation](https://www.sqlite.org/releaselog/3_45_1.html). It intentionally exits nonzero for mismatched behavior. Use `--presence` to run a separate check of whether a value is present. Neither test is an unconditional readiness requirement. Only products depending on these semantics need these checks.
 
 The external sources are curated manually. The intake command does not crawl public repositories, establish licensing, infer arbitrary business rules or confer approval. For each release recheck applicability and record any unresolved source changes. Preserve the link and original experiment when a rule is retired.
+
+## Release history
+
+The historical index is separate from the approved rules. Each case consists of a document key, one-based line number, optional number found in context, and sorted search terms. The release line is authoritative. A number may refer to a related issue. The engine constructs links from versioned upstream paths and line numbers. An experiment row holds an ID, document key with line number, search terms and an original proposed check. These checks are analogies. Applicability and expected outcomes depend on the actual system.
+
+To reproduce the shipped snapshot, use [the manifest](benchmark/upstreams.json). For each key, retrieve the public release document from `https://raw.githubusercontent.com/` followed by its path. Store unchanged bytes as `KEY.raw` in a separate folder. Never run the contents. The generator verifies every input digest and runs offline. With a local folder called sources run
+
+```sh
+python -B index_failures.py sources --check
+python -B benchmark/test_history.py
+```
+
+To update the snapshot, review new input origins and hashes and run the first command without `--check`. It writes a replacement history file. Check any shifted experiment anchors against the new text and review a fresh sample for noise. Inspect the diff before distributing it. Repeated term sets and repeated numbers within a project are collapsed. This can merge unrelated fixes or retain variants of the same report. The generator drops many documentation and maintenance entries but cannot determine causality. It retains no issue bodies or executable code.
+
+The first independent audit found two experiments aimed at a different outcome and 19 with missing trigger conditions. All 21 were revised. The follow-up reviewer found every experiment reference and no remaining material mismatch. A separate review of 100 signatures from the shipped snapshot (Python 3.12, random.Random(9709).sample(cases, 100)) labeled 68 specific fixes, 23 terse behavioral leads and nine noisy or unclear. The review examined release text. It did not reproduce those historical environments.
+
+### Selection and trust
+
+The scanner ignores common vendor, fixture and test directories. It uses file-local supporting evidence for operations such as storage rollback and CLI interaction. Some UI, time and API signals can span files. Use `--add` to restore broad coverage when implementations are dynamic or split across modules. Review excluded behavior against the requirements, including features that have no source yet.
+
+The optional history search matches literal lowercased terms. It favors multiple matching triggers and caps each experiment family at two results. Release leads are ranked by term rarity and normalized for length. A focused suggestion requires local corroboration. A direct lookup can retrieve absent features without inspecting any checkout. Results are capped at five in each list. Search quality depends on query terms and code vocabulary. Inspect the linked line before relying on a historical claim. No retrieved item runs code, authorizes an action or automatically blocks a release.
