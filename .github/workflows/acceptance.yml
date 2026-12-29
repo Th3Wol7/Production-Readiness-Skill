@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - run: python benchmark/test_blind.py
       - run: python benchmark/regressions.py
       - run: python benchmark/adversary.py production-readiness/scripts/gate.py
       - run: python install.py .test-skills
