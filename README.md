@@ -6,6 +6,16 @@
 
 Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.
 
+## Independent verification
+
+The [engine](skills/production-readiness/ENGINE.md) includes an offline [engineering knowledge base](skills/production-readiness/knowledge/rules.json) with 38 review questions derived from 20 sources across 17 topics. Each record includes a source, evidence, an experiment and the conditions where it does not apply. Use the installed path in place of the example.
+
+```sh
+python -B /path/to/production-readiness/scripts/engine.py scan
+```
+
+A scan reads local implementation signals and returns suggested checks. It does not run the app or declare defects. Freeze the applicable expectations and a reviewed adapter, run against the actual app, and verify the result. The engine independently reads emitted CSV, JSON, text and SQLite fixtures. For other observations it depends on the adapter. See the [curation workflow](CURATION.md) and [acceptance record](benchmark/ENGINE.md).
+
 ## Install
 
 ### One command

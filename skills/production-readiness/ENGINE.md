@@ -1,0 +1,50 @@
+# Independent verification
+
+Use Python 3.10 or newer from the application environment. Run at the project root. Replace ENGINE with the absolute path of this skill's scripts/engine.py. No network, package manager or background service is needed.
+
+1. Run `python -B ENGINE scan`. Inspect signals. The output is a list of review candidates, never a defect report. Use `catalog` to see the entire library. Match against user intent and the actual technology. Add missed topics via repeated `--add TOPIC` on scan and init. The detector uses source text, skips tests, hidden directories and files over 1 MB, and can miss dynamic wiring or match strings.
+2. Run `python -B ENGINE init` once. In .readiness/obligations.json keep the catalog digest and added topics. Resolve each decision as either an expectation or a concrete exclusion of at least 12 characters. A deployment-specific exclusion must explain why the cited rule does not apply. Include the positive requirements implied by the task and existing users as local IDs. Keep observation names unique. For example, individual entries inside decisions might look like this.
+
+```json
+{
+  "cli.status": {"expect":{"bad_exit":2,"good_exit":0}},
+  "local.transfer": {"expect":{"@out.csv":[["label"],["a,b"]]}},
+  "storage.rollback": {"exclude":"No persistent database in this command"}
+}
+```
+
+3. Write a reviewed in-tree Python file such as tests/observe.py. It receives a new disposable directory as its first argument and runs from the app root. Exercise the actual installed product. Emit a single JSON object on stdout containing only observed scalar or structured results. Do not read the plan, return hardcoded expected outcomes or use an exception as proof of a correct error. Emit {} for artifact-only checks. An example adapter for a hypothetical report command follows.
+
+```python
+from pathlib import Path
+import json
+import subprocess
+import sys
+
+out = Path(sys.argv[1])
+def report(value):
+    return subprocess.run(
+        [sys.executable, "-B", "report.py", value, str(out / "out.csv")],
+        capture_output=True, timeout=10
+    ).returncode
+
+print(json.dumps({"bad_exit": report(""), "good_exit": report("a,b")}))
+```
+
+A key beginning with @ asks the engine itself to read that file from the disposable directory. Use simple file names with letters, numbers, underscore or hyphen. JSON values compare exactly including types and list order. CSV uses ordered arrays of strings, including the header. Text files use UTF-8 and universal newlines. SQLite uses a mapping of selected table names to complete rows in schema column order sorted by compact JSON representation. Include duplicate rows. It also checks database structure and foreign keys. Use closed synthetic databases, no binary columns, at most 10,000 rows per selected table and 16 MB per artifact. Never point an adapter at production data.
+
+4. Execute these commands. Inspect the adapter first. Running a probe executes local code with your permissions. A temporary directory is not a sandbox.
+
+```sh
+python -B ENGINE freeze --driver tests/observe.py
+python -B ENGINE run --driver tests/observe.py
+python -B ENGINE verify
+```
+
+A nonzero exit blocks verification. Repair the app and repeat run and verify. Mismatches identify obligation IDs. Keep raw data out of the adapter output except for the synthetic facts needed for comparison. Results store only fingerprints, times, paths and failed IDs. A changed driver, catalog or expectation requires explicit review. For a new release preserve the old obligation plan and lock separately, compare obligations and reapprove changes. Never discard a failure to obtain a pass. Keep plans, probe code and locks versioned when safe. Keep observations.json, observations.sha256 and checking-obligations/ private under .readiness. Seal the release with the existing gate separately.
+
+## Trust boundary
+
+The offline catalog holds source links, independent paraphrases, exceptions and suggested experiments. Grade B identifies direct guidance or incident evidence. Grade C is an inference for review. Neither grade proves relevance. There is no executable code in the catalog. Source freshness and inferred applicability need human review. See the repository curation guide for adding records.
+
+The checker requires coverage decisions for every detected rule and rejects empty plans, changed adapters, malformed observations and stale evidence. Verification expires after 24 hours. Hashes detect accidental changes, not deliberate re-signing. Keep approved inputs under independent review. A dishonest adapter, unjustified exclusion or missing requirement can still defeat the review. Only claim the named, measured outcomes.

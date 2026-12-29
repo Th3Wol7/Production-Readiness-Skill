@@ -29,3 +29,5 @@ jobs:
       - run: python -B package_skill.py
       - run: python install.py .test-skills
       - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py
+      - run: python -B benchmark/test_engine.py .test-skills/production-readiness
+      - run: python -B benchmark/test_catalog.py

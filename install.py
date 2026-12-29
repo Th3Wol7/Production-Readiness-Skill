@@ -9,6 +9,10 @@ SOURCE = Path(__file__).resolve().parent / "skills" / "production-readiness"
 FILES = (
     "SKILL.md",
     "coverage.md",
+    "ENGINE.md",
+    "knowledge/rules.json",
+    "scripts/engine.py",
+    "scripts/catalog.py",
     "scripts/gate.py",
     "scripts/finish.py",
     "scripts/preserve.py",
@@ -37,8 +41,8 @@ def install(parent):
         )
     with TemporaryDirectory(dir=parent) as temp:
         stage = Path(temp) / SOURCE.name
-        (stage / "scripts").mkdir(parents=True)
         for name in FILES:
+            (stage / name).parent.mkdir(parents=True, exist_ok=True)
             copyfile(SOURCE / name, stage / name)
         stage.rename(target)
     print("Installed:", target)

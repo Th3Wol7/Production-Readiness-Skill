@@ -7,6 +7,14 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Independent engineering review
+
+For a scoped fix start here. Run `python -B "<skill directory>/scripts/engine.py" scan` from the checkout. Each suggestion has a source, an exception, local file evidence and a discriminating experiment. Read the user request and adjacent consumers. Confirm applicability before claiming a requirement. A keyword, an external convention or a missing test alone never establishes a defect. Never install infrastructure just to satisfy a suggestion.
+
+Use [the engine](ENGINE.md) to freeze an independent oracle before repairs. Run `init`, map applicable IDs to exact outcomes and justify exclusions using the actual deployment scope. Add missing user promises under `local.*`. Write a small Python observation adapter under tests, using real public entrypoints and synthetic data. Freeze and run before edits, repair, then rerun and verify. Prefer independent reads of generated artifacts, exact end-user results and working controls. Distinguish a genuinely failed requirement from untested coverage. Report observed misses and unjustified assumptions separately.
+
+For small maintenance tasks prioritize that workflow and the existing test suite. Use the wider discovery and deployment steps below for whole applications or changes affecting release behavior. Keep past release contracts intact.
+
 ## Preserve behavior before changing policy
 
 Before editing a workflow, save [independent controls](coverage.md#existing-behavior) from the original release and run the same driver on the final package. Use `scripts/retain.py` to block disappearing or newly failing checks. Include the neighboring success path for each proposed rejection. Separate ownership of a record from the lifetime of its producer. When a producer becomes inactive, test new requests, accepted work, background completion, retries and reads of retained data separately. Follow queued work through an actual worker. Do not silently cancel accepted work or change stable labels to simplify an internal fix. Confirm a contrary requirement with evidence.

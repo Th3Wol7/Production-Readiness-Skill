@@ -53,12 +53,16 @@ FIELD = re.compile(
 WORD = re.compile(r"\b[A-Za-z_]\w*\b")
 
 
-def files(root):
+def files(root, *, launchers=False):
     for path in sorted(root.iterdir()):
         if path.name.startswith(".") or path.name in SKIP or path.is_symlink():
             continue
         if path.is_dir():
-            yield from files(path)
+            yield from files(path, launchers=launchers)
+        elif launchers and not path.suffix and path.is_file():
+            with path.open("rb") as stream:
+                if path.name == "Dockerfile" or stream.read(2) == b"#!":
+                    yield path
         elif path.suffix.lower() in SUFFIXES and path.is_file():
             yield path
 
