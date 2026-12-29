@@ -69,6 +69,12 @@ This is a text comparison. It cannot establish reachability or meaning. Dynamic 
 
 Use the [discovery procedure](production-readiness/SKILL.md) to trace a complete user journey. For example, after a successful upload the client may erase its only copy. Verify that an immediate restart can recover every field before treating that acknowledgment as safe. Include stale retries and a failed bulk action. Record exact outcomes in the contract and check all affected views.
 
+For records that must survive a handoff, start with distinct facts that share a grouping key. Export the first result, a retry and a read after restart. Compare complete JSON records including duplicates. The [handoff exercise](production-readiness/coverage.md#handoff-exercise) explains how to choose fields and when a different assertion is needed.
+
+```sh
+python /path/to/scripts/handoffs.py expected.json first.json retry.json reopened.json --key order
+```
+
 See the [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
 
 ## Testing a decision

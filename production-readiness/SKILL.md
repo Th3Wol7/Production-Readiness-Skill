@@ -11,6 +11,12 @@ Own the outcome from a clean install through recovery. Preserve the requested sc
 
 Read [coverage.md](coverage.md) first. Work from the consumer inward before trusting the implementation. Do these passes even if the existing suite passes. Keep the resulting trace in the release document.
 
+For a multi-component application, list every independently shipped entry point and its inputs, outputs and default connection settings. Before deep work on one service, run a thin real journey through each distinct chain. Include secondary readers, alternate runtimes and packaged tools. Track unvisited boundaries as UNVERIFIED. Give first priority to accepted data that cannot be recovered and evidence that could lead someone to act on the wrong entity.
+
+Keep a short table by output family, with the reader, producer, one actual counterexample tried, severity and remaining proof. While time or calls are limited, batch a first pass over all families before spending the remaining budget on deep repairs. For each family run a representative command from the user guide, pipe its output into the advertised next command, and verify the resulting facts independently. Compare equivalent paths side by side. Inspect one-to-many mappings, joins that rely on names alone, first-item shortcuts and readers with different normalization rules. Recompute priorities after this pass. Preserve the inherited acceptance suite separately.
+
+At each handoff, ask which distinctions disappear. Use the [handoff exercise](coverage.md#handoff-exercise) before fixing a suspected merge or retry problem. Compare both the first read and the replay. Test a fresh default client before supplying overrides. Report any workaround separately.
+
 Run `python "<skill directory>/scripts/discover.py" <implementation paths>` from the project root, e.g. `app.py handlers`. Select producers only, keeping consumers and fixtures outside the selected paths. Trace each candidate gap to its source. This read-only vocabulary comparison misses dynamic routes and logic errors and can include unrelated tokens. For unsupported stacks, do the same comparison manually.
 
 1. **Reconstruct a complete day of use.** Inventory all first-party callers, examples, operator handoffs, older data formats, jobs and configuration. Enumerate the operations callers actually send, response fields they consume, and what they do after success or error. Include routes or actions with no implementation. Reconcile every discrepancy with the owner of the contract. Use concrete source references.

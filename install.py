@@ -6,7 +6,13 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 SOURCE = Path(__file__).resolve().parent / "production-readiness"
-FILES = ("SKILL.md", "coverage.md", "scripts/gate.py", "scripts/discover.py")
+FILES = (
+    "SKILL.md",
+    "coverage.md",
+    "scripts/gate.py",
+    "scripts/discover.py",
+    "scripts/handoffs.py",
+)
 
 
 def install(parent):

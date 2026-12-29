@@ -28,3 +28,16 @@ For collections compare exact identities, order, multiplicity and omitted record
 Use one row per obligation, including missing handlers. Record source, actor, starting state, event, observed result, state that must not change, impact and probe ID. Reconcile by tracing backwards from every external consumer to a producer, then forwards from every durable mutation to all readers. Check a second consumer of the same record for incompatible assumptions. For each unimplemented effect ask what the user is forced to do manually today.
 
 When a client or operator gives up the last usable copy on success, test two runs from fresh installations against the same external storage. Terminate the process after acknowledgement. Check actual consumer readback after restart. Vary only one dimension per paired input, then combine actions in a longer journey. Count effects and compare complete records, not only totals. Use independently derived expectations. Never claim a deployed release from source-tree tests alone.
+
+## Handoff exercise
+
+For every producer and reader pair, record the smallest identity the reader actually uses, such as a cache key, unique index, grouping field or first match. Ask what two legitimate facts could share it. Derive expected behavior from a downstream decision and label any inference. Distinguish a current-state view that replaces older values from a history that must preserve them.
+
+1. Take one real producer output with synthetic data. Feed its exact envelope into the next installed consumer without manual conversion. Exercise incompatible or older formats, non-ASCII text and delimiters. Check the actual rendered or decoded result.
+2. Hold the visible key constant. Vary owner, version, occurrence, relationship or time. Compare two distinct facts against an exact retry. Reverse order. Also test identical names in separate scopes and absence of a previously available input. Look for invented associations as well as missing ones.
+3. For a lossless unordered transfer, save independently expected objects and observed readbacks as UTF-8 JSON arrays. Keep every meaningful field, including scope. Remove only documented volatile fields and verify generated identifiers separately. Example with two different items on one order and a retry that should have no additional effect
+
+   `python "<skill directory>/scripts/handoffs.py" expected.json first.json retried.json restarted.json --key order`
+
+   Repeat --key for a composite grouping. The command requires distinct rows sharing that grouping and compares full records including duplicates at every read. Exit 1 means a mismatch, exit 2 means unusable evidence. Use --fixture-only with just expected.json to check fixture diversity alone. Never use that mode as release proof. For ordered or transformed outputs, add independent assertions for ordering, projection, precedence and rejected writes. A documented rejection must have an explicit outcome and the promised unchanged state.
+4. Start a fresh client with shipped defaults against an isolated release. Compare a customized connection separately. Replace the serving process, keep storage, then reopen the same record through another interface. Treat healthy processes and successful acknowledgements as intermediate observations.

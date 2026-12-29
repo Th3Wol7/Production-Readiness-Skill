@@ -15,6 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python -B benchmark/test_discover.py
+      - run: python -B benchmark/test_handoffs.py
       - run: python benchmark/test_blind.py
       - run: python -B benchmark/test_deploy.py
       - run: python -B benchmark/deploy.py benchmark/notebook notebook.lock
