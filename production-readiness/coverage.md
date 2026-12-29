@@ -22,3 +22,9 @@ Build paired fixtures from one valid starting point. Change one input at a time.
 For example, a receipt with two items can show a subtotal of 30 in both variants. Parse the final amount due from the correct section. Freeze `"cases":{"standard":30,"discounted":24}` and print the values read back from both receipts. Never echo the plan, repeat the implementation formula, or return a boolean for successful execution. A probe that reads the subtotal instead will now fail.
 
 For collections compare exact identities, order, multiplicity and omitted records. Test more than one page or batch. Reject plausible wrong output such as the wrong variant, a missing record or a swapped label. Show that the assertion detects it on a disposable copy. Record a failed control as missing proof until the test is fixed. Raw invocation counts cannot establish coverage.
+
+## Discovery trace
+
+Use one row per obligation, including missing handlers. Record source, actor, starting state, event, observed result, state that must not change, impact and probe ID. Reconcile by tracing backwards from every external consumer to a producer, then forwards from every durable mutation to all readers. Check a second consumer of the same record for incompatible assumptions. For each unimplemented effect ask what the user is forced to do manually today.
+
+When a client or operator gives up the last usable copy on success, test two runs from fresh installations against the same external storage. Terminate the process after acknowledgement. Check actual consumer readback after restart. Vary only one dimension per paired input, then combine actions in a longer journey. Count effects and compare complete records, not only totals. Use independently derived expectations. Never claim a deployed release from source-tree tests alone.
