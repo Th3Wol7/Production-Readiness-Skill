@@ -79,3 +79,31 @@ The frozen manifest for this replication is `3ffeee715e203bd7f75ce2761d8a68caec2
 Four independent builders start from the same archive with 56 tool calls each. Each panel has its own pair. Every build also runs against both panels and the earlier cases. For each method, count failures fixed on **both** starts out of 79. Also report the intersection divided by the union of repairs to show consistency among successes. Record the historical input check separately. A clean win requires more repairs and lower residual weight in the assigned panel, no lost controls or remaining critical failures on that panel or the earlier cases, historical input preservation and successful independent release checks on both submissions.
 
 Only three builders can run concurrently. The second control starts when a slot opens. No elapsed-time claims. This measures repeated outcomes on one application. Related cases can share a cause, and these few runs cannot estimate a general success probability.
+
+### Repeatability results for 1.3.0
+
+**More repairs repeated, but neither pair achieved a clean win.** We scored the four unmodified submissions against all 79 failures. Only the assigned pair counts toward each primary comparison.
+
+| Assigned panel | Standing repairs | Assisted repairs | Standing residual | Assisted residual | Clean assisted win |
+| --- | ---: | ---: | ---: | ---: | --- |
+| North | 7/14 | 5/14 | 32 | 36 | No |
+| South | 1/17 | 4/17 | 68 | 50 | No |
+
+| Repaired on both starts | Standing | Assisted |
+| --- | ---: | ---: |
+| Fresh cases | 5/31 | 8/31 |
+| Earlier cases | 8/48 | 32/48 |
+| Combined | 13/79 | 40/79 |
+| Intersection divided by union | 13/27 (48.1%) | 40/51 (78.4%) |
+
+The strongest gain was on the earlier material used to guide skill design. The two assisted builds missed the same 19 fresh failures. Secondary readers still accepted inconsistent representations or exposed internal exceptions. Two internal checks accepted rejection, while the installed tool printed a traceback. Capturing an error without examining its final presentation can hide the defect.
+
+All four submissions passed the independent package suites, release checks, browser login with an explicit API address, saved history after container replacement, tool transport and three real workload replays. All preserved the original input. Both assisted builds repaired the earlier critical event loss. Both controls still missed it. Both assisted builds also canceled accepted work after producer retirement, breaking a previously working queue. The second changed a parent label while preserving its relationship. The standing builds retained all 35 working controls. These were local deployments with synthetic data.
+
+The two assisted drivers exercised seven decision families and passed 28 and 32 observations respectively on their final builds. Neither self-check established compatibility with the earlier working queue. The fixed plan comparison rejected 21 deliberate omissions, renames or changed expectations in a separate experiment and accepted seven unchanged comparisons. Supplying that previous plan is necessary. The two fresh starts had no access to it.
+
+### Follow-up for 1.3.1
+
+The follow-up separates protecting known successes from checking new requirements. Applied after grading to the original case results, the retention checker flagged the queue loss on each assisted submission and the changed label on the second. It passed both standing submissions for retention only. This is a replay of recorded outcomes. It does not show that a builder will remember to write or run every needed control.
+
+A separate pair worked on a focused history migration with a 20-call budget and no deployment. The frozen manifest was `9bc41a46c9fcd18840a0a7e4658f57b6e883a045f79a78410294a0ec607f5305`. Both repaired all four failing cases and preserved five working cases, including existing note links and retries. Both passed the backend suite. This was a tie on a related maintenance task. The full deployment results above apply only to 1.3.0.
