@@ -71,3 +71,19 @@ python /path/to/scripts/preserve.py --keep source.json --keep prior.txt --exit 2
 ```
 
 Use the documented exit status and assert the precise error independently. Check that the first command actually produced readable output. Exercise aliases separately. Compare store state through independent queries. This probe covers the bytes of named regular files only. It does not detect temporary changes, permissions, other files or unrelated side effects.
+
+## Contrast check
+
+For a multi-route release create a frozen JSON plan from external expectations. Example for a receipt reader with two different totals and an unsupported partial receipt.
+
+```json
+{"receipt":{"base":12,"equivalent":12,"changed":14,"incomplete":"rejected","empty":0}}
+```
+
+Have the driver independently emit the same shape from actual readbacks. Include extra variants where applicable. Give rejected, unavailable and empty outcomes distinct values. Compare ordered lists for ranked results. Include side effects in the projection when relevant.
+
+```sh
+python -B "<skill directory>/scripts/contrasts.py" plan.json observed.json
+```
+
+The checker fails on an omitted route, omitted variant, invalid control pair or unequal observation. Row and case numbers follow plan order. It cannot establish inventory completeness or prove the driver ran. Reconcile the plan with registered routes and review the driver independently. Keep sensitive data out of both files. For a small change use equivalent assertions in the existing suite.

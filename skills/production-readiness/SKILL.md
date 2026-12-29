@@ -7,6 +7,19 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Prove coverage before deep repairs
+
+For whole-product work start one executable regression driver. Inventory independently selectable readers, commands, formats and final outputs from registration tables, help, dispatch branches and producer examples. Count them before selecting examples. One row per distinct conversion or decision. A passing default cannot cover a sibling. Batch fixtures through the driver early. Isolate failures so the first exception cannot hide later cases.
+
+For each row freeze expected final facts independently. Keep the input fixtures and extract the smallest decision-relevant result from the final consumer.
+
+1. **Base**. Use a real producer. Trace a record through storage, processing and readback.
+2. **Equivalent**. Change representation while keeping meaning. Exercise actual format variants such as alternate encodings, nesting, references, aliases and boundaries between options and payload. Resolve identity once. Compare counts, order where promised and exact facts.
+3. **Changed**. Change one meaningful fact. Check that every reader requiring it changes accordingly. Push a decisive record past a page or summary limit. Verify ranking before truncation and inspect rendered detail.
+4. **Incomplete**. Separately exercise valid empty, missing, null, wrong type, unreadable and partial evidence. Distinguish no result from no observation. Never infer a transition from missing data or an unreliable identity. Try reuse across lifetimes. Check diagnostics, unchanged state and recovery.
+
+Run [the contrast check](coverage.md#contrast-check) before edits and after packaging. Record unvisited rows explicitly. Fix irreversible loss first, then group failures by shared cause and repair the highest-impact groups across all readers. Sweep sibling branches for each faulty assumption and rerun the driver. Repeat discovery on untouched branches. An existing gate cannot substitute for this pass.
+
 ## Protect the last usable copy first
 
 Before other repairs inventory every path that creates, replaces, merges, deletes, queues or exports data. Find these from actual call sites, including secondary commands, defaults and background work. Follow the data through the next reader. Give critical priority to any path that can destroy the last copy or return success for an unrecoverable action. Run one negative experiment per write family, including apparently simple helper commands. A temporary file plus rename still destroys an existing destination.
@@ -21,9 +34,7 @@ Batch these checks into a repeatable driver early. First close demonstrated loss
 
 Reserve the final quarter of your effort for clean packaging, actual launch, integration checks, repairs and reruns. Stop adding features before this window. Keep a known working checkpoint. If a late optional change cannot be verified, isolate or revert only your own unverified change and rerun. Never hand off an unbuilt edit.
 
-Start with a map of user-visible losses. For each distinct workflow, use a real producer and ask which facts a second consumer would need to take the same decision. Compare the original, a round trip, and a second independent view. Try two scopes that share a label, a legitimate repeat versus an exact retry, reversed order, changed settings, empty results, a missing reference, and an interruption while replacing an existing output. Trace ignored fields, defaults, deduplication, state transitions and partial success to their downstream effects. Check partial results and old formats for misleading certainty. Follow one record across each documented conversion, including automated and human-readable outputs. Test conservation of facts and relationships at each step. Exercise update, removal and recovery through actual interfaces. Use these as hypotheses. Require evidence before changing semantics.
-
-Work breadth first. Batch the discovery probes, run them on the unmodified app, and rank by demonstrated harm. Repair shared causes across workflows. Recheck after each batch and keep time for untouched families. Write one repeatable release command that builds from final files, fails on a compiler error, starts the packaged product, exercises its default user path and verifies the outcome. Define rollback triggers and a recovery check before launch.
+Write one repeatable release command that builds from final files, fails on a compiler error, starts the packaged product, exercises its default user path and verifies the outcome. Define rollback triggers and a recovery check before launch.
 
 ## Discover what is absent before designing tests
 

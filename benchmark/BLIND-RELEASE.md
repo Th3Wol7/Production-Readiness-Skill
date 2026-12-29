@@ -35,3 +35,11 @@ The case details and release materials are private. These identifiers let the ow
 Both submissions passed the independent package suites, all seven inherited gates, browser login, report persistence after container replacement, tool calls and three workload replays. Review found no weakened inherited tests. Neither application received manual fixes.
 
 Verification required retries. The control hit timeouts during historical setup and browser testing. The browser retry reproduced the same HTTP outcomes. The treatment builder's own gate reported a dependency conflict. The first independent test copy included a transient lock while that process was active. The evaluator repeated the suite after it exited using the same isolated interpreter and dependencies specified for both arms. Both submissions passed independent verification on unchanged code after retries.
+
+## Third comparison design
+
+The previous treatment grouped several formats and consumers into one release check. Its discovery note focused on preserving writes and successful pipelines. The remaining failures included seven input variants, five analysis or report outcomes and one unreliable link across time. The record cannot establish exactly what the builder considered internally. It shows no independent proof for those variants.
+
+Version 1.2.0 asks for a count of distinct readers and a repeatable comparison of equivalent, changed and incomplete inputs for each one. The checker rejects missing observations even when all submitted observations match. An incomplete plan remains a blind spot.
+
+The sealed manifest is `a717021914f7f11bcb71b67056b273acf183f31a2b4b55ab5d462409affa9c4a`. Two new builders each have 60 tool calls, up from 44, and use the same archive as before. Compare results within the pair only. Three independent reviewers prepared 41 cases with 12 passing controls, one critical failure, 22 high failures and six medium failures. The 32 prior cases run separately to measure retention and recovery. The prior critical case remains mandatory. A regression on a working control from either set prevents a clean win. Cases measure observable outcomes, some of which exercise related code or revisit historical themes through other interfaces.

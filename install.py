@@ -14,6 +14,7 @@ FILES = (
     "scripts/preserve.py",
     "scripts/discover.py",
     "scripts/handoffs.py",
+    "scripts/contrasts.py",
 )
 
 

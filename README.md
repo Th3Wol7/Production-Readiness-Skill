@@ -134,3 +134,7 @@ The flag requires at least one cases check with two distinct outcomes at freeze.
 Verification checks the locked plan, project path, file contents and modes, gate code, results and 24-hour freshness. Rerun after dependency, environment or service changes. The snapshot skips the root .readiness folder and directories named .git, node_modules, .venv, __pycache__, .pytest_cache, .mypy_cache and .ruff_cache. Links in the scanned tree are unsupported.
 
 Only run trusted plans. Commands execute with your permissions. Local checksums detect drift. Anyone with write access can replace both evidence and checksum. Protect the contract and CI configuration and regenerate evidence in a trusted job. A weak probe can still exit zero. A passing gate alone cannot establish product readiness.
+
+## Check for missed requirements
+
+Count the actual readers and output formats first. For each, compare a normal input, a different representation with the same meaning, a meaningful change and incomplete evidence. The [contrast check](skills/production-readiness/coverage.md#contrast-check) rejects missing rows and mismatched results. It only covers routes included in the plan. Run it against the final package as well as the development version.
