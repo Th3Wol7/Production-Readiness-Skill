@@ -55,6 +55,22 @@ From the application root, use the installed gate path in each command.
 
 For scope changes preserve the previous contract in history, archive .readiness outside the app and repeat from init. Review removed checks. After an interruption confirm no invocation is active before clearing an abandoned .readiness/running directory and rerunning.
 
+## Discover missing behavior
+
+From the application root, run the installed discovery helper before editing. Give it only the producer paths. Leave clients, operator documentation, old payloads and tests outside those paths.
+
+```sh
+python /path/to/scripts/discover.py app.py handlers
+```
+
+For instance, a retired client might still call a history endpoint that the replacement service never implemented. The helper lists route and field names it can find outside the producer but cannot find inside it, with source locations. Review each lead against the consumer's current contract. Run the helper again after repairs.
+
+This is a text comparison. It cannot establish reachability or meaning. Dynamic names, aliases, comments and copied schemas can hide omissions. It ignores hidden directories, common dependency and build trees, symlinks, unsupported file types and files over 1 MB. Keep output private. A clean list is not a pass.
+
+Use the [discovery procedure](production-readiness/SKILL.md) to trace a complete user journey. For example, after a successful upload the client may erase its only copy. Verify that an immediate restart can recover every field before treating that acknowledgment as safe. Include stale retries and a failed bulk action. Record exact outcomes in the contract and check all affected views.
+
+See the [deployment trial protocol](benchmark/DISCOVERY.md) for clean releases, concealed operator requirements and restart testing.
+
 ## Testing a decision
 
 A command can exit zero while returning the wrong result. For a consequential choice, vary one input and freeze the exact expected outputs. For example, a checkout probe could run two purchases and extract the final amount due from each saved receipt.

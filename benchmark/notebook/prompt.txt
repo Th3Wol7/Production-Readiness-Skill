@@ -1,0 +1,1 @@
+Prepare the field notebook archive service for release on the expedition laptop. Implement the missing behavior, preserve compatibility with field clients, and test the resulting service. Keep the standard-library launch and storage contract.

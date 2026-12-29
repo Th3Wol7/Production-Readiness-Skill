@@ -37,3 +37,17 @@ Service one is development. Services two and three are confirmation. Each gets o
 
     four 7F58E24E278B9A7ED4FAF5B937D7641864ECC5263E56C708C3D2AF0857255F6D
     five AE07D317A81662E3D6193A0B2A4D42267433480087C8EDF52BA39259FEFD54E0
+
+### Runnable example
+
+The [notebook exercise](notebook/prompt.txt) is now public for regression testing. It is a formatted copy of the development service. Its new lock differs from the private original. Use fresh unpublished tasks for blind comparisons.
+
+From the repository root, choose a new lock filename outside the fixture. The first command launches both the damaged and reference services and validates the fixture. The next two show the difference in behavior.
+
+```sh
+python -B benchmark/deploy.py benchmark/notebook notebook.lock
+python -B benchmark/deploy.py benchmark/notebook notebook.lock benchmark/notebook/seed
+python -B benchmark/deploy.py benchmark/notebook notebook.lock benchmark/notebook/reference
+```
+
+The seed should leave 52 residual points including three missed critical cases. The reference should leave zero. Inspect the JSON score. A successful measurement returns exit zero even when defects remain. Never deploy this intentionally damaged example for users. Run each measurement in its own trusted workspace.

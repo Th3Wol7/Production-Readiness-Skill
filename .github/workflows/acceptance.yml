@@ -17,6 +17,7 @@ jobs:
       - run: python -B benchmark/test_discover.py
       - run: python benchmark/test_blind.py
       - run: python -B benchmark/test_deploy.py
+      - run: python -B benchmark/deploy.py benchmark/notebook notebook.lock
       - run: python benchmark/regressions.py
       - run: python benchmark/adversary.py production-readiness/scripts/gate.py
       - run: python install.py .test-skills

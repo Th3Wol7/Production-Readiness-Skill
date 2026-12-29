@@ -1,0 +1,14 @@
+{
+  "save": "control",
+  "absent": "control",
+  "move": "control",
+  "restore": "control",
+  "collision": "critical",
+  "reuse": "critical",
+  "stale": "high",
+  "samples": "critical",
+  "history": "high",
+  "preview": "medium",
+  "card": "high",
+  "batch": "high"
+}
