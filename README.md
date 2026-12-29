@@ -30,7 +30,7 @@ python benchmark/adversary.py production-readiness/scripts/gate.py
 python benchmark/holdout.py production-readiness/scripts/gate.py
 ```
 
-Read the [acceptance criteria](benchmark/README.md) and [trial results](RESULTS.md).
+Read the [acceptance criteria](benchmark/README.md), [trial results](RESULTS.md) and [blind maintenance results](benchmark/TRIAL.md).
 
 ## Apply it to your project
 
@@ -49,11 +49,29 @@ From the application root, use the installed gate path in each command.
 ```
 
 3. Write the probes in your project. Require nonzero exit on failure, skipped tests and missing prerequisites. Confirm the tests fail on a broken copy. Keep generated files outside the source tree.
-4. Review every command. Run `python /path/to/gate.py freeze`. Commit the probes, plan and lock. Use `.readiness/*.json text eol=lf` in .gitattributes. Ignore `.readiness/evidence.*` and `.readiness/running/` in .gitignore.
+4. Review every command. For application decisions add paired observations as described below and run `python /path/to/gate.py freeze --decisions`. Plain `freeze` supports existing contracts and tasks without observable decisions. Commit the probes, plan and lock. Use `.readiness/*.json text eol=lf` in .gitattributes. Ignore `.readiness/evidence.*` and `.readiness/running/` in .gitignore.
 5. Run `python /path/to/gate.py run` and then `python /path/to/gate.py verify`. Both must exit zero. Each probe gets 300 seconds. Inspect exit codes and the last 2 KiB of output per check in .readiness/evidence.json. Keep secrets out of logs.
 6. Require both commands in the same trusted CI checkout before release. Review coverage independently and test the exact target. Installation leaves application pipelines unchanged.
 
 For scope changes preserve the previous contract in history, archive .readiness outside the app and repeat from init. Review removed checks. After an interruption confirm no invocation is active before clearing an abandoned .readiness/running directory and rerunning.
+
+## Testing a decision
+
+A command can exit zero while returning the wrong result. For a consequential choice, vary one input and freeze the exact expected outputs. For example, a checkout probe could run two purchases and extract the final amount due from each saved receipt.
+
+```json
+{
+  "id": "total",
+  "area": "data",
+  "expect": "Applying the discount changes the amount due",
+  "argv": ["python", "tests/receipt.py"],
+  "cases": {"standard": 30, "discounted": 24}
+}
+```
+
+The probe must emit only a UTF-8 JSON object of observations, at most 2048 bytes including stderr. Parse the application result independently of the plan. The gate compares all names and values on run and verify. Object key order is ignored. List order, extra keys, duplicate keys and numeric types matter. A probe returning 30 for both totals fails even if its exit status is zero.
+
+The flag requires at least one cases check with two distinct outcomes at freeze. Any cases already in a frozen plan are always enforced. A frozen expectation can itself be wrong. Review it against the consumer contract and prove the probe rejects plausible incorrect output. Re-run after upgrading the gate because the script fingerprint changes.
 
 ## Evidence limits
 
