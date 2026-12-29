@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "production-readiness",
+  "version": "1.0.0",
+  "description": "Find missing requirements, test real workflows and verify release evidence after the last code change.",
+  "author": {
+    "name": "Th3Wol7",
+    "url": "https://github.com/Th3Wol7"
+  },
+  "homepage": "https://github.com/Th3Wol7/Production-Readiness-Skill"
+}

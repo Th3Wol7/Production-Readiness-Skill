@@ -1,10 +1,26 @@
+<img src="assets/mark.svg" width="72" alt="">
+
 # Production Readiness Skill
 
 [![Acceptance](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml/badge.svg)](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml)
 
-Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](production-readiness/SKILL.md) guides product review. The [gate](production-readiness/scripts/gate.py) runs the checks you define.
+Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.
 
 ## Install
+
+### One command
+
+With Node 22.20+ and Git available, replace AGENT_ID with the target identifier from the installer. This installs the skill for that user. Check for local customizations before upgrading.
+
+```sh
+npx --yes skills@1.13.1 add Th3Wol7/Production-Readiness-Skill --skill production-readiness --agent AGENT_ID --global --yes
+```
+
+### Upload or native installer
+
+[Download a release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest). Choose production-readiness.zip for a skill importer or production-readiness-plugin.zip for a plugin importer. For a repository installer select `skills/production-readiness`. Restart the session and ask for a release review on a disposable application. The evidence helpers require a Python 3.10+ execution environment and access to the project.
+
+### Manual installation
 
 Use Python 3.10+ with no third-party packages. Replace the example path with your development tool's user skills directory. Pass multiple directories to install for multiple tools.
 
@@ -14,11 +30,15 @@ cd Production-Readiness-Skill
 python install.py /path/to/user/skills
 ```
 
-Alternatively copy the entire production-readiness folder into a skill search path. Start a fresh session and ask it to load production-readiness and locate scripts/gate.py. For automatic use add this to your user instructions.
+Alternatively copy the entire `skills/production-readiness` folder into a skill search path. Start a fresh session and ask it to load production-readiness and locate scripts/gate.py. For automatic use add this to your user instructions.
 
 > For application development, fixes, deployment and release reviews, load production-readiness before making changes and follow its evidence requirements before declaring readiness.
 
 Reinstalling identical files is safe. To upgrade, move the old installation outside the search path, pull the reviewed version and reinstall. To uninstall, remove the installed folder and any instruction you added.
+
+## Verify the final build
+
+Run the [final build check](skills/production-readiness/coverage.md#release-proof) with the exact release command. It rejects a failed build and invalidates a successful result after a source change. A successful command still needs evidence from the deployed artifact.
 
 ## Try it
 
@@ -26,8 +46,8 @@ From this repository run the following commands. The last suite creates eight is
 
 ```sh
 python benchmark/regressions.py
-python benchmark/adversary.py production-readiness/scripts/gate.py
-python benchmark/holdout.py production-readiness/scripts/gate.py
+python benchmark/adversary.py skills/production-readiness/scripts/gate.py
+python benchmark/holdout.py skills/production-readiness/scripts/gate.py
 ```
 
 Read the [acceptance criteria](benchmark/README.md), [trial results](RESULTS.md) and [blind maintenance results](benchmark/TRIAL.md).
@@ -36,7 +56,7 @@ Read the [acceptance criteria](benchmark/README.md), [trial results](RESULTS.md)
 
 From the application root, use the installed gate path in each command.
 
-1. Run `python /path/to/gate.py init` once. Map each product promise to [coverage areas](production-readiness/coverage.md). Fill in .readiness/plan.json and add checks as needed. Keep all six areas.
+1. Run `python /path/to/gate.py init` once. Map each product promise to [coverage areas](skills/production-readiness/coverage.md). Fill in .readiness/plan.json and add checks as needed. Keep all six areas.
 2. Give each check a unique ID using letters, digits, dots, underscores or hyphens. Use distinct commands with an existing project probe file as a separate argument. For example, one entry in the checks array might be
 
 ```json
@@ -67,9 +87,9 @@ For instance, a retired client might still call a history endpoint that the repl
 
 This is a text comparison. It cannot establish reachability or meaning. Dynamic names, aliases, comments and copied schemas can hide omissions. It ignores hidden directories, common dependency and build trees, symlinks, unsupported file types and files over 1 MB. Keep output private. A clean list is not a pass.
 
-Use the [discovery procedure](production-readiness/SKILL.md) to trace a complete user journey. For example, after a successful upload the client may erase its only copy. Verify that an immediate restart can recover every field before treating that acknowledgment as safe. Include stale retries and a failed bulk action. Record exact outcomes in the contract and check all affected views.
+Use the [discovery procedure](skills/production-readiness/SKILL.md) to trace a complete user journey. For example, after a successful upload the client may erase its only copy. Verify that an immediate restart can recover every field before treating that acknowledgment as safe. Include stale retries and a failed bulk action. Record exact outcomes in the contract and check all affected views.
 
-For records that must survive a handoff, start with distinct facts that share a grouping key. Export the first result, a retry and a read after restart. Compare complete JSON records including duplicates. The [handoff exercise](production-readiness/coverage.md#handoff-exercise) explains how to choose fields and when a different assertion is needed.
+For records that must survive a handoff, start with distinct facts that share a grouping key. Export the first result, a retry and a read after restart. Compare complete JSON records including duplicates. The [handoff exercise](skills/production-readiness/coverage.md#handoff-exercise) explains how to choose fields and when a different assertion is needed.
 
 ```sh
 python /path/to/scripts/handoffs.py expected.json first.json retry.json reopened.json --key order

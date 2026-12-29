@@ -49,3 +49,14 @@ For each external dependency, compare a direct successful operation on a disposa
 ## Last change before release
 
 Reserve enough time to rebuild after the last edit. Put the actual release build, including compiler and type checks, in the frozen release command. Run it from clean inputs. Record the source fingerprint and built artifact identity. Deploy that artifact and verify what the running service serves. Stop immediately on build failure so a cached image cannot supply a passing result. A final edit after deployment invalidates prior proof even when an isolated regression passes. Repeat build, deployment, consumer checks and gate verification on the submitted files.
+
+## Release proof
+
+Example from a repository with a reviewed build and smoke script
+
+```sh
+python /path/to/scripts/finish.py run -- python tests/release.py
+python /path/to/scripts/finish.py verify -- python tests/release.py
+```
+
+Use a single writer in a disposable checkout. Keep generated files and evidence outside the tree. Ignore .readiness/release.sha256 in version control. Avoid secrets on the command line. A failed run removes the previous receipt. Verification compares source, contract, helper, working directory and command arguments. It cannot establish what a command did, detect a dishonest receipt, inspect ignored dependency directories or verify an external service. Pin dependencies, compare deployed image identity and check real observations separately. On environments without command execution, report the barrier as unverified.

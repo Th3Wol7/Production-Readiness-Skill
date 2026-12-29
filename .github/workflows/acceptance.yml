@@ -16,10 +16,12 @@ jobs:
           persist-credentials: false
       - run: python -B benchmark/test_discover.py
       - run: python -B benchmark/test_handoffs.py
+      - run: python -B benchmark/test_finish.py
       - run: python benchmark/test_blind.py
       - run: python -B benchmark/test_deploy.py
       - run: python -B benchmark/deploy.py benchmark/notebook notebook.lock
       - run: python benchmark/regressions.py
-      - run: python benchmark/adversary.py production-readiness/scripts/gate.py
+      - run: python benchmark/adversary.py skills/production-readiness/scripts/gate.py
+      - run: python -B package_skill.py
       - run: python install.py .test-skills
       - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py

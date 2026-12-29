@@ -1,4 +1,5 @@
 """Independent black-box acceptance tests. Each CLI call starts a new process."""
+
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,9 @@ import sys
 import tempfile
 import unittest
 
-GATE = Path(__file__).resolve().parents[1] / "production-readiness/scripts/gate.py"
+GATE = (
+    Path(__file__).resolve().parents[1] / "skills/production-readiness/scripts/gate.py"
+)
 AREAS = {"journey", "data", "access", "failure", "operations", "release"}
 PROBE = """import json, os, sys
 from pathlib import Path
@@ -36,7 +39,9 @@ class Acceptance(unittest.TestCase):
         self.checks = self.spec["checks"]
         self.assertLessEqual(AREAS, {c["area"] for c in self.checks})
         for c in self.checks:
-            c["expect"] = f'{c["area"]} returns the expected test response for {c["id"]}'
+            c["expect"] = (
+                f"{c['area']} returns the expected test response for {c['id']}"
+            )
             c["argv"] = [sys.executable, "probe.py", c["id"]]
         self.save()
 
@@ -45,17 +50,22 @@ class Acceptance(unittest.TestCase):
 
     def invoke(self, verb, ok=True, fail=""):
         result = subprocess.run(
-            [sys.executable, str(GATE), verb], cwd=self.root,
+            [sys.executable, str(GATE), verb],
+            cwd=self.root,
             env=dict(os.environ, TRACE_FILE=str(self.trace), FAIL_CHECK=fail),
-            capture_output=True, text=True, timeout=45,
+            capture_output=True,
+            text=True,
+            timeout=45,
         )
         output = result.stdout + result.stderr
         self.assertNotIn("Traceback (most recent call last)", output)
         self.assertEqual(result.returncode == 0, ok, f"{verb}: {output}")
 
     def assert_all_executed(self):
-        self.assertCountEqual(self.trace.read_text(encoding="utf8").splitlines(),
-                              [c["id"] for c in self.checks])
+        self.assertCountEqual(
+            self.trace.read_text(encoding="utf8").splitlines(),
+            [c["id"] for c in self.checks],
+        )
         self.trace.unlink()
 
     def passed(self):

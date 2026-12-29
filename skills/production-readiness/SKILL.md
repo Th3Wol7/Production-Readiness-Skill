@@ -7,6 +7,14 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Work in release order
+
+Reserve the final quarter of your effort for clean packaging, actual launch, integration checks, repairs and reruns. Stop adding features before this window. Keep a known working checkpoint. If a late optional change cannot be verified, isolate or revert only your own unverified change and rerun. Never hand off an unbuilt edit.
+
+Start with a map of user-visible losses. For each distinct workflow, use a real producer and ask which facts a second consumer would need to take the same decision. Compare the original, a round trip, and a second independent view. Try two scopes that share a label, a legitimate repeat versus an exact retry, reversed order, changed settings, empty results, a missing reference, and an interruption while replacing an existing output. Trace ignored fields, defaults, deduplication, state transitions and partial success to their downstream effects. Check partial results and old formats for misleading certainty. Follow one record across each documented conversion, including automated and human-readable outputs. Test conservation of facts and relationships at each step. Exercise update, removal and recovery through actual interfaces. Use these as hypotheses. Require evidence before changing semantics.
+
+Work breadth first. Batch the discovery probes, run them on the unmodified app, and rank by demonstrated harm. Repair shared causes across workflows. Recheck after each batch and keep time for untouched families. Write one repeatable release command that builds from final files, fails on a compiler error, starts the packaged product, exercises its default user path and verifies the outcome. Define rollback triggers and a recovery check before launch.
+
 ## Discover what is absent before designing tests
 
 Read [coverage.md](coverage.md) first. Work from the consumer inward before trusting the implementation. Do these passes even if the existing suite passes. Keep the resulting trace in the release document.
@@ -26,7 +34,7 @@ Run `python "<skill directory>/scripts/discover.py" <implementation paths>` from
 
 ### Close the trace
 
-Before implementation, build a compact transition table for each stateful entity. Rows are current state × command. Include terminal states and no-ops. In each row record the required response (including precise status, shape, fields and order), durable delta, forbidden changes and visible results in **all** downstream views. Check for these omissions explicitly.
+Before implementation, build a compact transition table for each stateful entity. Rows are current state Ã— command. Include terminal states and no-ops. In each row record the required response (including precise status, shape, fields and order), durable delta, forbidden changes and visible results in **all** downstream views. Check for these omissions explicitly.
 
 - Which identifiers are local to an actor, location or time period? Repeat the same ID in different scopes. Reuse a completed ID, retry its original payload after later writes and change one field on the retry.
 - Which operations share a scarce resource? Trace the losing request, partial overlap, cancellation and reuse. Check the invariant across every writer, including bulk and legacy paths. Compare all affected records after a rejected operation.
@@ -45,6 +53,10 @@ After implementation rerun discovery, then perform a reverse proof. Start from e
    Require nonzero exit on failure, missing configuration, skips or no tests. Use disposable data and output outside the source tree. Inspect commands before running. Never execute untrusted plans or make live changes without authorization.
 5. **Test each decision through its visible result.** Before editing, list consequential choices made by the app. For each, isolate one changed input and name the exact result a consumer must see. Include overlapping conditions, ties, missing values, boundary values, repeated entities and out-of-order inputs where relevant. Derive precedence and allowed values independently from the consumer contract. Preserve the vocabulary of machine-readable outputs.
 6. For application logic use `freeze --decisions` before implementation. Add `"cases":{"standard":1,"expanded":3}` to a check alongside argv. Its dedicated probe must emit only a UTF-8 JSON object (at most 2048 bytes) with the same names and **actual values extracted from the final result**. The gate compares exact values even on exit zero. Include at least two different expected results. Replace the example with the most consequential decisions. Read coverage.md for proof requirements. Use plain `freeze` only for work with no observable decisions and explain why. Keep the reviewed plan and lock in version control with LF line endings. Ignore .readiness/evidence.* and .readiness/running/ because logs can contain private data. After a confirmed interruption clear only an abandoned running marker and rerun. If scope genuinely changes, preserve the old version, record why and review the replacement before refreezing. Never drop a failing check to pass.
+
+## Final build barrier
+
+For a deployable change, after your last source or documentation edit run the actual release command through `python "<skill directory>/scripts/finish.py" run -- PROGRAM ARG...` at the project root. Then use `verify` in place of `run` with the identical command. See [release proof](coverage.md#release-proof). Run the existing acceptance suite too. If the project already has a frozen plan, keep it intact and run extra probes separately. Rebuild after any further change. Never rely on an earlier running instance after a failed build.
 
 ## Prove the result
 

@@ -5,11 +5,12 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
-SOURCE = Path(__file__).resolve().parent / "production-readiness"
+SOURCE = Path(__file__).resolve().parent / "skills" / "production-readiness"
 FILES = (
     "SKILL.md",
     "coverage.md",
     "scripts/gate.py",
+    "scripts/finish.py",
     "scripts/discover.py",
     "scripts/handoffs.py",
 )

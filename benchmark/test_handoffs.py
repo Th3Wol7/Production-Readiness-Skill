@@ -12,7 +12,7 @@ class Handoffs(unittest.TestCase):
     def test_contract(self):
         command = (
             Path(__file__).resolve().parents[1]
-            / "production-readiness/scripts/handoffs.py"
+            / "skills/production-readiness/scripts/handoffs.py"
         )
         with tempfile.TemporaryDirectory() as tmp:
 

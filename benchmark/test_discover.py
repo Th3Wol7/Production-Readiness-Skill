@@ -4,7 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-TOOL = Path(__file__).resolve().parents[1] / "production-readiness/scripts/discover.py"
+TOOL = (
+    Path(__file__).resolve().parents[1]
+    / "skills/production-readiness/scripts/discover.py"
+)
 
 
 class Discovery(unittest.TestCase):
