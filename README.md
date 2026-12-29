@@ -26,7 +26,7 @@ For a focused change supply the full nonsecret request as UTF-8 text. Use the sa
 
 A scan reads local implementation signals and returns suggested checks. It does not run the app or declare defects. Freeze the applicable expectations and a reviewed adapter, run against the actual app, and verify the result. The engine independently reads emitted CSV, JSON, text and SQLite fixtures. For other observations it depends on the adapter. See the [curation workflow](CURATION.md) and [acceptance record](benchmark/ENGINE.md).
 
-See the [three-application comparison](benchmark/DEPTH.md) and [historical replay](benchmark/HISTORY.md) for results and limitations.
+See the [deployment and selection trials](benchmark/DELIVERY.md), [three-application comparison](benchmark/DEPTH.md) and [historical replay](benchmark/HISTORY.md) for results and limitations.
 
 ## Install
 
