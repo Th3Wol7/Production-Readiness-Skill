@@ -18,6 +18,17 @@ Run `python "<skill directory>/scripts/discover.py" <implementation paths>` from
 3. **Find points of no return.** At each acknowledgement, ask what a caller is now free to delete, retry, publish or act on. Start from a valid record, make a later competing change, then replay the older request. Also retry after a lost response and restart. Locate any operation that would destroy the last copy, silently duplicate an effect or accept a stale decision. Force a late failure in a multi-item action and check the whole state, including unrelated records.
 4. **Write the inferred contracts before edits.** For each missing outcome name the evidence, precondition, action, exact positive result, forbidden side effect and test ID. Rank permanent loss and unauthorized effects first. Distinguish direct promises, necessary invariants and optional ideas. Test every high-impact inference against a plausible counterexample. A plausible feature with no evidence stays out of scope.
 
+### Close the trace
+
+Before implementation, build a compact transition table for each stateful entity. Rows are current state × command. Include terminal states and no-ops. In each row record the required response (including precise status, shape, fields and order), durable delta, forbidden changes and visible results in **all** downstream views. Check for these omissions explicitly.
+
+- Which identifiers are local to an actor, location or time period? Repeat the same ID in different scopes. Reuse a completed ID, retry its original payload after later writes and change one field on the retry.
+- Which operations share a scarce resource? Trace the losing request, partial overlap, cancellation and reuse. Check the invariant across every writer, including bulk and legacy paths. Compare all affected records after a rejected operation.
+- What do older clients, importers, reports and configuration overrides require that the primary interface never uses? Read nested consumers and examples, not just the default entrypoint. Verify how callers interpret missing, empty, disabled and unknown values.
+- What distinguishes states that look alike? Exercise the sequence across a restart, including reads that must leave state untouched. Confirm actual user-visible content, exclusions and ordering, not presence alone.
+
+After implementation rerun discovery, then perform a reverse proof. Start from each original consumer and exercise the complete sequence it expects using a clean release. Check each transition against the table and reconcile every untested route. Treat the table as an independent expectation, never derive its outcomes from the implementation.
+
 ## Before building
 
 1. Read the request, repository instructions, routes, UI actions, jobs, storage schema, deployment and test configuration. Reconcile what users are promised with what they can actually do. Identify actors, trust boundaries, target environment, data at risk and acceptable downtime. Resolve routine choices using project conventions. Record material assumptions.
