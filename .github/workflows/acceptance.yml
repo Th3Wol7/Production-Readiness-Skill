@@ -15,6 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python benchmark/test_blind.py
+      - run: python -B benchmark/test_deploy.py
       - run: python benchmark/regressions.py
       - run: python benchmark/adversary.py production-readiness/scripts/gate.py
       - run: python install.py .test-skills
