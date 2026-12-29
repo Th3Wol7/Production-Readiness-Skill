@@ -138,3 +138,7 @@ Only run trusted plans. Commands execute with your permissions. Local checksums 
 ## Check for missed requirements
 
 Start with the [source scan and retention check](skills/production-readiness/coverage.md#repeatable-discovery). The scanner finds likely decisions about identity, joins, parsing, selection, writes, history and output. Review these locations alongside the product's actual readers and output formats. For each, compare a normal input, a different representation with the same meaning, a meaningful change and incomplete evidence. The [contrast check](skills/production-readiness/coverage.md#contrast-check) rejects missing rows and mismatched results. Supply the inventory to require coverage of detected decision families. Supply a previous plan to reject dropped routes or changed expectations. This still depends on the quality of your fixtures and observations. Run it against the final package as well as the development version.
+
+## Guard existing behavior
+
+Keep a trusted set of successful cases from the previous release. Include work that was already accepted before a status change. Run the same probes on the new candidate and compare the outcomes with [the retention check](skills/production-readiness/coverage.md#existing-behavior). It rejects a lost pass even when a new test approves the changed behavior. It only protects cases you actually recorded.

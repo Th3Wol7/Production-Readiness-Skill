@@ -7,6 +7,10 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Preserve behavior before changing policy
+
+Before editing a workflow, save [independent controls](coverage.md#existing-behavior) from the original release and run the same driver on the final package. Use `scripts/retain.py` to block disappearing or newly failing checks. Include the neighboring success path for each proposed rejection. Separate ownership of a record from the lifetime of its producer. When a producer becomes inactive, test new requests, accepted work, background completion, retries and reads of retained data separately. Follow queued work through an actual worker. Do not silently cancel accepted work or change stable labels to simplify an internal fix. Confirm a contrary requirement with evidence.
+
 ## Make discovery repeatable
 
 For a whole application, first run `python -B "<skill directory>/scripts/sweep.py" > inventory.json` at the project root. Keep this private snapshot outside the shipped product. It maps decision families to source locations. Review the densest files and a secondary implementation per family. Cross-check public commands and dispatch tables for omissions. If a stack has no matches, inventory the equivalent operations manually. Do not import past answers from unrelated work.
@@ -20,6 +24,8 @@ Use one regression driver and [retain its expectations](coverage.md#repeatable-d
 * **writes**. Compare single and batch paths for validation, acknowledgment counts, audit trail, atomicity and retries. Change one fact under the same key. Confirm both old and new facts or explicit rejection. Reopen storage.
 * **history**. Change only one previously ignored field. Compare across owners, locations and lifetimes. Reject incomparable evidence. Recheck queued work and late writes after retirement or deletion.
 * **output**. Follow a single observation all the way to every human and machine reader. Keep raw evidence distinct from inferred status, severity and priority. Read actual output with an independent reader, including long values.
+
+Reserve a separate pass for independent readers that validate, replay or import an earlier export. Start from a valid artifact. Reorder equivalent facts, then change one fact, remove a required file, duplicate a conflicting key, replace a structured value with a scalar and alter only its representation. Check which changes should preserve meaning and which must break exact integrity. Exercise both bundled and standalone readers and inspect the user's diagnostic. In a sequence, vary the first sample, the interval and the granularity of each observation independently.
 
 Make a second pass in reverse from decisions to inputs. Review any family that yielded no counterexamples. Record exact failed, passing and unvisited paths. Keep fixing until the entire driver and inherited suite pass or identify the specific blocker. Passing a family check cannot certify all its sites.
 

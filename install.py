@@ -16,6 +16,7 @@ FILES = (
     "scripts/handoffs.py",
     "scripts/contrasts.py",
     "scripts/sweep.py",
+    "scripts/retain.py",
 )
 
 

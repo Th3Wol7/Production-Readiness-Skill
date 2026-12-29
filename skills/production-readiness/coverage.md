@@ -100,3 +100,13 @@ python -B "<skill directory>/scripts/contrasts.py" plan.json observed.json --inv
 Omit `--previous` on first use. Use a separate, immutable copy of the last reviewed plan on subsequent releases. Add cases freely. For an approved contract change document the migration and review a new baseline separately. Keep expected values, fixtures and runner with the project. Exclude secrets, private observations and raw inventory from public distribution.
 
 The inventory maps each family to matching project paths and line numbers. It uses lexical patterns, skips hidden, generated and large files and may miss custom operations or match comments. Review omissions manually. Reconcile unsupported languages and false positives with the source and record any exclusions before freezing. Empty inventories fail. The check enforces a floor of one named route per family. It cannot prove that every site, fixture or output was exercised. Inspect the driver and rerun against the final artifact.
+
+## Existing behavior
+
+Use stable, non-sensitive case IDs. Have a trusted driver emit one JSON object of booleans per run, for example `{"accepted_work_completes":true,"late_request_rejected":false}`. Run separately against the untouched and candidate builds. Use isolated state and identical fixtures. Confirm an actual allowed operation and observe its final result. Keep each input and probe under version control when safe. Protect the original snapshot from edits. Capture errors, timeouts and missing output separately and block on them.
+
+```sh
+python -B "<skill directory>/scripts/retain.py" before.json after.json
+```
+
+Exit 1 blocks lost passes, deleted cases and new failures. Exit 2 signals invalid evidence. Exit 0 only confirms retention. A nonzero unresolved count still means failures remain. Require the complete acceptance suite separately. Re-run this check in CI and preserve all newly passing obligations in the next trusted baseline. A changed contract needs explicit review and a migration test before replacing its control. Never regenerate the original expectations from the candidate.
