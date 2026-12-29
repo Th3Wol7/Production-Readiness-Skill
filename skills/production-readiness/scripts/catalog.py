@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from discover import files
+import impact
 from gate import require, unique_keys
 
 PACK = Path(__file__).resolve().parents[1] / "knowledge" / "rules.json"
@@ -81,21 +81,13 @@ SECONDARY = {name: re.compile(pattern, re.I) for name, pattern in GATES.items()}
 def inspect(root, added, evidence=None):
     signals = {key: ["explicit"] for key in added}
     secondary = {}
-    for path in files(root, launchers=True):
-        rel = path.relative_to(root)
-        if any(s.lower() in {"test", "tests", "spec", "fixtures", "docs", "examples",
-                             "samples", "__tests__", "mocks", "benchmarks", "generated", "vendored", "third_party"} for s in rel.parts):
-            continue
-        if (path.suffix in {".md", ".txt", ".json", ".toml"} or path.name.startswith("test_") or path.stem in ("testing", "conftest")
-                or re.search(r"(_test\.|\.test\.|\.spec\.|\.min\.)", path.name)
-                or path.stat().st_size > 1_000_000):
-            continue
+    for rel, source in impact.sources(root):
         nearby = set()
         extra = {}
-        for i, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        for i, line in enumerate(source.splitlines(), 1):
             if not line.strip() or line.lstrip().startswith(("#", "//", "*", "--")):
                 continue
-            ref = f"{rel.as_posix()}:{i}"
+            ref = f"{rel}:{i}"
             if evidence is not None:
                 for term in re.findall(r"[a-z][a-z0-9_]{2,43}", line.lower()):
                     evidence.setdefault(term, ref)
@@ -236,10 +228,12 @@ def scoped(root, added, rules, task=None):
     if task is None:
         return broad
     chosen = task_rules(task, broad)
-    if not chosen:
+    report, code = impact.analyze(root, task)
+    if not chosen and report["fallback"]:
         return broad
-    # A narrow request can omit existing consumers. Keep their checks in the decision set.
+    keep = impact.relevant(task, broad, report, code, chosen)
     ranked = {key: ["task: " + reason] + broad.get(key, []) for key, reason in chosen.items()}
     for key, refs in broad.items():
-        ranked.setdefault(key, refs)
-    return ranked
+        if key in keep:
+            ranked.setdefault(key, refs)
+    return ranked or broad

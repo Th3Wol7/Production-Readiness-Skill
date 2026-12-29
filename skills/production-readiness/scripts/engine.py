@@ -12,6 +12,7 @@ import time
 
 import catalog
 import history
+import impact
 from gate import STATE, check_path, create, digest, snapshot, unique_keys
 from handoffs import canonical
 
@@ -136,13 +137,17 @@ def adapter(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("lookup", "suggest", "catalog", "scan", "init", "freeze", "run", "verify"))
+    parser.add_argument("action", choices=("impact", "lookup", "suggest", "catalog", "scan", "init", "freeze", "run", "verify"))
     parser.add_argument("--add", action="append", choices=sorted(catalog.MATCH), default=[])
     parser.add_argument("--terms")
     parser.add_argument("--task-file", type=Path)
     parser.add_argument("--driver", type=Path)
     args = parser.parse_args()
     action = args.action
+    if action == "impact":
+        if not args.task_file or args.add or args.driver or args.terms:
+            parser.error("impact requires only --task-file")
+        return impact.analyze(Path.cwd(), request(args.task_file)[0])[0]
     if args.task_file and action not in ("scan", "init"):
         parser.error("--task-file is for scan and init")
     if bool(args.driver) != (action in ("freeze", "run")) or (args.add and action not in ("init", "scan")):
@@ -200,7 +205,7 @@ def main():
                     "source": snapshot(), "root": str(Path.cwd().resolve()),
                     "interpreter": sys.executable, "version": sys.version,
                     "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK, history.INDEX, history.CARDS,
-                               *(scripts / x for x in ("engine.py","catalog.py","history.py","gate.py","handoffs.py","discover.py")))]}
+                               *(scripts / x for x in ("engine.py","catalog.py","impact.py","history.py","gate.py","handoffs.py","discover.py")))]}
         before = context()
         if action == "run":
             failed = observe(driver, expected)

@@ -19,14 +19,15 @@ Use the installed path in place of the example. Search with a few concrete terms
 ```sh
 python -B /path/to/production-readiness/scripts/engine.py lookup --terms "broker restart"
 python -B /path/to/production-readiness/scripts/engine.py suggest --terms "csv integer"
+python -B /path/to/production-readiness/scripts/engine.py impact --task-file request.txt
 python -B /path/to/production-readiness/scripts/engine.py scan --task-file request.txt
 ```
 
-For a focused change supply the full nonsecret request as UTF-8 text. Use the same `--task-file` on `init`. The selector puts requested operations first, even when the feature is absent. It keeps all other source matches under `existing`. Both groups require decisions. Omit the option for the source inventory alone. Use `--add` when a contract is hidden from both. Editing the request after planning invalidates verification.
+For a focused change supply the full nonsecret request as UTF-8 text. Use the same `--task-file` on `init`. Inspect the inferred dependency paths with `impact`. The scoped scan combines requested operations with reachable implementation clues. It can miss dynamic wiring or an undocumented consumer. Compare the broad inventory when the boundary is uncertain. Omit the option for the source inventory alone. Use `--add` when a contract is hidden from both. Editing the request after planning invalidates verification.
 
 A scan reads local implementation signals and returns suggested checks. It does not run the app or declare defects. Freeze the applicable expectations and a reviewed adapter, run against the actual app, and verify the result. The engine independently reads emitted CSV, JSON, text and SQLite fixtures. For other observations it depends on the adapter. See the [curation workflow](CURATION.md) and [acceptance record](benchmark/ENGINE.md).
 
-See the [deployment and selection trials](benchmark/DELIVERY.md), [three-application comparison](benchmark/DEPTH.md) and [historical replay](benchmark/HISTORY.md) for results and limitations.
+See the [dependency and impact trials](benchmark/IMPACT.md), [deployment and selection trials](benchmark/DELIVERY.md), [three-application comparison](benchmark/DEPTH.md) and [historical replay](benchmark/HISTORY.md) for results and limitations.
 
 ## Install
 
@@ -131,7 +132,7 @@ The [blind release comparisons](benchmark/BLIND-RELEASE.md) record wins and loss
 
 See the [whole-application trial](benchmark/WHOLE-APPLICATION.md) for the comparison against standing engineering instructions and the limits of that evidence.
 
-See the [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
+See the [dependency and impact trials](benchmark/IMPACT.md), [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
 
 ## Testing a decision
 
