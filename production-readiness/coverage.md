@@ -41,3 +41,11 @@ For every producer and reader pair, record the smallest identity the reader actu
 
    Repeat --key for a composite grouping. The command requires distinct rows sharing that grouping and compares full records including duplicates at every read. Exit 1 means a mismatch, exit 2 means unusable evidence. Use --fixture-only with just expected.json to check fixture diversity alone. Never use that mode as release proof. For ordered or transformed outputs, add independent assertions for ordering, projection, precedence and rejected writes. A documented rejection must have an explicit outcome and the promised unchanged state.
 4. Start a fresh client with shipped defaults against an isolated release. Compare a customized connection separately. Replace the serving process, keep storage, then reopen the same record through another interface. Treat healthy processes and successful acknowledgements as intermediate observations.
+
+## Real integration controls
+
+For each external dependency, compare a direct successful operation on a disposable provider with the same operation through the shipped adapter and then through the running app. Use the same synthetic identity and payload. Record the provider version, effective configuration, observable outcome and side effects without logging credentials. Verify default options in the packaged runtime, especially types, units, encodings and timeouts crossing library boundaries. When one path fails, vary one setting at a time and rerun the full user journey in a clean instance. Keep a regression that fails through the original path. A stub or an availability check cannot establish provider compatibility.
+
+## Last change before release
+
+Reserve enough time to rebuild after the last edit. Put the actual release build, including compiler and type checks, in the frozen release command. Run it from clean inputs. Record the source fingerprint and built artifact identity. Deploy that artifact and verify what the running service serves. Stop immediately on build failure so a cached image cannot supply a passing result. A final edit after deployment invalidates prior proof even when an isolated regression passes. Repeat build, deployment, consumer checks and gate verification on the submitted files.

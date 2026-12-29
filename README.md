@@ -75,6 +75,8 @@ For records that must survive a handoff, start with distinct facts that share a 
 python /path/to/scripts/handoffs.py expected.json first.json retry.json reopened.json --key order
 ```
 
+See the [whole-application trial](benchmark/WHOLE-APPLICATION.md) for the comparison against standing engineering instructions and the limits of that evidence.
+
 See the [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
 
 ## Testing a decision
