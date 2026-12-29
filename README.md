@@ -10,10 +10,16 @@ Define release requirements before building. Keep them across sessions and rejec
 
 ### One command
 
-With Node 22.20+ and Git available, replace AGENT_ID with the target identifier from the installer. This installs the skill for that user. Check for local customizations before upgrading.
+With Node 22.20+ and Git, run
 
 ```sh
-npx --yes skills@1.13.1 add Th3Wol7/Production-Readiness-Skill --skill production-readiness --agent AGENT_ID --global --yes
+npx skills add Th3Wol7/Production-Readiness-Skill
+```
+
+Choose your target and scope if prompted. Defaults depend on your environment. For a specific user-wide install, replace AGENT_ID with your tool’s identifier. The following form accepts the installer prompts, so back up local edits first.
+
+```sh
+npx skills add Th3Wol7/Production-Readiness-Skill -g -a AGENT_ID -y
 ```
 
 ### Upload or native installer
