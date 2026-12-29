@@ -19,8 +19,10 @@ Use the installed path in place of the example. Search with a few concrete terms
 ```sh
 python -B /path/to/production-readiness/scripts/engine.py lookup --terms "broker restart"
 python -B /path/to/production-readiness/scripts/engine.py suggest --terms "csv integer"
-python -B /path/to/production-readiness/scripts/engine.py scan
+python -B /path/to/production-readiness/scripts/engine.py scan --task-file request.txt
 ```
+
+For a focused change supply the full nonsecret request as UTF-8 text. Use the same `--task-file` on `init`. The selector puts requested operations first, even when the feature is absent. It keeps all other source matches under `existing`. Both groups require decisions. Omit the option for the source inventory alone. Use `--add` when a contract is hidden from both. Editing the request after planning invalidates verification.
 
 A scan reads local implementation signals and returns suggested checks. It does not run the app or declare defects. Freeze the applicable expectations and a reviewed adapter, run against the actual app, and verify the result. The engine independently reads emitted CSV, JSON, text and SQLite fixtures. For other observations it depends on the adapter. See the [curation workflow](CURATION.md) and [acceptance record](benchmark/ENGINE.md).
 

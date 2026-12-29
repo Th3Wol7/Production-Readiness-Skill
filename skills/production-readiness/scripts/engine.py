@@ -65,11 +65,24 @@ def read_artifact(folder, name, expected):
         db.close()
 
 
+def request(path):
+    check_path(path)
+    insist(path.is_file() and path.stat().st_size <= 65536, "Use a short requirement file")
+    raw = path.read_bytes()
+    text = raw.decode("utf-8-sig")
+    insist(text.strip(), "Empty requirements")
+    return text, {"path": path.as_posix(), "sha256": digest(raw)}
+
+
 def prepare(plan, rules):
-    insist(set(plan) == {"added", "decisions", "catalog"} and isinstance(plan["added"], list)
+    insist(set(plan) - {"request"} == {"added", "decisions", "catalog"} and isinstance(plan["added"], list)
             and all(k in catalog.MATCH for k in plan["added"]), "Invalid scope")
     insist(plan["catalog"] == digest(catalog.PACK.read_bytes()), "Catalog changed. Review again")
-    needed = set(catalog.select(Path.cwd(), plan["added"], rules))
+    task = None
+    if "request" in plan:
+        task, record = request(Path(plan["request"]["path"]))
+        insist(record == plan["request"], "Task changed. Review again")
+    needed = set(catalog.scoped(Path.cwd(), plan["added"], rules, task))
     decisions = plan["decisions"]
     insist(isinstance(decisions, dict) and needed <= decisions.keys(), "Missing or new obligations")
     expected = {}
@@ -126,9 +139,12 @@ def main():
     parser.add_argument("action", choices=("lookup", "suggest", "catalog", "scan", "init", "freeze", "run", "verify"))
     parser.add_argument("--add", action="append", choices=sorted(catalog.MATCH), default=[])
     parser.add_argument("--terms")
+    parser.add_argument("--task-file", type=Path)
     parser.add_argument("--driver", type=Path)
     args = parser.parse_args()
     action = args.action
+    if args.task_file and action not in ("scan", "init"):
+        parser.error("--task-file is for scan and init")
     if bool(args.driver) != (action in ("freeze", "run")) or (args.add and action not in ("init", "scan")):
         parser.error("Use --driver for freeze/run and --add only for scan/init")
     if action in ("lookup", "suggest"):
@@ -143,12 +159,18 @@ def main():
     if action == "catalog":
         return list(rules.values())
     if action in ("scan", "init"):
-        signals = catalog.select(Path.cwd(), args.add, rules)
+        task, record = request(args.task_file) if args.task_file else (None, None)
+        signals = catalog.scoped(Path.cwd(), args.add, rules, task)
         rows = [dict(rules[k], evidence=refs) for k, refs in signals.items()]
+        if task:
+            for row in rows:
+                refs = row["evidence"]
+                row["priority"] = ("requested" if "explicit" in refs or refs[0].startswith("task: ")
+                                   else "existing")
         if action == "init":
             STATE.mkdir(exist_ok=True)
             check_path(STATE)
-            create(PLAN, {"catalog": digest(catalog.PACK.read_bytes()), "added": args.add,
+            create(PLAN, {**({"request": record} if record else {}), "catalog": digest(catalog.PACK.read_bytes()), "added": args.add,
                           "decisions": {r["id"]: {} for r in rows}})
         return rows
     check_path(STATE)
@@ -174,7 +196,8 @@ def main():
             insist(args.driver.as_posix() == driver, "Confirm frozen probe")
         def context():
             scripts = Path(__file__).resolve().parent
-            return {"source": snapshot(), "root": str(Path.cwd().resolve()),
+            return {"task": request(Path(plan["request"]["path"]))[1] if "request" in plan else None,
+                    "source": snapshot(), "root": str(Path.cwd().resolve()),
                     "interpreter": sys.executable, "version": sys.version,
                     "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK, history.INDEX, history.CARDS,
                                *(scripts / x for x in ("engine.py","catalog.py","history.py","gate.py","handoffs.py","discover.py")))]}
