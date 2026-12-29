@@ -69,7 +69,7 @@ This is a text comparison. It cannot establish reachability or meaning. Dynamic 
 
 Use the [discovery procedure](production-readiness/SKILL.md) to trace a complete user journey. For example, after a successful upload the client may erase its only copy. Verify that an immediate restart can recover every field before treating that acknowledgment as safe. Include stale retries and a failed bulk action. Record exact outcomes in the contract and check all affected views.
 
-See the [deployment trial protocol](benchmark/DISCOVERY.md) for clean releases, concealed operator requirements and restart testing.
+See the [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
 
 ## Testing a decision
 
