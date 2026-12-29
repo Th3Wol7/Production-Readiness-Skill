@@ -87,3 +87,16 @@ python -B "<skill directory>/scripts/contrasts.py" plan.json observed.json
 ```
 
 The checker fails on an omitted route, omitted variant, invalid control pair or unequal observation. Row and case numbers follow plan order. It cannot establish inventory completeness or prove the driver ran. Reconcile the plan with registered routes and review the driver independently. Keep sensitive data out of both files. For a small change use equivalent assertions in the existing suite.
+
+## Repeatable discovery
+
+Name each contrast row `family/reader-decision`, for example `selection/cart-total`. Run the scanner before any edit and the comparator before and after repairs. Supply absolute paths if the files live outside the project.
+
+```sh
+python -B "<skill directory>/scripts/sweep.py" > inventory.json
+python -B "<skill directory>/scripts/contrasts.py" plan.json observed.json --inventory inventory.json --previous previous.json
+```
+
+Omit `--previous` on first use. Use a separate, immutable copy of the last reviewed plan on subsequent releases. Add cases freely. For an approved contract change document the migration and review a new baseline separately. Keep expected values, fixtures and runner with the project. Exclude secrets, private observations and raw inventory from public distribution.
+
+The inventory maps each family to matching project paths and line numbers. It uses lexical patterns, skips hidden, generated and large files and may miss custom operations or match comments. Review omissions manually. Reconcile unsupported languages and false positives with the source and record any exclusions before freezing. Empty inventories fail. The check enforces a floor of one named route per family. It cannot prove that every site, fixture or output was exercised. Inspect the driver and rerun against the final artifact.

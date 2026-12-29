@@ -63,3 +63,19 @@ The strongest difference was in output handling (eight repairs versus zero). Bot
 Both passed independent installed-package tests, the seven existing release checks, three workload replays, tool transport, browser login and persistence after a container replacement. A separate browser check confirmed login without an address override for both. The assisted builder reported a local dependency conflict during its own gate run. The independent verifier used the same isolated interpreter for both candidates. No submitted code was repaired during grading. These findings cover local deployments with synthetic inputs. The frozen scorer marks 14 outcomes as failures.
 
 **One PDF failure is a grading error.** The frozen judge assumes a particular font. An independent PDF reader measured the rightmost text at 518 points on a 612-point page in the assisted build, with the complete label and identifier visible. The other builds extended to 1,209 points. Counting this single case as repaired would give 16 of 29 and residual 59. The frozen score stands. At least 13 unresolved outcomes still prevent release.
+
+## Repeatability protocol
+
+The earlier driver covered just two routes. A builder could omit a decision from both its plan and results. The proposed workflow scans the project separately for seven kinds of decisions and requires named examples against each detected family. A previous plan can also prevent silently dropping earlier examples. The fresh builders receive no earlier answers. This tests discovery from scratch. Separate automated tests exercise retention when prior expectations exist.
+
+The frozen manifest for this replication is `3ffeee715e203bd7f75ce2761d8a68caec2e225b6fc8b28d0551b72f875391aa`. Three reviewers supplied two holdout panels. We removed three overlaps before assignment and excluded the invalid font check from the repeat set. A draft live check changed during initial calibration. We discarded the draft run and repeated the deployment on the final cases before sealing.
+
+| Panel | Original failures | Working controls | Initial weight |
+| --- | ---: | ---: | ---: |
+| North | 14 | 6 | 61 |
+| South | 17 | 5 | 70 |
+| Earlier cases | 48 | 24 | 206 |
+
+Four independent builders start from the same archive with 56 tool calls each. Each panel has its own pair. Every build also runs against both panels and the earlier cases. For each method, count failures fixed on **both** starts out of 79. Also report the intersection divided by the union of repairs to show consistency among successes. Record the historical input check separately. A clean win requires more repairs and lower residual weight in the assigned panel, no lost controls or remaining critical failures on that panel or the earlier cases, historical input preservation and successful independent release checks on both submissions.
+
+Only three builders can run concurrently. The second control starts when a slot opens. No elapsed-time claims. This measures repeated outcomes on one application. Related cases can share a cause, and these few runs cannot estimate a general success probability.

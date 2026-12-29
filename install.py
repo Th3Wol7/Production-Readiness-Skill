@@ -15,6 +15,7 @@ FILES = (
     "scripts/discover.py",
     "scripts/handoffs.py",
     "scripts/contrasts.py",
+    "scripts/sweep.py",
 )
 
 

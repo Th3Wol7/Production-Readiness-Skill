@@ -18,6 +18,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
     parser.add_argument("observed", type=Path)
+    parser.add_argument("--inventory", type=Path)
+    parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
     try:
         if args.plan.samefile(args.observed):
@@ -25,6 +27,22 @@ def main():
         expected, actual = read(args.plan), read(args.observed)
         if expected.keys() != actual.keys():
             raise ValueError
+        if args.inventory:
+            required = read(args.inventory)
+            covered = {key.partition("/")[0] for key in expected if key.partition("/")[2].strip()}
+            missing = sorted(required.keys() - covered)
+            if missing:
+                raise SystemExit(f"Uncovered decision families: {len(missing)}")
+        if args.previous:
+            if args.previous.samefile(args.plan):
+                raise ValueError
+            for key, prior in read(args.previous).items():
+                current = expected.get(key)
+                if not isinstance(prior, dict) or not isinstance(current, dict):
+                    raise SystemExit("Missing previous route")
+                for case, value in prior.items():
+                    if case not in current or canonical(current[case]) != canonical(value):
+                        raise SystemExit("Removed or changed previous expectation")
         failures = 0
         for i, (key, row) in enumerate(expected.items(), 1):
             if not key.strip() or not isinstance(row, dict) or not isinstance(actual[key], dict):

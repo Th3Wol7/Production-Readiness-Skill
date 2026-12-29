@@ -17,6 +17,7 @@ jobs:
       - run: python -B benchmark/test_discover.py
       - run: python -B benchmark/test_handoffs.py
       - run: python -B benchmark/test_contrasts.py
+      - run: python -B benchmark/test_sweep.py
       - run: python -B benchmark/test_finish.py
       - run: python -B benchmark/test_preserve.py
       - run: python benchmark/test_blind.py

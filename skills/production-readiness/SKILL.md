@@ -7,9 +7,25 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Make discovery repeatable
+
+For a whole application, first run `python -B "<skill directory>/scripts/sweep.py" > inventory.json` at the project root. Keep this private snapshot outside the shipped product. It maps decision families to source locations. Review the densest files and a secondary implementation per family. Cross-check public commands and dispatch tables for omissions. If a stack has no matches, inventory the equivalent operations manually. Do not import past answers from unrelated work.
+
+Use one regression driver and [retain its expectations](coverage.md#repeatable-discovery) with the project. Before edits, run it with the inventory, one independent four-way contrast per detected family at minimum. Reuse fixtures across families, never duplicate results to fill rows. With an existing plan run every prior probe unchanged first and pass that plan to `--previous`. Preserve each corrected defect as a regression, even if the contract was undocumented. Across fresh projects, apply the same experiments to each reader:
+
+* **identity**. Distinguish a display label, stable key, alias and owner. Try spelling variants that must agree and lookalikes that must stay distinct. Test absent, blank, ambiguous and conflicting ownership. An explicit unresolved reference must not silently fall back to a name match.
+* **joins**. Combine two owners with one shared label and two versions of one entity. Reverse input order. Check that every relationship keeps the correct source and scope after merging separate exports and reloading.
+* **input**. Follow every parser from the real producer. Vary end markers, boundaries, nesting, aliases, mixed kinds and invalid inner fields. Separate valid empty from partial. Check errors through the caller.
+* **selection**. Compare search with literal user text including punctuation. Put the highest priority last beyond the limit. Assert selection before display limits and stable tie breaking.
+* **writes**. Compare single and batch paths for validation, acknowledgment counts, audit trail, atomicity and retries. Change one fact under the same key. Confirm both old and new facts or explicit rejection. Reopen storage.
+* **history**. Change only one previously ignored field. Compare across owners, locations and lifetimes. Reject incomparable evidence. Recheck queued work and late writes after retirement or deletion.
+* **output**. Follow a single observation all the way to every human and machine reader. Keep raw evidence distinct from inferred status, severity and priority. Read actual output with an independent reader, including long values.
+
+Make a second pass in reverse from decisions to inputs. Review any family that yielded no counterexamples. Record exact failed, passing and unvisited paths. Keep fixing until the entire driver and inherited suite pass or identify the specific blocker. Passing a family check cannot certify all its sites.
+
 ## Prove coverage before deep repairs
 
-For whole-product work start one executable regression driver. Inventory independently selectable readers, commands, formats and final outputs from registration tables, help, dispatch branches and producer examples. Count them before selecting examples. One row per distinct conversion or decision. A passing default cannot cover a sibling. Batch fixtures through the driver early. Isolate failures so the first exception cannot hide later cases.
+Inventory independently selectable readers, commands, formats and final outputs from registration tables, help, dispatch branches and producer examples. Count them before selecting examples. One row per distinct conversion or decision. A passing default cannot cover a sibling. Batch fixtures through the driver early. Isolate failures so the first exception cannot hide later cases.
 
 For each row freeze expected final facts independently. Keep the input fixtures and extract the smallest decision-relevant result from the final consumer.
 
