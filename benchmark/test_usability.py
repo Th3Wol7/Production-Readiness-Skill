@@ -1,6 +1,7 @@
 """Independent evidence must belong to this candidate, journey set and reviewer."""
 
 import copy
+import json
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,7 +34,7 @@ with TemporaryDirectory() as tmp:
                 overflow=False,
                 dialogs=0,
                 issues={},
-                audits=2,
+                audits=3,
                 first="I expect reservations under the date",
                 note="The new number was visible after reloading",
                 ease=6,
@@ -51,6 +52,26 @@ with TemporaryDirectory() as tmp:
         return usability.evaluate(packet, data)
 
     assert verify(report)["completed"] == 3
+    # Both narrow rental sessions completed but exposed different friction.
+    history = Path(__file__).with_name("usability-sessions.json")
+    rejected = []
+    for r in json.loads(history.read_bytes()):
+        task = dict(id=r["task"], mode=r["mode"], budget=r["budget"])
+        sample = dict(
+            r,
+            id=task["id"],
+            checks=r["outcomes"],
+            claimed=bool(r["claimed"]),
+            overflow=bool(r["overflow"]),
+            issues=r["rules_by_id"],
+            note=r["experience"],
+        )
+        try:
+            usability.evaluate({**packet, "tasks": [task]}, {**report, "rows": [sample]})
+        except ValueError:
+            rejected.append((r["task"], r["trial"]))
+    assert rejected == [("glass", 1), ("glass", 2)]
+
     for field, val in (
         ("reviewer", "Designer"),
         ("nonce", "wrong"),
@@ -65,7 +86,10 @@ with TemporaryDirectory() as tmp:
         raise AssertionError(field)
     for field, val in (
         ("checks", {"saved": False}),
-        ("ease", 2),
+        ("ease", 4),
+        ("errors", 1),
+        ("audits", 2),
+        ("actions", ["key", "scroll"]),
         ("actions", []),
         ("issues", {"label": "critical"}),
         ("overflow", True),

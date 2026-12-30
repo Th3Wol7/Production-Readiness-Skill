@@ -39,7 +39,7 @@ CONTRASTS = {
         "Repeat identical and changed requests after another mutation and replacement. Reconcile downstream effects and original responses.",
     ),
 }
-REVIEW = ("navigation", "layout", "keyboard", "feedback", "exposure")
+REVIEW = ("navigation", "layout", "keyboard", "feedback", "exposure", "alternatives", "friction")
 TEMPLATE = STATE / "visual-review.json"
 
 

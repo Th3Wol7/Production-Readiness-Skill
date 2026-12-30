@@ -31,6 +31,7 @@ jobs:
       - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py
       - run: python -B benchmark/test_engine.py .test-skills/production-readiness
       - run: python -B benchmark/test_usability.py
+      - run: python -B benchmark/judgment.py
       - run: python -B benchmark/test_delivery.py .test-skills/production-readiness
       - run: python -B benchmark/test_live_delivery.py .test-skills/production-readiness
       - run: python -B benchmark/replay_search.py .test-skills/production-readiness --completion --check

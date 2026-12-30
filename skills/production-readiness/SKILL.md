@@ -7,6 +7,10 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Make the design decision first
+
+For user-facing work, apply [the alternative comparison](UX.md#choose-between-real-alternatives-before-building) before implementation. Compare two distinct ways to solve the hardest decision using realistic, easily confused data. Rehearse both on a narrow screen and by keyboard. Prefer the safer, lower-effort path. Compute useful comparisons, bring likely choices and their consequences together, and keep a durable visible result. Review independent first choices and measured detours against that prediction before sign-off.
+
 ## Independent first use
 
 For every web delivery read [USABILITY.md](USABILITY.md) and [UX.md](UX.md) first. Freeze neutral first-use goals with the journey plan. Arrange an independent operator in a fresh context, separate from the builder, with access only to the running interface. Observe real choices, completion after reload, keyboard access, touch, accessibility findings and ease. Never supply the intended path. Treat confusion and false completion as defects. Repair and repeat. The builder cannot sign off their own first-use study. If independent evaluation cannot be arranged, complete the available work and report UNVERIFIED.

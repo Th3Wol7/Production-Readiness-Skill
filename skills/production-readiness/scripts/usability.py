@@ -73,7 +73,7 @@ def evaluate(packet, data):
             "Unexpected session",
         )
         allowed = (
-            {"key", "type", "scroll"}
+            {"key", "type"}
             if task["mode"] == "keyboard"
             else {"click", "key", "type", "scroll", "select"}
         )
@@ -113,8 +113,9 @@ def evaluate(packet, data):
             and row["overflow"] is False
             and row["dialogs"] == 0
             and type(row["audits"]) is int
-            and row["audits"] >= 2
-            and row["ease"] >= 4
+            and row["audits"] >= 3
+            and row["ease"] >= 5
+            and row["errors"] == 0
             and not set(issues.values()) & {"critical", "serious", "unknown"}
         ):
             problems.append(key)

@@ -114,7 +114,7 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
             overflow=False,
             dialogs=0,
             issues={},
-            audits=2,
+            audits=3,
             first="Choose a seat",
             note="Reservation stayed saved",
             ease=6,
@@ -124,6 +124,12 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
     (state / "usability.json").write_text(
         json.dumps({**packet, "rows": rows, "reviewer": "independent"})
     )
+    assert run("verify")["upgrade_tested"] is False
+    del record["findings"]["alternatives"]
+    review.write_text(json.dumps(record))
+    run("verify", ok=False)
+    record["findings"]["alternatives"] = "Two distinct paths were compared on mobile"
+    review.write_text(json.dumps(record))
     assert run("verify")["upgrade_tested"] is False
     next(state.glob("fresh-*.png")).write_bytes(b"changed")
     run("verify", ok=False)

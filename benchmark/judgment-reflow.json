@@ -1,0 +1,74 @@
+{
+  "Theatre global": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 40,
+      "tabStops": 40,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 40,
+      "tabStops": 40,
+      "obstructed": []
+    }
+  ],
+  "Theatre skill": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 41,
+      "tabStops": 41,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 41,
+      "tabStops": 41,
+      "obstructed": []
+    }
+  ],
+  "Workshop global": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 1,
+      "controls": 24,
+      "tabStops": 24,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 15,
+      "tabStops": 15,
+      "obstructed": []
+    }
+  ],
+  "Workshop skill": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 15,
+      "tabStops": 15,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 15,
+      "tabStops": 15,
+      "obstructed": []
+    }
+  ]
+}
