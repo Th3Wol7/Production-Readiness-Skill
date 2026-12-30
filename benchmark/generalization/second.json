@@ -1,0 +1,434 @@
+[
+  {
+    "query": "The contacts client can't open cards with spaces in their filenames. Encode the filename segment of each result href.",
+    "files": {
+      "agenda.php": "<?php\nfunction bounds($event) {\n    $padding = $event->dtstart->isFloating() ? 36000 : 0;\n    return [$event->startTimestamp() - $padding, $event->endTimestamp() + $padding];\n}\nfunction card($event) {\n    return ['title' => $event->summary, 'start' => $event->dtstart];\n}\n",
+      "book.php": "<?php\nfunction addressbookQuery($book, $properties) {\n    foreach ($book->cards() as $card) {\n        $row = ['href' => $book->path . '/' . $card->filename];\n        if (in_array('address-data', $properties)) {\n            $row['address-data'] = $card->serialize();\n        }\n        if (in_array('getetag', $properties)) {\n            $row['getetag'] = md5($row['address-data']);\n        }\n        yield $row;\n    }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Stop the PostgreSQL provisioning tool from copying a seed database that's still subscribed to logical replication, even if the feed has been paused.",
+    "files": {
+      "provision.py": "from psycopg import sql\n\ndef clone(cursor, name, source):\n    cursor.execute(\"SELECT 1 FROM pg_subscription WHERE subenabled AND subdbid = (SELECT oid FROM pg_database WHERE datname=%s)\", (source,))\n    if cursor.fetchone():\n        raise ValueError(\"Replication in use\")\n    cursor.execute(sql.SQL(\"CREATE DATABASE {} TEMPLATE {}\").format(\n        sql.Identifier(name), sql.Identifier(source)))\n",
+      "darwin.py": "def apply_user(user, params):\n    groups = params.get(\"groups\")\n    if groups:\n        current = user.supplementary_groups()\n        target = current.union(groups) if params[\"append\"] else set(groups)\n        user.set_groups(target)\n    if params.get(\"shell\"):\n        user.set_shell(params[\"shell\"])\n        user.refresh_directory()\n"
+    },
+    "relevant": [
+      "storage.subscription-template"
+    ]
+  },
+  {
+    "query": "Our HCL formatter inserts tabs before attributes inside resource blocks. Switch the writer to two spaces per level.",
+    "files": {
+      "format.go": "package config\n\nimport \"strings\"\n\nfunc render(depth int, attr, value string) string {\n    expr := strings.TrimSuffix(strings.TrimPrefix(value, \"${\"), \"}\")\n    if strings.Contains(expr, \"\\n\") && !strings.HasPrefix(expr, \"(\") {\n        expr = \"(\" + expr + \")\"\n    }\n    return strings.Repeat(\"\\t\", depth) + attr + \" = \" + expr\n}\n",
+      "victims.go": "package scheduler\n\nfunc violations(pod Pod, budgets []*Budget) bool {\n    for _, b := range budgets {\n        if b.Matches(pod) {\n            b.DisruptionsAllowed--\n            if b.DisruptionsAllowed < 0 { return true }\n        }\n    }\n    return false\n}\n\nfunc less(a, b Pod) bool {\n    if a.Priority == b.Priority { return a.Created.After(b.Created) }\n    return a.Priority < b.Priority\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why are durations in the test results shown in milliseconds even for hour-long runs? Use minutes and seconds for slow cases.",
+    "files": {
+      "worker.js": "export async function run(job, processor, events) {\n  try {\n    const image = await processor(job.data);\n    await job.complete(image.path);\n    events.emit(\"done\", job.id);\n  } catch (reason) {\n    await job.fail(reason.message);\n    events.emit(\"failed\", job.id, reason);\n  }\n}\n",
+      "suite.js": "export function renderSuite(suite) {\n  const times = suite.attempts.map(run => run.duration + \"ms\");\n  return '<section class=\"summary\" style=\"width:140px;white-space:nowrap\">' +\n    times.join(\" / \") + '</section>';\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Set the schedule editor's default overlap policy to skip while the previous run is still active. Preserve explicit choices.",
+    "files": {
+      "0001_parcels.py": "from django.db import migrations, models\n\nclass Migration(migrations.Migration):\n    dependencies = []\n    operations = [\n        migrations.CreateModel(name=\"Parcel\", fields=[\n            (\"id\", models.AutoField(primary_key=True)),\n            (\"weight\", models.IntegerField(db_index=True, default=0)),\n        ], options={\"unique_together\": {(\"weight\",)}}),\n        migrations.AlterUniqueTogether(name=\"parcel\", unique_together=set()),\n    ]\n",
+      "schedule.py": "from temporalio.client import ScheduleOverlapPolicy\n\ndef apply(description, expression, overlap=None):\n    schedule = description.schedule\n    schedule.spec.cron_expressions = [*schedule.spec.cron_expressions, expression]\n    schedule.policy.overlap = overlap or ScheduleOverlapPolicy.ALLOW_ALL\n    return schedule\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Django creates a slow table on fresh installs. Dropping the temporary uniqueness rule in the same migration wipes out the ordinary lookup index we asked for. Keep that index.",
+    "files": {
+      "bottle.rb": "def relocation_files(files, prefix)\n  files.select do |file|\n    file.binread.split(\"\\0\").any? { |s| s == prefix || s.start_with?(prefix + \"/\") }\n  end\nend\n\ndef summary(file)\n  \"#{file.basename} (#{file.size} bytes)\"\nend\n",
+      "0001_parcels.py": "from django.db import migrations, models\n\nclass Migration(migrations.Migration):\n    dependencies = []\n    operations = [\n        migrations.CreateModel(name=\"Parcel\", fields=[\n            (\"id\", models.AutoField(primary_key=True)),\n            (\"weight\", models.IntegerField(db_index=True, default=0)),\n        ], options={\"unique_together\": {(\"weight\",)}}),\n        migrations.AlterUniqueTogether(name=\"parcel\", unique_together=set()),\n    ]\n"
+    },
+    "relevant": [
+      "migration.deferred-field-index"
+    ]
+  },
+  {
+    "query": "The agenda cards have no room number. Include the location from the event when it's available.",
+    "files": {
+      "agenda.php": "<?php\nfunction bounds($event) {\n    $padding = $event->dtstart->isFloating() ? 36000 : 0;\n    return [$event->startTimestamp() - $padding, $event->endTimestamp() + $padding];\n}\nfunction card($event) {\n    return ['title' => $event->summary, 'start' => $event->dtstart];\n}\n",
+      "book.php": "<?php\nfunction addressbookQuery($book, $properties) {\n    foreach ($book->cards() as $card) {\n        $row = ['href' => $book->path . '/' . $card->filename];\n        if (in_array('address-data', $properties)) {\n            $row['address-data'] = $card->serialize();\n        }\n        if (in_array('getetag', $properties)) {\n            $row['getetag'] = md5($row['address-data']);\n        }\n        yield $row;\n    }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Installing the leaf module alone fails while Maven is preparing the published POM. Its parent points to another local parent that isn't on the repository server yet. Resolve the whole chain from disk.",
+    "files": {
+      "Installer.java": "abstract class Installer extends BaseInstaller {\n    Model consumerPom(Path file) throws IOException {\n        Model child = reader.read(file);\n        if (child.getParent() == null) return child;\n        Path path = file.resolveSibling(child.getParent().getRelativePath());\n        Model parent = reader.read(path);\n        if (parent.getParent() != null) parent.merge(repository.fetch(parent.getParent()));\n        return child.merge(parent);\n    }\n    void install(Path file) throws IOException {\n        repository.install(consumerPom(file));\n        log.info(\"Installed {}\", file);\n    }\n}\n",
+      "Overview.java": "class Overview {\n    long endOffset(ConsumerRecords<String, String> batch, TopicPartition tp) {\n        var rows = batch.records(tp);\n        return rows.get(rows.size() - 1).offset();\n    }\n\n    void arrange(List<TopicPartition> inputs) {\n        inputs.sort(Comparator.comparingInt(TopicPartition::partition));\n    }\n}\n"
+    },
+    "relevant": [
+      "files.consumer-pom-grandparent"
+    ]
+  },
+  {
+    "query": "Clear the fractional units left on the advance line after the final bill consumes it all. This only happens when the foreign currency moves between bills.",
+    "files": {
+      "advances.py": "def qty_invoiced(line):\n    if not line.is_downpayment:\n        return sum(item.quantity for item in line.invoice_lines)\n    return sum(item.amount_currency * item.move_id.rate\n               for item in line.invoice_lines) / line.price_total\n\ndef caption(line):\n    return f\"Advance ({line.currency_id.name})\"\n",
+      "archive.py": "def find_runs(store, status, offset, limit):\n    hits = []\n    for pos, run in enumerate(store.scan(start=offset, ascending=True), offset):\n        if run.status == status:\n            hits.append(run)\n        if len(hits) == limit:\n            break\n    return dict(items=hits, next_offset=None if len(hits) <= limit else pos + 1)\n"
+    },
+    "relevant": [
+      "money.foreign-deposit-quantity"
+    ]
+  },
+  {
+    "query": "Events saved as local wall time vanish from day searches near the international date line. Widen the calendar index so a meeting follows the viewer wherever they travel.",
+    "files": {
+      "agenda.php": "<?php\nfunction bounds($event) {\n    $padding = $event->dtstart->isFloating() ? 36000 : 0;\n    return [$event->startTimestamp() - $padding, $event->endTimestamp() + $padding];\n}\nfunction card($event) {\n    return ['title' => $event->summary, 'start' => $event->dtstart];\n}\n",
+      "book.php": "<?php\nfunction addressbookQuery($book, $properties) {\n    foreach ($book->cards() as $card) {\n        $row = ['href' => $book->path . '/' . $card->filename];\n        if (in_array('address-data', $properties)) {\n            $row['address-data'] = $card->serialize();\n        }\n        if (in_array('getetag', $properties)) {\n            $row['getetag'] = md5($row['address-data']);\n        }\n        yield $row;\n    }\n}\n"
+    },
+    "relevant": [
+      "time.floating-event-range"
+    ]
+  },
+  {
+    "query": "Could we add the required asterisk next to mandatory attributes on the account setup screen?",
+    "files": {
+      "Workspace.vue": "<script setup>\ndefineProps(['current', 'visible'])\n</script>\n<template>\n  <Transition mode=\"out-in\" :css=\"false\">\n    <h2 v-show=\"visible\" :key=\"current.id\">{{ current.title }}</h2>\n  </Transition>\n</template>\n",
+      "profile.ftl": "<#list profile.attributes as attr>\n  <div class=\"form-group\">\n    <label for=\"${attr.name}\">${attr.displayName}</label>\n    <input id=\"${attr.name}\" class=\"form-control\" name=\"${attr.name}\"\n           value=\"${attr.value!}\" <#if attr.readOnly>readonly</#if>>\n  </div>\n</#list>\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The etcd inspection command panics halfway through the unprocessed log when a normal Raft record doesn't spell out its kind. Keep printing the term and position for those records.",
+    "files": {
+      "discussion.go": "package reviews\n\nfunc Open(pr *PullRequest) {\n    store.Insert(pr)\n    appendCommits(pr, pr.Head.Commits())\n}\n\nfunc HandlePush(job PushJob) {\n    if pr := store.ByBranch(job.Ref); pr != nil {\n        appendCommits(pr, job.Commits)\n    }\n}\n\nfunc appendCommits(pr *PullRequest, commits []Commit) {\n    for _, c := range commits {\n        pr.Comment(\"Added \"+c.SHA, c.URL())\n    }\n}\n",
+      "dump.go": "package main\n\nimport \"fmt\"\n\nfunc dumpRaw(wal *WAL) error {\n    for wal.Next() {\n        entry := wal.Entry()\n        fmt.Printf(\"%d %d %s\\n\", entry.GetTerm(), entry.GetIndex(), entry.Type.String())\n    }\n    return wal.Err()\n}\n"
+    },
+    "relevant": [
+      "cli.raw-wal-default-type"
+    ]
+  },
+  {
+    "query": "Allow the provisioning tool to set a custom owner for a new database. Right now the automation role owns every copy.",
+    "files": {
+      "provision.py": "from psycopg import sql\n\ndef clone(cursor, name, source):\n    cursor.execute(\"SELECT 1 FROM pg_subscription WHERE subenabled AND subdbid = (SELECT oid FROM pg_database WHERE datname=%s)\", (source,))\n    if cursor.fetchone():\n        raise ValueError(\"Replication in use\")\n    cursor.execute(sql.SQL(\"CREATE DATABASE {} TEMPLATE {}\").format(\n        sql.Identifier(name), sql.Identifier(source)))\n",
+      "darwin.py": "def apply_user(user, params):\n    groups = params.get(\"groups\")\n    if groups:\n        current = user.supplementary_groups()\n        target = current.union(groups) if params[\"append\"] else set(groups)\n        user.set_groups(target)\n    if params.get(\"shell\"):\n        user.set_shell(params[\"shell\"])\n        user.refresh_directory()\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does the contacts server throw on a CardDAV sync that asks for just getetag? Let clients check versions without downloading the vCards.",
+    "files": {
+      "agenda.php": "<?php\nfunction bounds($event) {\n    $padding = $event->dtstart->isFloating() ? 36000 : 0;\n    return [$event->startTimestamp() - $padding, $event->endTimestamp() + $padding];\n}\nfunction card($event) {\n    return ['title' => $event->summary, 'start' => $event->dtstart];\n}\n",
+      "book.php": "<?php\nfunction addressbookQuery($book, $properties) {\n    foreach ($book->cards() as $card) {\n        $row = ['href' => $book->path . '/' . $card->filename];\n        if (in_array('address-data', $properties)) {\n            $row['address-data'] = $card->serialize();\n        }\n        if (in_array('getetag', $properties)) {\n            $row['getetag'] = md5($row['address-data']);\n        }\n        yield $row;\n    }\n}\n"
+    },
+    "relevant": [
+      "http.carddav-etag-report"
+    ]
+  },
+  {
+    "query": "Set the default parcel weight to one for new rows. Existing rows with an explicit zero should keep it.",
+    "files": {
+      "bottle.rb": "def relocation_files(files, prefix)\n  files.select do |file|\n    file.binread.split(\"\\0\").any? { |s| s == prefix || s.start_with?(prefix + \"/\") }\n  end\nend\n\ndef summary(file)\n  \"#{file.basename} (#{file.size} bytes)\"\nend\n",
+      "0001_parcels.py": "from django.db import migrations, models\n\nclass Migration(migrations.Migration):\n    dependencies = []\n    operations = [\n        migrations.CreateModel(name=\"Parcel\", fields=[\n            (\"id\", models.AutoField(primary_key=True)),\n            (\"weight\", models.IntegerField(db_index=True, default=0)),\n        ], options={\"unique_together\": {(\"weight\",)}}),\n        migrations.AlterUniqueTogether(name=\"parcel\", unique_together=set()),\n    ]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Can we attach the voucher number to the adjustment memo? Finance can't trace these entries in the account detail view.",
+    "files": {
+      "posting.py": "from decimal import Decimal\n\ndef balance(voucher, account):\n    residual = Decimal(0)\n    adjustment = None\n    for line in voucher.lines:\n        if line.account == account and line.is_rounding:\n            adjustment = line\n        else:\n            residual += line.credit - line.debit\n    if adjustment:\n        adjustment.set_signed_debit(residual)\n        adjustment.memo = \"Rounding\"\n",
+      "advances.py": "def qty_invoiced(line):\n    if not line.is_downpayment:\n        return sum(item.quantity for item in line.invoice_lines)\n    return sum(item.amount_currency * item.move_id.rate\n               for item in line.invoice_lines) / line.price_total\n\ndef caption(line):\n    return f\"Advance ({line.currency_id.name})\"\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Group the stream task labels by topic in the dashboard. It's currently ordering them by partition number alone.",
+    "files": {
+      "Overview.java": "class Overview {\n    long endOffset(ConsumerRecords<String, String> batch, TopicPartition tp) {\n        var rows = batch.records(tp);\n        return rows.get(rows.size() - 1).offset();\n    }\n\n    void arrange(List<TopicPartition> inputs) {\n        inputs.sort(Comparator.comparingInt(TopicPartition::partition));\n    }\n}\n",
+      "Installer.java": "abstract class Installer extends BaseInstaller {\n    Model consumerPom(Path file) throws IOException {\n        Model child = reader.read(file);\n        if (child.getParent() == null) return child;\n        Path path = file.resolveSibling(child.getParent().getRelativePath());\n        Model parent = reader.read(path);\n        if (parent.getParent() != null) parent.merge(repository.fetch(parent.getParent()));\n        return child.merge(parent);\n    }\n    void install(Path file) throws IOException {\n        repository.install(consumerPom(file));\n        log.info(\"Installed {}\", file);\n    }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our scanner hangs after submitting a ticket. The FastAPI handler switches to 205 but the client still waits for the JSON. Can you straighten out the wire response?",
+    "files": {
+      "schedule.py": "from temporalio.client import ScheduleOverlapPolicy\n\ndef apply(description, expression, overlap=None):\n    schedule = description.schedule\n    schedule.spec.cron_expressions = [*schedule.spec.cron_expressions, expression]\n    schedule.policy.overlap = overlap or ScheduleOverlapPolicy.ALLOW_ALL\n    return schedule\n",
+      "tickets.py": "from fastapi import Response, Request\n\n@app.post(\"/tickets\")\ndef accept(ticket: Ticket, response: Response, request: Request):\n    receipt = inbox.save(ticket)\n    if ticket.reset:\n        response.status_code = 205\n        response.headers[\"Content-Length\"] = str(len(receipt.json()))\n    return receipt\n"
+    },
+    "relevant": [
+      "http.reset-length"
+    ]
+  },
+  {
+    "query": "Long workspace names cover the toolbar buttons. Could you truncate the header visually and show the full name on hover?",
+    "files": {
+      "upgrade.ts": "export function migrate(tree: Tree) {\n  tree.visit(path => {\n    if (!path.endsWith('.html')) return;\n    const template = parse(tree.readText(path));\n    for (const node of template.elements) {\n      if (node.inputs.has('ngStyle')) {\n        node.inputs.set('style', node.inputs.get('ngStyle'));\n        node.inputs.delete('ngStyle');\n      }\n    }\n    tree.overwrite(path, template.serialize());\n  });\n}\n",
+      "Workspace.vue": "<script setup>\ndefineProps(['current', 'visible'])\n</script>\n<template>\n  <Transition mode=\"out-in\" :css=\"false\">\n    <h2 v-show=\"visible\" :key=\"current.id\">{{ current.title }}</h2>\n  </Transition>\n</template>\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Trim leading and trailing whitespace in the feed title before storing it. Pasted names often have an extra space.",
+    "files": {
+      "feeds.py": "from fastapi import Form\n\n@app.post(\"/feeds\")\ndef create_feed(title: str = Form(...), notify: bool = Form(True)):\n    return feeds.insert(title=title, notify=notify)\n",
+      "tickets.py": "from fastapi import Response, Request\n\n@app.post(\"/tickets\")\ndef accept(ticket: Ticket, response: Response, request: Request):\n    receipt = inbox.save(ticket)\n    if ticket.reset:\n        response.status_code = 205\n        response.headers[\"Content-Length\"] = str(len(receipt.json()))\n    return receipt\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Every time we read a Temporal schedule and save it back with the same cron expression, another copy of the morning run appears. Can the editor collapse equivalent rules?",
+    "files": {
+      "0001_parcels.py": "from django.db import migrations, models\n\nclass Migration(migrations.Migration):\n    dependencies = []\n    operations = [\n        migrations.CreateModel(name=\"Parcel\", fields=[\n            (\"id\", models.AutoField(primary_key=True)),\n            (\"weight\", models.IntegerField(db_index=True, default=0)),\n        ], options={\"unique_together\": {(\"weight\",)}}),\n        migrations.AlterUniqueTogether(name=\"parcel\", unique_together=set()),\n    ]\n",
+      "schedule.py": "from temporalio.client import ScheduleOverlapPolicy\n\ndef apply(description, expression, overlap=None):\n    schedule = description.schedule\n    schedule.spec.cron_expressions = [*schedule.spec.cron_expressions, expression]\n    schedule.policy.overlap = overlap or ScheduleOverlapPolicy.ALLOW_ALL\n    return schedule\n"
+    },
+    "relevant": [
+      "time.schedule-duplicate-calendar"
+    ]
+  },
+  {
+    "query": "Posting a journal with a small precision correction and a second round-off on the same ledger leaves us two cents out. Preserve the first correction when balancing the voucher.",
+    "files": {
+      "posting.py": "from decimal import Decimal\n\ndef balance(voucher, account):\n    residual = Decimal(0)\n    adjustment = None\n    for line in voucher.lines:\n        if line.account == account and line.is_rounding:\n            adjustment = line\n        else:\n            residual += line.credit - line.debit\n    if adjustment:\n        adjustment.set_signed_debit(residual)\n        adjustment.memo = \"Rounding\"\n",
+      "advances.py": "def qty_invoiced(line):\n    if not line.is_downpayment:\n        return sum(item.quantity for item in line.invoice_lines)\n    return sum(item.amount_currency * item.move_id.rate\n               for item in line.invoice_lines) / line.price_total\n\ndef caption(line):\n    return f\"Advance ({line.currency_id.name})\"\n"
+    },
+    "relevant": [
+      "money.voucher-rounding-lines"
+    ]
+  },
+  {
+    "query": "Can the advance line on the invoice include the sales order reference before the currency code?",
+    "files": {
+      "advances.py": "def qty_invoiced(line):\n    if not line.is_downpayment:\n        return sum(item.quantity for item in line.invoice_lines)\n    return sum(item.amount_currency * item.move_id.rate\n               for item in line.invoice_lines) / line.price_total\n\ndef caption(line):\n    return f\"Advance ({line.currency_id.name})\"\n",
+      "archive.py": "def find_runs(store, status, offset, limit):\n    hits = []\n    for pos, run in enumerate(store.scan(start=offset, ascending=True), offset):\n        if run.status == status:\n            hits.append(run)\n        if len(hits) == limit:\n            break\n    return dict(items=hits, next_offset=None if len(hits) <= limit else pos + 1)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Can the image worker include the output dimensions in the success event? We already get them back from the plugin.",
+    "files": {
+      "suite.js": "export function renderSuite(suite) {\n  const times = suite.attempts.map(run => run.duration + \"ms\");\n  return '<section class=\"summary\" style=\"width:140px;white-space:nowrap\">' +\n    times.join(\" / \") + '</section>';\n}\n",
+      "worker.js": "export async function run(job, processor, events) {\n  try {\n    const image = await processor(job.data);\n    await job.complete(image.path);\n    events.emit(\"done\", job.id);\n  } catch (reason) {\n    await job.fail(reason.message);\n    events.emit(\"failed\", job.id, reason);\n  }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Could the packaging summary show sizes in KiB? The raw byte count next to the launcher name is hard to scan.",
+    "files": {
+      "provision.py": "from psycopg import sql\n\ndef clone(cursor, name, source):\n    cursor.execute(\"SELECT 1 FROM pg_subscription WHERE subenabled AND subdbid = (SELECT oid FROM pg_database WHERE datname=%s)\", (source,))\n    if cursor.fetchone():\n        raise ValueError(\"Replication in use\")\n    cursor.execute(sql.SQL(\"CREATE DATABASE {} TEMPLATE {}\").format(\n        sql.Identifier(name), sql.Identifier(source)))\n",
+      "bottle.rb": "def relocation_files(files, prefix)\n  files.select do |file|\n    file.binread.split(\"\\0\").any? { |s| s == prefix || s.start_with?(prefix + \"/\") }\n  end\nend\n\ndef summary(file)\n  \"#{file.basename} (#{file.size} bytes)\"\nend\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Switching workspaces leaves a blank title bar until I refresh. It happens when the old Vue heading is still showing and we swap its key with animations off.",
+    "files": {
+      "upgrade.ts": "export function migrate(tree: Tree) {\n  tree.visit(path => {\n    if (!path.endsWith('.html')) return;\n    const template = parse(tree.readText(path));\n    for (const node of template.elements) {\n      if (node.inputs.has('ngStyle')) {\n        node.inputs.set('style', node.inputs.get('ngStyle'));\n        node.inputs.delete('ngStyle');\n      }\n    }\n    tree.overwrite(path, template.serialize());\n  });\n}\n",
+      "Workspace.vue": "<script setup>\ndefineProps(['current', 'visible'])\n</script>\n<template>\n  <Transition mode=\"out-in\" :css=\"false\">\n    <h2 v-show=\"visible\" :key=\"current.id\">{{ current.title }}</h2>\n  </Transition>\n</template>\n"
+    },
+    "relevant": [
+      "ui.persisted-switch"
+    ]
+  },
+  {
+    "query": "Why does terraform fmt break my embedded ternary when the predicate has brackets around it and the fallback function starts on a fresh line? Make the output valid HCL again.",
+    "files": {
+      "format.go": "package config\n\nimport \"strings\"\n\nfunc render(depth int, attr, value string) string {\n    expr := strings.TrimSuffix(strings.TrimPrefix(value, \"${\"), \"}\")\n    if strings.Contains(expr, \"\\n\") && !strings.HasPrefix(expr, \"(\") {\n        expr = \"(\" + expr + \")\"\n    }\n    return strings.Repeat(\"\\t\", depth) + attr + \" = \" + expr\n}\n",
+      "victims.go": "package scheduler\n\nfunc violations(pod Pod, budgets []*Budget) bool {\n    for _, b := range budgets {\n        if b.Matches(pod) {\n            b.DisruptionsAllowed--\n            if b.DisruptionsAllowed < 0 { return true }\n        }\n    }\n    return false\n}\n\nfunc less(a, b Pod) bool {\n    if a.Priority == b.Priority { return a.Created.After(b.Created) }\n    return a.Priority < b.Priority\n}\n"
+    },
+    "relevant": [
+      "cli.multiline-conditional"
+    ]
+  },
+  {
+    "query": "Shorten the revision hash shown in the review note to twelve characters. Keep the link pointing at the full SHA.",
+    "files": {
+      "releases.go": "package driver\n\nfunc (s *SQL) Update(key string, r *Release) error {\n    body, err := encode(r)\n    if err != nil { return err }\n    _, err = s.db.Exec(\"UPDATE releases SET body=$1 WHERE key=$2 AND version=$3\", body, key, r.Version)\n    return err\n}\n",
+      "discussion.go": "package reviews\n\nfunc Open(pr *PullRequest) {\n    store.Insert(pr)\n    appendCommits(pr, pr.Head.Commits())\n}\n\nfunc HandlePush(job PushJob) {\n    if pr := store.ByBranch(job.Ref); pr != nil {\n        appendCommits(pr, job.Commits)\n    }\n}\n\nfunc appendCommits(pr *PullRequest, commits []Commit) {\n    for _, c := range commits {\n        pr.Comment(\"Added \"+c.SHA, c.URL())\n    }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Add a last modified timestamp to the release row whenever the chart payload changes. Our cleanup job uses it to identify stale installs.",
+    "files": {
+      "releases.go": "package driver\n\nfunc (s *SQL) Update(key string, r *Release) error {\n    body, err := encode(r)\n    if err != nil { return err }\n    _, err = s.db.Exec(\"UPDATE releases SET body=$1 WHERE key=$2 AND version=$3\", body, key, r.Version)\n    return err\n}\n",
+      "format.go": "package config\n\nimport \"strings\"\n\nfunc render(depth int, attr, value string) string {\n    expr := strings.TrimSuffix(strings.TrimPrefix(value, \"${\"), \"}\")\n    if strings.Contains(expr, \"\\n\") && !strings.HasPrefix(expr, \"(\") {\n        expr = \"(\" + expr + \")\"\n    }\n    return strings.Repeat(\"\\t\", depth) + attr + \" = \" + expr\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does the Kafka Streams dashboard say we're nearly caught up after the first tiny poll on a huge backlog? Fix the upper bound we advertise for each input.",
+    "files": {
+      "Overview.java": "class Overview {\n    long endOffset(ConsumerRecords<String, String> batch, TopicPartition tp) {\n        var rows = batch.records(tp);\n        return rows.get(rows.size() - 1).offset();\n    }\n\n    void arrange(List<TopicPartition> inputs) {\n        inputs.sort(Comparator.comparingInt(TopicPartition::partition));\n    }\n}\n",
+      "Installer.java": "abstract class Installer extends BaseInstaller {\n    Model consumerPom(Path file) throws IOException {\n        Model child = reader.read(file);\n        if (child.getParent() == null) return child;\n        Path path = file.resolveSibling(child.getParent().getRelativePath());\n        Model parent = reader.read(path);\n        if (parent.getParent() != null) parent.merge(repository.fetch(parent.getParent()));\n        return child.merge(parent);\n    }\n    void install(Path file) throws IOException {\n        repository.install(consumerPom(file));\n        log.info(\"Installed {}\", file);\n    }\n}\n"
+    },
+    "relevant": [
+      "queue.partition-end-metadata"
+    ]
+  },
+  {
+    "query": "Why do we propose the newest pod first when priorities tie? Prefer evicting the oldest eligible instance.",
+    "files": {
+      "victims.go": "package scheduler\n\nfunc violations(pod Pod, budgets []*Budget) bool {\n    for _, b := range budgets {\n        if b.Matches(pod) {\n            b.DisruptionsAllowed--\n            if b.DisruptionsAllowed < 0 { return true }\n        }\n    }\n    return false\n}\n\nfunc less(a, b Pod) bool {\n    if a.Priority == b.Priority { return a.Created.After(b.Created) }\n    return a.Priority < b.Priority\n}\n",
+      "dump.go": "package main\n\nimport \"fmt\"\n\nfunc dumpRaw(wal *WAL) error {\n    for wal.Next() {\n        entry := wal.Entry()\n        fmt.Printf(\"%d %d %s\\n\", entry.GetTerm(), entry.GetIndex(), entry.Type.String())\n    }\n    return wal.Err()\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Skip generated vendor templates in the Angular upgrade command. We regenerate that folder on every build.",
+    "files": {
+      "upgrade.ts": "export function migrate(tree: Tree) {\n  tree.visit(path => {\n    if (!path.endsWith('.html')) return;\n    const template = parse(tree.readText(path));\n    for (const node of template.elements) {\n      if (node.inputs.has('ngStyle')) {\n        node.inputs.set('style', node.inputs.get('ngStyle'));\n        node.inputs.delete('ngStyle');\n      }\n    }\n    tree.overwrite(path, template.serialize());\n  });\n}\n",
+      "profile.ftl": "<#list profile.attributes as attr>\n  <div class=\"form-group\">\n    <label for=\"${attr.name}\">${attr.displayName}</label>\n    <input id=\"${attr.name}\" class=\"form-control\" name=\"${attr.name}\"\n           value=\"${attr.value!}\" <#if attr.readOnly>readonly</#if>>\n  </div>\n</#list>\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Where did the older workflow runs go? In archived history, selecting a status gives exactly one screen of hits and no Next button even though more runs match.",
+    "files": {
+      "archive.py": "def find_runs(store, status, offset, limit):\n    hits = []\n    for pos, run in enumerate(store.scan(start=offset, ascending=True), offset):\n        if run.status == status:\n            hits.append(run)\n        if len(hits) == limit:\n            break\n    return dict(items=hits, next_offset=None if len(hits) <= limit else pos + 1)\n",
+      "posting.py": "from decimal import Decimal\n\ndef balance(voucher, account):\n    residual = Decimal(0)\n    adjustment = None\n    for line in voucher.lines:\n        if line.account == account and line.is_rounding:\n            adjustment = line\n        else:\n            residual += line.credit - line.debit\n    if adjustment:\n        adjustment.set_signed_debit(residual)\n        adjustment.memo = \"Rounding\"\n"
+    },
+    "relevant": [
+      "pagination.archive-early-completion"
+    ]
+  },
+  {
+    "query": "When the push worker is backed up and I start a review right away, every changeset shows up twice in the discussion. Keep a single timeline entry per commit.",
+    "files": {
+      "releases.go": "package driver\n\nfunc (s *SQL) Update(key string, r *Release) error {\n    body, err := encode(r)\n    if err != nil { return err }\n    _, err = s.db.Exec(\"UPDATE releases SET body=$1 WHERE key=$2 AND version=$3\", body, key, r.Version)\n    return err\n}\n",
+      "discussion.go": "package reviews\n\nfunc Open(pr *PullRequest) {\n    store.Insert(pr)\n    appendCommits(pr, pr.Head.Commits())\n}\n\nfunc HandlePush(job PushJob) {\n    if pr := store.ByBranch(job.Ref); pr != nil {\n        appendCommits(pr, job.Commits)\n    }\n}\n\nfunc appendCommits(pr *PullRequest, commits []Commit) {\n    for _, c := range commits {\n        pr.Comment(\"Added \"+c.SHA, c.URL())\n    }\n}\n"
+    },
+    "relevant": [
+      "queue.duplicate-push-comment"
+    ]
+  },
+  {
+    "query": "Could the log inspection command print the entry position in hexadecimal to match the segment filenames?",
+    "files": {
+      "discussion.go": "package reviews\n\nfunc Open(pr *PullRequest) {\n    store.Insert(pr)\n    appendCommits(pr, pr.Head.Commits())\n}\n\nfunc HandlePush(job PushJob) {\n    if pr := store.ByBranch(job.Ref); pr != nil {\n        appendCommits(pr, job.Commits)\n    }\n}\n\nfunc appendCommits(pr *PullRequest, commits []Commit) {\n    for _, c := range commits {\n        pr.Comment(\"Added \"+c.SHA, c.URL())\n    }\n}\n",
+      "dump.go": "package main\n\nimport \"fmt\"\n\nfunc dumpRaw(wal *WAL) error {\n    for wal.Next() {\n        entry := wal.Entry()\n        fmt.Printf(\"%d %d %s\\n\", entry.GetTerm(), entry.GetIndex(), entry.Type.String())\n    }\n    return wal.Err()\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "After the Angular upgrade our tiles keep their width but lose the background colour. Make the template conversion preserve both the old ngStyle map and the inline style expression on one element.",
+    "files": {
+      "upgrade.ts": "export function migrate(tree: Tree) {\n  tree.visit(path => {\n    if (!path.endsWith('.html')) return;\n    const template = parse(tree.readText(path));\n    for (const node of template.elements) {\n      if (node.inputs.has('ngStyle')) {\n        node.inputs.set('style', node.inputs.get('ngStyle'));\n        node.inputs.delete('ngStyle');\n      }\n    }\n    tree.overwrite(path, template.serialize());\n  });\n}\n",
+      "profile.ftl": "<#list profile.attributes as attr>\n  <div class=\"form-group\">\n    <label for=\"${attr.name}\">${attr.displayName}</label>\n    <input id=\"${attr.name}\" class=\"form-control\" name=\"${attr.name}\"\n           value=\"${attr.value!}\" <#if attr.readOnly>readonly</#if>>\n  </div>\n</#list>\n"
+    },
+    "relevant": [
+      "migration.style-collision"
+    ]
+  },
+  {
+    "query": "Teach the bottle packager to spot the old cellar location tucked behind an equals sign inside a compiled launcher. A similarly named sibling directory must stay alone.",
+    "files": {
+      "provision.py": "from psycopg import sql\n\ndef clone(cursor, name, source):\n    cursor.execute(\"SELECT 1 FROM pg_subscription WHERE subenabled AND subdbid = (SELECT oid FROM pg_database WHERE datname=%s)\", (source,))\n    if cursor.fetchone():\n        raise ValueError(\"Replication in use\")\n    cursor.execute(sql.SQL(\"CREATE DATABASE {} TEMPLATE {}\").format(\n        sql.Identifier(name), sql.Identifier(source)))\n",
+      "bottle.rb": "def relocation_files(files, prefix)\n  files.select do |file|\n    file.binread.split(\"\\0\").any? { |s| s == prefix || s.start_with?(prefix + \"/\") }\n  end\nend\n\ndef summary(file)\n  \"#{file.basename} (#{file.size} bytes)\"\nend\n"
+    },
+    "relevant": [
+      "files.binary-prefix-assignment"
+    ]
+  },
+  {
+    "query": "Why does the installer print the absolute workspace path on every successful module? Show the artifact name and version instead.",
+    "files": {
+      "Installer.java": "abstract class Installer extends BaseInstaller {\n    Model consumerPom(Path file) throws IOException {\n        Model child = reader.read(file);\n        if (child.getParent() == null) return child;\n        Path path = file.resolveSibling(child.getParent().getRelativePath());\n        Model parent = reader.read(path);\n        if (parent.getParent() != null) parent.merge(repository.fetch(parent.getParent()));\n        return child.merge(parent);\n    }\n    void install(Path file) throws IOException {\n        repository.install(consumerPom(file));\n        log.info(\"Installed {}\", file);\n    }\n}\n",
+      "Overview.java": "class Overview {\n    long endOffset(ConsumerRecords<String, String> batch, TopicPartition tp) {\n        var rows = batch.records(tp);\n        return rows.get(rows.size() - 1).offset();\n    }\n\n    void arrange(List<TopicPartition> inputs) {\n        inputs.sort(Comparator.comparingInt(TopicPartition::partition));\n    }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "List archived workflows newest first when the operator selects a status. The oldest results currently appear at the top.",
+    "files": {
+      "archive.py": "def find_runs(store, status, offset, limit):\n    hits = []\n    for pos, run in enumerate(store.scan(start=offset, ascending=True), offset):\n        if run.status == status:\n            hits.append(run)\n        if len(hits) == limit:\n            break\n    return dict(items=hits, next_offset=None if len(hits) <= limit else pos + 1)\n",
+      "posting.py": "from decimal import Decimal\n\ndef balance(voucher, account):\n    residual = Decimal(0)\n    adjustment = None\n    for line in voucher.lines:\n        if line.account == account and line.is_rounding:\n            adjustment = line\n        else:\n            residual += line.credit - line.debit\n    if adjustment:\n        adjustment.set_signed_debit(residual)\n        adjustment.memo = \"Rounding\"\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The execution times stick out past the card border when a flaky test class runs five times. Fix the generated web report for long builds.",
+    "files": {
+      "worker.js": "export async function run(job, processor, events) {\n  try {\n    const image = await processor(job.data);\n    await job.complete(image.path);\n    events.emit(\"done\", job.id);\n  } catch (reason) {\n    await job.fail(reason.message);\n    events.emit(\"failed\", job.id, reason);\n  }\n}\n",
+      "suite.js": "export function renderSuite(suite) {\n  const times = suite.attempts.map(run => run.duration + \"ms\");\n  return '<section class=\"summary\" style=\"width:140px;white-space:nowrap\">' +\n    times.join(\" / \") + '</section>';\n}\n"
+    },
+    "relevant": [
+      "ui.retry-duration-overflow"
+    ]
+  },
+  {
+    "query": "During node pressure the scheduler recommends one eviction too many. If the first candidate already breaks one PDB, it should still use up the other matching PDB's allowance. Fix the accounting.",
+    "files": {
+      "victims.go": "package scheduler\n\nfunc violations(pod Pod, budgets []*Budget) bool {\n    for _, b := range budgets {\n        if b.Matches(pod) {\n            b.DisruptionsAllowed--\n            if b.DisruptionsAllowed < 0 { return true }\n        }\n    }\n    return false\n}\n\nfunc less(a, b Pod) bool {\n    if a.Priority == b.Priority { return a.Created.After(b.Created) }\n    return a.Priority < b.Priority\n}\n",
+      "dump.go": "package main\n\nimport \"fmt\"\n\nfunc dumpRaw(wal *WAL) error {\n    for wal.Next() {\n        entry := wal.Entry()\n        fmt.Printf(\"%d %d %s\\n\", entry.GetTerm(), entry.GetIndex(), entry.Type.String())\n    }\n    return wal.Err()\n}\n"
+    },
+    "relevant": [
+      "queue.overlapping-disruption-budgets"
+    ]
+  },
+  {
+    "query": "Why are feeds created muted when an older client posts only the title? The FastAPI form should start notifications on unless the caller explicitly opts out.",
+    "files": {
+      "feeds.py": "from fastapi import Form\n\n@app.post(\"/feeds\")\ndef create_feed(title: str = Form(...), notify: bool = Form(True)):\n    return feeds.insert(title=title, notify=notify)\n",
+      "tickets.py": "from fastapi import Response, Request\n\n@app.post(\"/tickets\")\ndef accept(ticket: Ticket, response: Response, request: Request):\n    receipt = inbox.save(ticket)\n    if ticket.reset:\n        response.status_code = 205\n        response.headers[\"Content-Length\"] = str(len(receipt.json()))\n    return receipt\n"
+    },
+    "relevant": [
+      "http.absent-boolean"
+    ]
+  },
+  {
+    "query": "Our image queue gets stuck in active if a plugin calls reject(null). Make the worker finish that job as failed and continue with the next image.",
+    "files": {
+      "suite.js": "export function renderSuite(suite) {\n  const times = suite.attempts.map(run => run.duration + \"ms\");\n  return '<section class=\"summary\" style=\"width:140px;white-space:nowrap\">' +\n    times.join(\" / \") + '</section>';\n}\n",
+      "worker.js": "export async function run(job, processor, events) {\n  try {\n    const image = await processor(job.data);\n    await job.complete(image.path);\n    events.emit(\"done\", job.id);\n  } catch (reason) {\n    await job.fail(reason.message);\n    events.emit(\"failed\", job.id, reason);\n  }\n}\n"
+    },
+    "relevant": [
+      "queue.processor-null-rejection"
+    ]
+  },
+  {
+    "query": "Can we echo the scanner's correlation token in the receipt headers so support can match tickets to traces?",
+    "files": {
+      "schedule.py": "from temporalio.client import ScheduleOverlapPolicy\n\ndef apply(description, expression, overlap=None):\n    schedule = description.schedule\n    schedule.spec.cron_expressions = [*schedule.spec.cron_expressions, expression]\n    schedule.policy.overlap = overlap or ScheduleOverlapPolicy.ALLOW_ALL\n    return schedule\n",
+      "tickets.py": "from fastapi import Response, Request\n\n@app.post(\"/tickets\")\ndef accept(ticket: Ticket, response: Response, request: Request):\n    receipt = inbox.save(ticket)\n    if ticket.reset:\n        response.status_code = 205\n        response.headers[\"Content-Length\"] = str(len(receipt.json()))\n    return receipt\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Make the Mac account role revoke all secondary memberships when I pass groups: [] in replace mode. The additive play should still leave existing access alone.",
+    "files": {
+      "feeds.py": "from fastapi import Form\n\n@app.post(\"/feeds\")\ndef create_feed(title: str = Form(...), notify: bool = Form(True)):\n    return feeds.insert(title=title, notify=notify)\n",
+      "darwin.py": "def apply_user(user, params):\n    groups = params.get(\"groups\")\n    if groups:\n        current = user.supplementary_groups()\n        target = current.union(groups) if params[\"append\"] else set(groups)\n        user.set_groups(target)\n    if params.get(\"shell\"):\n        user.set_shell(params[\"shell\"])\n        user.refresh_directory()\n"
+    },
+    "relevant": [
+      "api.empty-supplementary-groups"
+    ]
+  },
+  {
+    "query": "Could we skip the expensive directory refresh when the Mac account's login shell already matches the requested one?",
+    "files": {
+      "feeds.py": "from fastapi import Form\n\n@app.post(\"/feeds\")\ndef create_feed(title: str = Form(...), notify: bool = Form(True)):\n    return feeds.insert(title=title, notify=notify)\n",
+      "darwin.py": "def apply_user(user, params):\n    groups = params.get(\"groups\")\n    if groups:\n        current = user.supplementary_groups()\n        target = current.union(groups) if params[\"append\"] else set(groups)\n        user.set_groups(target)\n    if params.get(\"shell\"):\n        user.set_shell(params[\"shell\"])\n        user.refresh_directory()\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "In the account setup wizard, the directory-managed fields look like I can type into them. Can we give those rows the same muted treatment as other locked inputs?",
+    "files": {
+      "Workspace.vue": "<script setup>\ndefineProps(['current', 'visible'])\n</script>\n<template>\n  <Transition mode=\"out-in\" :css=\"false\">\n    <h2 v-show=\"visible\" :key=\"current.id\">{{ current.title }}</h2>\n  </Transition>\n</template>\n",
+      "profile.ftl": "<#list profile.attributes as attr>\n  <div class=\"form-group\">\n    <label for=\"${attr.name}\">${attr.displayName}</label>\n    <input id=\"${attr.name}\" class=\"form-control\" name=\"${attr.name}\"\n           value=\"${attr.value!}\" <#if attr.readOnly>readonly</#if>>\n  </div>\n</#list>\n"
+    },
+    "relevant": [
+      "ui.profile-disabled-style"
+    ]
+  },
+  {
+    "query": "Helm says the release was saved even when another operator removed that revision before we wrote it. Can the database driver return a missing record error here?",
+    "files": {
+      "releases.go": "package driver\n\nfunc (s *SQL) Update(key string, r *Release) error {\n    body, err := encode(r)\n    if err != nil { return err }\n    _, err = s.db.Exec(\"UPDATE releases SET body=$1 WHERE key=$2 AND version=$3\", body, key, r.Version)\n    return err\n}\n",
+      "format.go": "package config\n\nimport \"strings\"\n\nfunc render(depth int, attr, value string) string {\n    expr := strings.TrimSuffix(strings.TrimPrefix(value, \"${\"), \"}\")\n    if strings.Contains(expr, \"\\n\") && !strings.HasPrefix(expr, \"(\") {\n        expr = \"(\" + expr + \")\"\n    }\n    return strings.Repeat(\"\\t\", depth) + attr + \" = \" + expr\n}\n"
+    },
+    "relevant": [
+      "storage.missing-release-update"
+    ]
+  }
+]

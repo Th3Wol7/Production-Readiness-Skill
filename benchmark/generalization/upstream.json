@@ -1,0 +1,442 @@
+[
+  {
+    "query": "Let the date picker start the week on Sunday.",
+    "relevant": [],
+    "file": "fixtures/03-resource.ts",
+    "repository": "angular/angular",
+    "revision": "8510b262c82dbbe16b6fb01ede74d2cf4252461b",
+    "path": "packages/common/http/src/resource.ts",
+    "sha256": "cb7a02db5315846216eafa2406416bcf825337d1f617e534ef4ad0b3507bfab9"
+  },
+  {
+    "query": "Include the process uptime in the startup diagnostics page.",
+    "relevant": [],
+    "file": "fixtures/15-sizer.go",
+    "repository": "open-telemetry/opentelemetry-collector",
+    "revision": "85ffb9cdea480ad2fb3106d004afb53d882fff01",
+    "path": "exporter/exporterhelper/internal/request/sizer.go",
+    "sha256": "6b4fa338e196bad77093e5be05af69128c38c1b9442d8023d8875aed4105cfae"
+  },
+  {
+    "query": "Provide a keyboard shortcut for toggling line numbers in the editor.",
+    "relevant": [],
+    "file": "fixtures/19-comment.go",
+    "repository": "go-gitea/gitea",
+    "revision": "0d7200e2d1ffd3f04506cfad3b5251c314fec2b9",
+    "path": "services/pull/comment.go",
+    "sha256": "57294213b1c7855dd44d6c7a01f5515108a083b888203ae0d0c4d45ea96e6b7d"
+  },
+  {
+    "query": "Installing a child module fails to produce the consumer model on a clean machine. Both ancestor POMs live in the checkout and neither has been published.",
+    "relevant": [
+      "files.consumer-pom-grandparent"
+    ],
+    "file": "fixtures/13-DefaultModelBuilder.java",
+    "repository": "apache/maven",
+    "revision": "175069f4e9e803641d10010cd94b1aaa35bc67e8",
+    "path": "impl/maven-impl/src/main/java/org/apache/maven/impl/model/DefaultModelBuilder.java",
+    "sha256": "f087cfc9449fd4bcca04cf0c826c542bf59e10c4fa120c908bd5895a5c6722c2"
+  },
+  {
+    "query": "A form upload silently turns off an option that should start on. Honor the enabled default when the field is missing and still accept an explicit false.",
+    "relevant": [
+      "http.absent-boolean"
+    ],
+    "file": "fixtures/18-utils.py",
+    "repository": "fastapi/fastapi",
+    "revision": "69ddc2badf9da1123bba4d360225ae6b085985f6",
+    "path": "fastapi/dependencies/utils.py",
+    "sha256": "eb724e769a298d31c20cd193ddcc82f834c747a850c3ecb7516c89376d7ae011"
+  },
+  {
+    "query": "Our Italian supplier sent an electronic bill with N3.2 items. Import is adding VAT to the exempt purchases as if the vendor were abroad.",
+    "relevant": [
+      "import.domestic-exempt-invoice"
+    ],
+    "file": "fixtures/17-account_move.py",
+    "repository": "odoo/odoo",
+    "revision": "3b7e09efc0ee7a6aae2eb8c4f27b18746f7c144a",
+    "path": "addons/l10n_it_edi/models/account_move.py",
+    "sha256": "77f8ee44c39ba3742c693a067ce807555421e0ddf18a27b848af3791edbe91a3"
+  },
+  {
+    "query": "Add a shell completion example for workspace names.",
+    "relevant": [],
+    "file": "fixtures/02-state_migrate.go",
+    "repository": "hashicorp/terraform",
+    "revision": "443ebd734f18bd3a2344e66ed6cadc5de184c6a4",
+    "path": "internal/command/arguments/state_migrate.go",
+    "sha256": "89c13a9d79aa545683feeb89bfe37b58fff6f42bb7398330018f89c628e808b1"
+  },
+  {
+    "query": "Let the mail template display a custom footer logo.",
+    "relevant": [],
+    "file": "fixtures/14-ValidationData.php",
+    "repository": "laravel/framework",
+    "revision": "1dd5976b11271768bffe74297e4664b763df3473",
+    "path": "src/Illuminate/Validation/ValidationData.php",
+    "sha256": "9d6340476cdf4e844382c7687cffc26ed1e3d6cdf17050736581083565f92a80"
+  },
+  {
+    "query": "My server-rendered button stops responding when a lazy component in the document head has to wait during hydration. Attach the click handler to the existing button once loading finishes.",
+    "relevant": [
+      "ui.head-suspension"
+    ],
+    "file": "fixtures/21-ReactFiberHydrationContext.js",
+    "repository": "react/react",
+    "revision": "fa4dba7339a1cd375321e632ea4f2d25495197a4",
+    "path": "packages/react-reconciler/src/ReactFiberHydrationContext.js",
+    "sha256": "e64285ffbe2665e907c855f7a98456f4de4e5e48f0b736ec57395d1a4aaa5cf0"
+  },
+  {
+    "query": "I trashed a picture with the Delete key, then filed a different picture into an album and the trashed one showed up again in the results.",
+    "relevant": [
+      "ui.search-delete-reappearance"
+    ],
+    "file": "fixtures/08-+page.svelte",
+    "repository": "immich-app/immich",
+    "revision": "bdb92e2d4eacf807bc22f845261a108eabb142d3",
+    "path": "web/src/routes/(user)/search/[[photos=photos]]/[[assetId=id]]/+page.svelte",
+    "sha256": "247a715b78fd71cd0b82d4ab32a69058985f90f43f327c4d845b2c7e7f741471"
+  },
+  {
+    "query": "When I create a model and drop a temporary uniqueness rule in the same migration the ordinary index on that field never gets built.",
+    "relevant": [
+      "migration.deferred-field-index"
+    ],
+    "file": "fixtures/16-schema.py",
+    "repository": "django/django",
+    "revision": "6fa1a5a554c0d6e0c643604d2125376d181eea7c",
+    "path": "django/db/backends/base/schema.py",
+    "sha256": "0a1229be23bbf215b31e17904f74933ec12082deb35964f015adc7599a54e9f4"
+  },
+  {
+    "query": "Widening a column fails with a syntax error when the table has extended statistics on a compound expression. Preserve how its operators are grouped during the rebuild.",
+    "relevant": [
+      "migration.stats-parentheses"
+    ],
+    "file": "fixtures/09-ruleutils.c",
+    "repository": "postgres/postgres",
+    "revision": "9d8fbcc2cb5a602247070efaa3a5222a3e066f2a",
+    "path": "src/backend/utils/adt/ruleutils.c",
+    "sha256": "e88a6add39adefd34186701379e673883fd77868d0a51cf7a66bbe1112fafcdd"
+  },
+  {
+    "query": "Make the map view remember the last zoom level.",
+    "relevant": [],
+    "file": "fixtures/08-+page.svelte",
+    "repository": "immich-app/immich",
+    "revision": "bdb92e2d4eacf807bc22f845261a108eabb142d3",
+    "path": "web/src/routes/(user)/search/[[photos=photos]]/[[assetId=id]]/+page.svelte",
+    "sha256": "247a715b78fd71cd0b82d4ab32a69058985f90f43f327c4d845b2c7e7f741471"
+  },
+  {
+    "query": "After kubeadm applies our removal patch the node still listens on the old health check address and port. Make deleted kubelet options stay gone.",
+    "relevant": [
+      "deployment.kubelet-patch-removal"
+    ],
+    "file": "fixtures/11-config.go",
+    "repository": "kubernetes/kubernetes",
+    "revision": "d699581abc147214438abca70a5b5f06bd57bdd1",
+    "path": "cmd/kubeadm/app/phases/kubelet/config.go",
+    "sha256": "858c23b1374573c32df6033b5609cbdd23dff30a9e7a8fc732d63ccfc9c15e9a"
+  },
+  {
+    "query": "A typo in a state migrate option breaks error reporting. Show the bad option in ordinary terminal output and keep prompting enabled by default.",
+    "relevant": [
+      "cli.migration-flag-defaults"
+    ],
+    "file": "fixtures/02-state_migrate.go",
+    "repository": "hashicorp/terraform",
+    "revision": "443ebd734f18bd3a2344e66ed6cadc5de184c6a4",
+    "path": "internal/command/arguments/state_migrate.go",
+    "sha256": "89c13a9d79aa545683feeb89bfe37b58fff6f42bb7398330018f89c628e808b1"
+  },
+  {
+    "query": "Document how to pin the version of a collection.",
+    "relevant": [],
+    "file": "fixtures/04-user.py",
+    "repository": "ansible/ansible",
+    "revision": "a16da8a7498ce35cea3e92c5d97d4ab4057c6164",
+    "path": "lib/ansible/modules/user.py",
+    "sha256": "5e8d008d4522f1756e289f62ff7cacb8a30547c809e6e5582514e3a76661925a"
+  },
+  {
+    "query": "The page already has its data on first paint but the HTTP resource shows no response code or pagination count until I reload the data.",
+    "relevant": [
+      "cache.transfer-metadata"
+    ],
+    "file": "fixtures/03-resource.ts",
+    "repository": "angular/angular",
+    "revision": "8510b262c82dbbe16b6fb01ede74d2cf4252461b",
+    "path": "packages/common/http/src/resource.ts",
+    "sha256": "cb7a02db5315846216eafa2406416bcf825337d1f617e534ef4ad0b3507bfab9"
+  },
+  {
+    "query": "The exception log ends in dots even when I allow exactly as many characters as the full stack needs. Keep the final line intact.",
+    "relevant": [
+      "logging.trace-exact-fit"
+    ],
+    "file": "fixtures/12-StandardStackTracePrinter.java",
+    "repository": "spring-projects/spring-boot",
+    "revision": "dde2debdb0985a0e62e174c9c949cd356c2f8e24",
+    "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/StandardStackTracePrinter.java",
+    "sha256": "5dcb3a57b540a73181d8b22e7de5eb6be70eb152566f3232d71e74ee02b80a0b"
+  },
+  {
+    "query": "A build still tries to compute an expensive map entry after I override it with a literal. Use the replacement without changing the order of keys.",
+    "relevant": [
+      "api.replaced-map-provider"
+    ],
+    "file": "fixtures/05-DefaultMapProperty.java",
+    "repository": "gradle/gradle",
+    "revision": "42da8b83011ed53edd1421739ed0566d338855bb",
+    "path": "platforms/core-configuration/model-core/src/main/java/org/gradle/api/internal/provider/DefaultMapProperty.java",
+    "sha256": "e22b6994185cbe6003244ccdd6c31a306a38f01fb3323e7c784c36fd2f3fa7f6"
+  },
+  {
+    "query": "Add a monochrome icon for shared folders.",
+    "relevant": [],
+    "file": "fixtures/06-CalDavBackend.php",
+    "repository": "nextcloud/server",
+    "revision": "eb1c7a9f4a78f777b38774a8fc0c6af11223d64e",
+    "path": "apps/dav/lib/CalDAV/CalDavBackend.php",
+    "sha256": "e95e7f4278f3baca559176d78fb91791232ba650fb1c9b378fbf9ea0c4d6f64d"
+  },
+  {
+    "query": "Add a dark color scheme to the interactive API docs.",
+    "relevant": [],
+    "file": "fixtures/18-utils.py",
+    "repository": "fastapi/fastapi",
+    "revision": "69ddc2badf9da1123bba4d360225ae6b085985f6",
+    "path": "fastapi/dependencies/utils.py",
+    "sha256": "eb724e769a298d31c20cd193ddcc82f834c747a850c3ecb7516c89376d7ae011"
+  },
+  {
+    "query": "Show hook names in alphabetical order in the developer guide.",
+    "relevant": [],
+    "file": "fixtures/21-ReactFiberHydrationContext.js",
+    "repository": "react/react",
+    "revision": "fa4dba7339a1cd375321e632ea4f2d25495197a4",
+    "path": "packages/react-reconciler/src/ReactFiberHydrationContext.js",
+    "sha256": "e64285ffbe2665e907c855f7a98456f4de4e5e48f0b736ec57395d1a4aaa5cf0"
+  },
+  {
+    "query": "If I open a pull request immediately after pushing, its activity feed lists the same commits twice when background processing catches up.",
+    "relevant": [
+      "queue.duplicate-push-comment"
+    ],
+    "file": "fixtures/19-comment.go",
+    "repository": "go-gitea/gitea",
+    "revision": "0d7200e2d1ffd3f04506cfad3b5251c314fec2b9",
+    "path": "services/pull/comment.go",
+    "sha256": "57294213b1c7855dd44d6c7a01f5515108a083b888203ae0d0c4d45ea96e6b7d"
+  },
+  {
+    "query": "During the required profile update the surname box looks like I can type in it even though the directory locks it. Make that restriction visible.",
+    "relevant": [
+      "ui.profile-disabled-style"
+    ],
+    "file": "fixtures/07-user-profile-commons.ftl",
+    "repository": "keycloak/keycloak",
+    "revision": "49725cb587eb56d2e4a78006221e9ddb03880c10",
+    "path": "themes/src/main/resources/theme/base/login/user-profile-commons.ftl",
+    "sha256": "30afffcf2eb39e546ef2f282502e964c3e4b35c896c83c29b4961b27b32adc71"
+  },
+  {
+    "query": "Add a short explanation of passkeys to the welcome email.",
+    "relevant": [],
+    "file": "fixtures/00-sql_provider_queries.go",
+    "repository": "authelia/authelia",
+    "revision": "a575b3b73dd4c14e45f454a051da8ecdf5355088",
+    "path": "internal/storage/sql_provider_queries.go",
+    "sha256": "b217e2708ac3d9c345871cb9fc1b103b1ebc28db0fe5d88dbccb3895db76ebe8"
+  },
+  {
+    "query": "Translate the admin logout link into Catalan.",
+    "relevant": [],
+    "file": "fixtures/16-schema.py",
+    "repository": "django/django",
+    "revision": "6fa1a5a554c0d6e0c643604d2125376d181eea7c",
+    "path": "django/db/backends/base/schema.py",
+    "sha256": "0a1229be23bbf215b31e17904f74933ec12082deb35964f015adc7599a54e9f4"
+  },
+  {
+    "query": "Offer a French translation of the password reset email.",
+    "relevant": [],
+    "file": "fixtures/07-user-profile-commons.ftl",
+    "repository": "keycloak/keycloak",
+    "revision": "49725cb587eb56d2e4a78006221e9ddb03880c10",
+    "path": "themes/src/main/resources/theme/base/login/user-profile-commons.ftl",
+    "sha256": "30afffcf2eb39e546ef2f282502e964c3e4b35c896c83c29b4961b27b32adc71"
+  },
+  {
+    "query": "Show employee birthdays in the staff directory.",
+    "relevant": [],
+    "file": "fixtures/17-account_move.py",
+    "repository": "odoo/odoo",
+    "revision": "3b7e09efc0ee7a6aae2eb8c4f27b18746f7c144a",
+    "path": "addons/l10n_it_edi/models/account_move.py",
+    "sha256": "77f8ee44c39ba3742c693a067ce807555421e0ddf18a27b848af3791edbe91a3"
+  },
+  {
+    "query": "Add a chart of pod restarts to the operations guide.",
+    "relevant": [],
+    "file": "fixtures/11-config.go",
+    "repository": "kubernetes/kubernetes",
+    "revision": "d699581abc147214438abca70a5b5f06bd57bdd1",
+    "path": "cmd/kubeadm/app/phases/kubelet/config.go",
+    "sha256": "858c23b1374573c32df6033b5609cbdd23dff30a9e7a8fc732d63ccfc9c15e9a"
+  },
+  {
+    "query": "A meeting with no time zone attached vanishes from my calendar in the Pacific islands. Include it when I request the day that contains its local start.",
+    "relevant": [
+      "time.floating-event-range"
+    ],
+    "file": "fixtures/06-CalDavBackend.php",
+    "repository": "nextcloud/server",
+    "revision": "eb1c7a9f4a78f777b38774a8fc0c6af11223d64e",
+    "path": "apps/dav/lib/CalDAV/CalDavBackend.php",
+    "sha256": "e95e7f4278f3baca559176d78fb91791232ba650fb1c9b378fbf9ea0c4d6f64d"
+  },
+  {
+    "query": "The login screen asks me to set up my authenticator again if I never picked a favorite sign-in method. Make it recognize the code generator I already paired.",
+    "relevant": [
+      "storage.enrollment-without-preferences"
+    ],
+    "file": "fixtures/00-sql_provider_queries.go",
+    "repository": "authelia/authelia",
+    "revision": "a575b3b73dd4c14e45f454a051da8ecdf5355088",
+    "path": "internal/storage/sql_provider_queries.go",
+    "sha256": "b217e2708ac3d9c345871cb9fc1b103b1ebc28db0fe5d88dbccb3895db76ebe8"
+  },
+  {
+    "query": "My request body is just a list of names. Requiring every item with a star rule reports missing names after the last real item.",
+    "relevant": [
+      "api.root-wildcard"
+    ],
+    "file": "fixtures/14-ValidationData.php",
+    "repository": "laravel/framework",
+    "revision": "1dd5976b11271768bffe74297e4664b763df3473",
+    "path": "src/Illuminate/Validation/ValidationData.php",
+    "sha256": "9d6340476cdf4e844382c7687cffc26ed1e3d6cdf17050736581083565f92a80"
+  },
+  {
+    "query": "Show elapsed minutes next to each task in the build summary.",
+    "relevant": [],
+    "file": "fixtures/05-DefaultMapProperty.java",
+    "repository": "gradle/gradle",
+    "revision": "42da8b83011ed53edd1421739ed0566d338855bb",
+    "path": "platforms/core-configuration/model-core/src/main/java/org/gradle/api/internal/provider/DefaultMapProperty.java",
+    "sha256": "e22b6994185cbe6003244ccdd6c31a306a38f01fb3323e7c784c36fd2f3fa7f6"
+  },
+  {
+    "query": "Let a salesperson choose the typeface on a quotation.",
+    "relevant": [],
+    "file": "fixtures/20-buying_controller.py",
+    "repository": "frappe/erpnext",
+    "revision": "17fb7a456e0f6ae9ec9384d853c810f9a8db7495",
+    "path": "erpnext/controllers/buying_controller.py",
+    "sha256": "5d169581c76c81f63508aa840cdce16ed4e0d070e1bba6b82939e8ce225851bd"
+  },
+  {
+    "query": "Our RBU database cleanup stops with a duplicate key after a pause. It only happens with a filtered index whose predicate joins two alternatives with OR.",
+    "relevant": [
+      "storage.partial-disjunction"
+    ],
+    "file": "fixtures/10-sqlite3rbu.c",
+    "repository": "sqlite/sqlite",
+    "revision": "b73a83e4fd7e2d9bfce5530b6265cc0ab63f70db",
+    "path": "ext/rbu/sqlite3rbu.c",
+    "sha256": "044ce84d60e0c042dea8367c4f6dfdc13ebf230969ee006f063280797fdcc9b9"
+  },
+  {
+    "query": "Color the dependency tree by scope in the terminal.",
+    "relevant": [],
+    "file": "fixtures/13-DefaultModelBuilder.java",
+    "repository": "apache/maven",
+    "revision": "175069f4e9e803641d10010cd94b1aaa35bc67e8",
+    "path": "impl/maven-impl/src/main/java/org/apache/maven/impl/model/DefaultModelBuilder.java",
+    "sha256": "f087cfc9449fd4bcca04cf0c826c542bf59e10c4fa120c908bd5895a5c6722c2"
+  },
+  {
+    "query": "Give dashboard legends a compact layout for narrow screens.",
+    "relevant": [],
+    "file": "fixtures/01-secondary.go",
+    "repository": "prometheus/prometheus",
+    "revision": "862d971d3a909a0952f64fc9d7c5dc501a3a76b3",
+    "path": "storage/secondary.go",
+    "sha256": "91b9c74d529eee932dba2d4309eb9b89f5d68d7a4cfa406d0731a0a1b746c733"
+  },
+  {
+    "query": "Add a client prompt that shows how long the current transaction has been open.",
+    "relevant": [],
+    "file": "fixtures/09-ruleutils.c",
+    "repository": "postgres/postgres",
+    "revision": "9d8fbcc2cb5a602247070efaa3a5222a3e066f2a",
+    "path": "src/backend/utils/adt/ruleutils.c",
+    "sha256": "e88a6add39adefd34186701379e673883fd77868d0a51cf7a66bbe1112fafcdd"
+  },
+  {
+    "query": "Our metrics server crashes when I enrich time series with info labels from a remote reader alongside the local store. Keep both sources in the result.",
+    "relevant": [
+      "storage.late-info-selection"
+    ],
+    "file": "fixtures/01-secondary.go",
+    "repository": "prometheus/prometheus",
+    "revision": "862d971d3a909a0952f64fc9d7c5dc501a3a76b3",
+    "path": "storage/secondary.go",
+    "sha256": "91b9c74d529eee932dba2d4309eb9b89f5d68d7a4cfa406d0731a0a1b746c733"
+  },
+  {
+    "query": "On a Mac our account cleanup leaves people in their old Unix groups. Clearing the groups setting should remove extras unless we asked to append.",
+    "relevant": [
+      "api.empty-supplementary-groups"
+    ],
+    "file": "fixtures/04-user.py",
+    "repository": "ansible/ansible",
+    "revision": "a16da8a7498ce35cea3e92c5d97d4ab4057c6164",
+    "path": "lib/ansible/modules/user.py",
+    "sha256": "5e8d008d4522f1756e289f62ff7cacb8a30547c809e6e5582514e3a76661925a"
+  },
+  {
+    "query": "Include a configuration example for connecting to an SMTP relay.",
+    "relevant": [],
+    "file": "fixtures/12-StandardStackTracePrinter.java",
+    "repository": "spring-projects/spring-boot",
+    "revision": "dde2debdb0985a0e62e174c9c949cd356c2f8e24",
+    "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/StandardStackTracePrinter.java",
+    "sha256": "5dcb3a57b540a73181d8b22e7de5eb6be70eb152566f3232d71e74ee02b80a0b"
+  },
+  {
+    "query": "Allow the command shell to print tabular results with alternating row colors.",
+    "relevant": [],
+    "file": "fixtures/10-sqlite3rbu.c",
+    "repository": "sqlite/sqlite",
+    "revision": "b73a83e4fd7e2d9bfce5530b6265cc0ab63f70db",
+    "path": "ext/rbu/sqlite3rbu.c",
+    "sha256": "044ce84d60e0c042dea8367c4f6dfdc13ebf230969ee006f063280797fdcc9b9"
+  },
+  {
+    "query": "Three machines from one purchase end up worth a penny less than the receipt total after splitting freight. Put the rounding remainder on one machine.",
+    "relevant": [
+      "money.receipt-allocation"
+    ],
+    "file": "fixtures/20-buying_controller.py",
+    "repository": "frappe/erpnext",
+    "revision": "17fb7a456e0f6ae9ec9384d853c810f9a8db7495",
+    "path": "erpnext/controllers/buying_controller.py",
+    "sha256": "5d169581c76c81f63508aa840cdce16ed4e0d070e1bba6b82939e8ce225851bd"
+  },
+  {
+    "query": "The settings dump prints braces where I expect requests or bytes for the exporter queue and batch units. Keep those names when exporting a config value.",
+    "relevant": [
+      "export.queue-sizer-text"
+    ],
+    "file": "fixtures/15-sizer.go",
+    "repository": "open-telemetry/opentelemetry-collector",
+    "revision": "85ffb9cdea480ad2fb3106d004afb53d882fff01",
+    "path": "exporter/exporterhelper/internal/request/sizer.go",
+    "sha256": "6b4fa338e196bad77093e5be05af69128c38c1b9442d8023d8875aed4105cfae"
+  }
+]

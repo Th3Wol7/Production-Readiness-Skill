@@ -1,0 +1,362 @@
+[
+  {
+    "query": "Typing Sofa in the search box gives me no suggested tags. Changing the first letter to lowercase brings them back, and either spelling works when submitted.",
+    "files": {
+      "filters.py": "def rewrite(terms, rules):\n    original = set(terms)\n    result = original.copy()\n    for left, right in rules:\n        if left <= original:\n            result.difference_update(left)\n            result.update(right)\n    return sorted(result)\n",
+      "catalog.py": "from filters import rewrite\n\ndef find(items, query, rules):\n    terms = rewrite(query.lower().split(), rules)\n    return [row for row in items if set(terms) <= row.tags]\n\ndef suggest(tags, prefix):\n    return sorted(t for t in tags if t.startswith(prefix))[:8]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The human readable log command cuts off the end of each message. Longer entries all look alike because the part showing which peer voted is missing.",
+    "files": {
+      "journal.py": "import json\n\ndef entries(stream, start):\n    for line in stream:\n        rec = json.loads(line)\n        if rec[\"index\"] >= start:\n            yield rec\n\ndef describe(rec):\n    kind = rec.get(\"type\").lower()\n    return f\"{rec['term']}/{rec['index']} {kind}\"\n",
+      "inspect_log.py": "from journal import entries, describe\n\ndef dump(stream, start=0, raw=False):\n    for row in entries(stream, start):\n        if raw:\n            print(describe(row))\n        else:\n            print(row[\"message\"][:32])\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The interactive API page lets me browse for a cover sheet but only gives me text boxes where I'm supposed to attach several scans.",
+    "files": {
+      "schema.py": "def field(kind):\n    if kind == \"attachment\":\n        return {\"type\": \"string\", \"format\": \"binary\"}\n    if kind == \"attachments\":\n        return {\"type\": \"array\", \"items\": {\"type\": \"string\"}}\n    return {\"type\": \"string\"}\n",
+      "intake.py": "from schema import field\n\ndef form():\n    props = {\"scans\": field(\"attachments\"), \"cover\": field(\"attachment\")}\n    return {\"multipart/form-data\": {\"schema\": {\"type\": \"object\", \"properties\": props}}}\n\ndef filenames(scans):\n    return sorted(s.filename for s in scans)\n"
+    },
+    "relevant": [
+      "ui.upload-array"
+    ]
+  },
+  {
+    "query": "The receipt for my uploaded scans lists page 10 before page 2. Can it show the files in the order I picked them?",
+    "files": {
+      "schema.py": "def field(kind):\n    if kind == \"attachment\":\n        return {\"type\": \"string\", \"format\": \"binary\"}\n    if kind == \"attachments\":\n        return {\"type\": \"array\", \"items\": {\"type\": \"string\"}}\n    return {\"type\": \"string\"}\n",
+      "intake.py": "from schema import field\n\ndef form():\n    props = {\"scans\": field(\"attachments\"), \"cover\": field(\"attachment\")}\n    return {\"multipart/form-data\": {\"schema\": {\"type\": \"object\", \"properties\": props}}}\n\ndef filenames(scans):\n    return sorted(s.filename for s in scans)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The address book's starts with filter includes Susanna when I enter anna. I only want names beginning with the letters I typed.",
+    "files": {
+      "addressbook.py": "def report(book, properties):\n    rows = []\n    for card in book:\n        item = {\"href\": card.path}\n        if \"address-data\" in properties:\n            item[\"address-data\"] = card.vcard\n        if \"getetag\" in properties:\n            item[\"getetag\"] = book.tag(item[\"address-data\"])\n        rows.append(item)\n    return 207, rows\n",
+      "contacts.py": "from addressbook import report\n\ndef handle(request, book):\n    if request.method == \"REPORT\":\n        return report(book, request.properties)\n    return 200, [card.name for card in book if request.prefix in card.name]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "When I paste the theme upgrade preview into my terminal, it treats My Themes as two folders. Running the upgrade from the menu works for that same folder.",
+    "files": {
+      "runner.py": "import subprocess\n\ndef runner(tool):\n    if tool == \"yarn\" and subprocess.run([\"yarn\", \"dlx\", \"--help\"]).returncode == 0:\n        return [\"yarn\", \"dlx\"]\n    return [\"npx\", \"--yes\"]\n",
+      "upgrade.py": "import subprocess\nfrom runner import runner\n\ndef upgrade(tool, directory):\n    return subprocess.run([*runner(tool), \"theme-upgrade\", directory], check=True)\n\ndef preview(directory):\n    return \"theme-upgrade \" + directory\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "When the network comes back just as an export finishes, the download spinner sometimes runs forever. A fresh tab gets the completed file immediately.",
+    "files": {
+      "jobs.py": "async def watch(bus, job):\n    while True:\n        try:\n            status = await bus.result(job)\n            if status.done:\n                return status\n            async with bus.subscribe(job) as notices:\n                await notices.next()\n        except ConnectionError:\n            continue\n",
+      "exports.py": "from jobs import watch\n\nasync def download(bus, job):\n    result = await watch(bus, job)\n    if result.error:\n        raise RuntimeError(result.error)\n    name = result.name.split(\".\")[0]\n    return name + \".csv\", result.data\n"
+    },
+    "relevant": [
+      "queue.reconnect-result-window"
+    ]
+  },
+  {
+    "query": "The archive breadcrumb drops the last folder name when I open a folder link without a slash at the end. Adding the slash brings that name back.",
+    "files": {
+      "archive.py": "def page(objects, suffix, offset, size):\n    found = []\n    for pos in range(offset, len(objects)):\n        obj = objects[pos]\n        if obj.path.endswith(suffix):\n            found.append(obj.path)\n            if len(found) == size:\n                return found, pos + 1, True\n    return found, len(objects), True\n",
+      "browser.py": "from archive import page\n\ndef browse(bucket, ext, cursor=0, limit=25):\n    files, offset, done = page(bucket.objects, ext, cursor, limit)\n    return {\"files\": files, \"next\": None if done else offset}\n\ndef breadcrumb(path):\n    return \" / \".join(path.split(\"/\")[:-1])\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our medium card ignores the width set inside its host style. The class is on the outer element and the same width works when I write the rule without nesting.",
+    "files": {
+      "styles.py": "def scope(selector, key):\n    if selector == \":host\":\n        return f\"[host-{key}]\"\n    return f\"{selector}[part-{key}]\"\n\ndef nested(parent, rule, key):\n    return scope(rule.replace(\"&\", scope(parent, key)), key)\n",
+      "cards.py": "from styles import nested\n\ndef layout(key, sizes):\n    rules = []\n    for name, width in sizes.items():\n        selector = nested(\":host\", \"&.\" + name, key)\n        rules.append(f\"{selector} {{ width: {width}px }}\")\n    return \"\\n\".join(rules)\n\ndef gap(value):\n    return f\"gap: {value or 12}px\"\n"
+    },
+    "relevant": [
+      "ui.nested-host"
+    ]
+  },
+  {
+    "query": "The inbox badge already says 99+ with exactly 99 messages. Can it show the actual count right up until the hundredth message arrives?",
+    "files": {
+      "reader.py": "from time import monotonic\n\nasync def poll(manager, seconds, backoff):\n    end = monotonic() + seconds\n    while (remaining := end - monotonic()) > 0:\n        row = manager.take()\n        if row is not None:\n            return row\n        await manager.wait(min(remaining, max(manager.delay(), backoff)))\n",
+      "inbox.py": "from reader import poll\n\nasync def receive(client, settings):\n    return await poll(client, settings.timeout, settings.retry_delay)\n\ndef badge(items):\n    return str(len(items)) if len(items) < 99 else \"99+\"\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "We made a sandbox from a database with paused replication. The new database has tables tied to a subscription that isn't there. Can we stop that copy before it starts?",
+    "files": {
+      "provision.py": "def duplicate(admin, template, name):\n    tables = admin.tables(template)\n    admin.create(name)\n    for table in tables:\n        admin.copy_table(template, name, table)\n    return name\n\ndef destinations(admin, db):\n    return [s.url for s in admin.subscriptions(db) if s.enabled]\n",
+      "sandbox.py": "from provision import duplicate, destinations\n\ndef launch(admin, source, team):\n    name = team.lower().replace(\" \", \"_\")\n    return duplicate(admin, source, name)\n\ndef summary(admin, db):\n    return {\"title\": db.split(\"_\")[0], \"targets\": destinations(admin, db)}\n"
+    },
+    "relevant": [
+      "storage.subscription-template"
+    ]
+  },
+  {
+    "query": "My profile turns McBride into Mcbride every time I open it. Can it show the surname exactly as I entered it during signup?",
+    "files": {
+      "accounts.py": "def security(db, person):\n    options = db.preferences.get(person)\n    return {\n        \"primary\": options.get(\"method\") if options else None,\n        \"authenticator\": bool(options and person in db.totp),\n        \"phone\": person in db.sms,\n    }\n\ndef activate(db, person, device):\n    db.totp[person] = device\n",
+      "directory.py": "from accounts import security\n\ndef profile(db, person):\n    row = db.members[person]\n    return dict(security(db, person), name=row.name.title(),\n                email=row.email, active=row.enabled)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our mailroom forwards invoices sent to AP to the ap mailbox. Those two names belong to different people here and both should keep their capitalization.",
+    "files": {
+      "routes.py": "def upgrade(db, realm):\n    for org in db.organizations(realm):\n        if org.route_all:\n            for host in org.exclusions:\n                db.insert(\"blocked\", realm=realm, domain=host.lower())\n\ndef allowed(db, realm, host):\n    return not db.exists(\"blocked\", realm=realm, domain=host.lower())\n",
+      "mailroom.py": "from routes import allowed, upgrade\n\ndef install(db):\n    for realm in db.realms():\n        upgrade(db, realm)\n\ndef forward(db, realm, recipient):\n    name, host = recipient.rsplit(\"@\", 1)\n    if allowed(db, realm, host):\n        return db.deliver(name.lower(), realm)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "I paired an authenticator on my new account and can sign in with a code. My profile says it's off until I save something in settings.",
+    "files": {
+      "accounts.py": "def security(db, person):\n    options = db.preferences.get(person)\n    return {\n        \"primary\": options.get(\"method\") if options else None,\n        \"authenticator\": bool(options and person in db.totp),\n        \"phone\": person in db.sms,\n    }\n\ndef activate(db, person, device):\n    db.totp[person] = device\n",
+      "directory.py": "from accounts import security\n\ndef profile(db, person):\n    row = db.members[person]\n    return dict(security(db, person), name=row.name.title(),\n                email=row.email, active=row.enabled)\n"
+    },
+    "relevant": [
+      "storage.enrollment-without-preferences"
+    ]
+  },
+  {
+    "query": "The finished export for sales.east and the one for sales.west both download as sales.csv. I need to tell them apart in my downloads folder.",
+    "files": {
+      "jobs.py": "async def watch(bus, job):\n    while True:\n        try:\n            status = await bus.result(job)\n            if status.done:\n                return status\n            async with bus.subscribe(job) as notices:\n                await notices.next()\n        except ConnectionError:\n            continue\n",
+      "exports.py": "from jobs import watch\n\nasync def download(bus, job):\n    result = await watch(bus, job)\n    if result.error:\n        raise RuntimeError(result.error)\n    name = result.name.split(\".\")[0]\n    return name + \".csv\", result.data\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The histogram panel counts one restart when the middle band drops but the total climbs. Switching to show when it happened leaves the chart empty.",
+    "files": {
+      "metrics.py": "def restarts(samples, counts_only):\n    previous = None\n    for now, hist in samples:\n        bins = [hist.total] if counts_only else [hist.total, *hist.buckets]\n        if previous and any(a < b for a, b in zip(bins, previous)):\n            yield now\n        previous = bins\n",
+      "charts.py": "from metrics import restarts\n\ndef panel(series, mode, interval=60):\n    if mode == \"restart times\":\n        return list(restarts(series, True))\n    if mode == \"restart count\":\n        return len(list(restarts(series, False)))\n    return [(t, h.total / 60) for t, h in series]\n"
+    },
+    "relevant": [
+      "api.histogram-bucket-reset"
+    ]
+  },
+  {
+    "query": "Fetching a snapshot that's already gone closes the connection instead of sending the partition error. The server complains about taking the length of None while preparing the reply.",
+    "files": {
+      "wire.py": "import struct\n\ndef encode(version, code, records):\n    head = struct.pack(\">BhI\", version, code, len(records))\n    return head + records\n",
+      "snapshots.py": "from wire import encode\n\ndef serve(store, request):\n    part = store.get(request.partition, request.snapshot)\n    if part is None:\n        return encode(request.version, 4, None)\n    return encode(request.version, 0, part)\n\ndef available(store):\n    return sorted(str(key) for key in store.ids())\n"
+    },
+    "relevant": [
+      "api.snapshot-error-encoding"
+    ]
+  },
+  {
+    "query": "The volume panel shows two requests per second for a five minute sample of 120. The rate only looks right when I choose one minute intervals.",
+    "files": {
+      "metrics.py": "def restarts(samples, counts_only):\n    previous = None\n    for now, hist in samples:\n        bins = [hist.total] if counts_only else [hist.total, *hist.buckets]\n        if previous and any(a < b for a, b in zip(bins, previous)):\n            yield now\n        previous = bins\n",
+      "charts.py": "from metrics import restarts\n\ndef panel(series, mode, interval=60):\n    if mode == \"restart times\":\n        return list(restarts(series, True))\n    if mode == \"restart count\":\n        return len(list(restarts(series, False)))\n    return [(t, h.total / 60) for t, h in series]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "A new tablet downloaded scanned text and went offline before confirming. We erased the library, but when the tablet confirmed later it never got the instruction to clear its copy.",
+    "files": {
+      "sync.py": "def clear(store):\n    store.ocr.clear()\n    for session in store.sessions:\n        if session.acknowledged:\n            session.reset = True\n\ndef fetch(store, session):\n    if session.reset:\n        return {\"reset\": True}\n    return {\"items\": store.ocr[session.cursor:]}\n",
+      "scans.py": "from sync import fetch, clear\n\ndef download(store, session):\n    return fetch(store, session)\n\ndef confirm(session, end):\n    session.acknowledged = True\n    session.cursor = end\n\ndef erase(store):\n    clear(store)\n\ndef text(pages):\n    return \"\".join(p.words for p in pages)\n"
+    },
+    "relevant": [
+      "storage.ocr-unacknowledged-reset"
+    ]
+  },
+  {
+    "query": "The mail routing upgrade stops with a duplicate key when two teams in our workspace both leave the same domain out of their catchall rules.",
+    "files": {
+      "routes.py": "def upgrade(db, realm):\n    for org in db.organizations(realm):\n        if org.route_all:\n            for host in org.exclusions:\n                db.insert(\"blocked\", realm=realm, domain=host.lower())\n\ndef allowed(db, realm, host):\n    return not db.exists(\"blocked\", realm=realm, domain=host.lower())\n",
+      "mailroom.py": "from routes import allowed, upgrade\n\ndef install(db):\n    for realm in db.realms():\n        upgrade(db, realm)\n\ndef forward(db, realm, recipient):\n    name, host = recipient.rsplit(\"@\", 1)\n    if allowed(db, realm, host):\n        return db.deliver(name.lower(), realm)\n"
+    },
+    "relevant": [
+      "migration.shared-domain-exclusion"
+    ]
+  },
+  {
+    "query": "The recovery summary says we still have thousands of log entries after compaction. There are only six records left on disk, all with high sequence numbers.",
+    "files": {
+      "raft.py": "def rebuild(state, journal, member):\n    last = journal[-1].index\n    committed = max(state.applied_index, last)\n    state.reset_members([member])\n    state.commit_index = committed\n    state.save()\n    return committed\n",
+      "maintenance.py": "from raft import rebuild\n\ndef recover(node, force=False):\n    if force:\n        rebuild(node.backend, node.log, node.id)\n    return node.start()\n\ndef summary(node):\n    return {\"members\": len(node.backend.members),\n            \"log entries\": node.log[-1].index}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our theme upgrade won't run on machines with Yarn Classic. It complains about an unknown dlx command even though the initial tool check passed.",
+    "files": {
+      "runner.py": "import subprocess\n\ndef runner(tool):\n    if tool == \"yarn\" and subprocess.run([\"yarn\", \"dlx\", \"--help\"]).returncode == 0:\n        return [\"yarn\", \"dlx\"]\n    return [\"npx\", \"--yes\"]\n",
+      "upgrade.py": "import subprocess\nfrom runner import runner\n\ndef upgrade(tool, directory):\n    return subprocess.run([*runner(tool), \"theme-upgrade\", directory], check=True)\n\ndef preview(directory):\n    return \"theme-upgrade \" + directory\n"
+    },
+    "relevant": [
+      "cli.legacy-runner"
+    ]
+  },
+  {
+    "query": "A document with a title made up of spaces gives me an email that just says Updates. Can it use the same Untitled subject as a document with no name?",
+    "files": {
+      "scheduler.py": "def schedule(cache, key, now, quiet, limit):\n    start = cache.get(key)\n    if start is None:\n        start = now\n        cache.put(key, start, ttl=quiet)\n    return min(now + quiet, start + limit)\n",
+      "digest.py": "from scheduler import schedule\n\ndef on_edit(queue, doc, now):\n    when = schedule(queue.cache, doc.id, now, 60, 3600)\n    queue.replace(doc.id, when, doc.title)\n\ndef subject(title):\n    return \"Updates: \" + (title or \"Untitled\")\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Copying text from several scanned pages runs the last word of each page into the first word of the next. The individual pages read fine.",
+    "files": {
+      "sync.py": "def clear(store):\n    store.ocr.clear()\n    for session in store.sessions:\n        if session.acknowledged:\n            session.reset = True\n\ndef fetch(store, session):\n    if session.reset:\n        return {\"reset\": True}\n    return {\"items\": store.ocr[session.cursor:]}\n",
+      "scans.py": "from sync import fetch, clear\n\ndef download(store, session):\n    return fetch(store, session)\n\ndef confirm(session, end):\n    session.acknowledged = True\n    session.cursor = end\n\ndef erase(store):\n    clear(store)\n\ndef text(pages):\n    return \"\".join(p.words for p in pages)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The heading for my Business alert reads Busine alerts. I want the whole label to appear even when it ends with an s.",
+    "files": {
+      "forms.py": "def alert(fields, enabled=True):\n    label = fields[\"label\"].strip()\n    if not label:\n        raise ValueError(\"Choose a label\")\n    enabled = fields.get(\"enabled\", \"\").lower() in {\"yes\", \"true\", \"on\"}\n    return dict(label=label, enabled=enabled)\n",
+      "notifications.py": "from forms import alert\n\ndef create(req, repo):\n    row = alert(req.form)\n    return repo.insert(row)\n\ndef heading(row):\n    return row[\"label\"].rstrip(\"s\") + \" alerts\"\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our search rules turn couch into sofa and sofa plus bed into sleeper. Searching for couch bed still misses the sleepers, although sofa bed works.",
+    "files": {
+      "filters.py": "def rewrite(terms, rules):\n    original = set(terms)\n    result = original.copy()\n    for left, right in rules:\n        if left <= original:\n            result.difference_update(left)\n            result.update(right)\n    return sorted(result)\n",
+      "catalog.py": "from filters import rewrite\n\ndef find(items, query, rules):\n    terms = rewrite(query.lower().split(), rules)\n    return [row for row in items if set(terms) <= row.tags]\n\ndef suggest(tags, prefix):\n    return sorted(t for t in tags if t.startswith(prefix))[:8]\n"
+    },
+    "relevant": [
+      "storage.chained-rewrite"
+    ]
+  },
+  {
+    "query": "Sending just the label in our alert signup form creates a disabled alert. It should start out on unless I explicitly turn it off.",
+    "files": {
+      "forms.py": "def alert(fields, enabled=True):\n    label = fields[\"label\"].strip()\n    if not label:\n        raise ValueError(\"Choose a label\")\n    enabled = fields.get(\"enabled\", \"\").lower() in {\"yes\", \"true\", \"on\"}\n    return dict(label=label, enabled=enabled)\n",
+      "notifications.py": "from forms import alert\n\ndef create(req, repo):\n    row = alert(req.form)\n    return repo.insert(row)\n\ndef heading(row):\n    return row[\"label\"].rstrip(\"s\") + \" alerts\"\n"
+    },
+    "relevant": [
+      "http.absent-boolean"
+    ]
+  },
+  {
+    "query": "Our sandbox summary calls both North Sales and North Support just north. The database names in the admin console include the second word.",
+    "files": {
+      "provision.py": "def duplicate(admin, template, name):\n    tables = admin.tables(template)\n    admin.create(name)\n    for table in tables:\n        admin.copy_table(template, name, table)\n    return name\n\ndef destinations(admin, db):\n    return [s.url for s in admin.subscriptions(db) if s.enabled]\n",
+      "sandbox.py": "from provision import duplicate, destinations\n\ndef launch(admin, source, team):\n    name = team.lower().replace(\" \", \"_\")\n    return duplicate(admin, source, name)\n\ndef summary(admin, db):\n    return {\"title\": db.split(\"_\")[0], \"targets\": destinations(admin, db)}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Forcing a single node recovery from backup accepts a database one write newer than its log. It dies trying to read the missing entry after the membership has already changed.",
+    "files": {
+      "raft.py": "def rebuild(state, journal, member):\n    last = journal[-1].index\n    committed = max(state.applied_index, last)\n    state.reset_members([member])\n    state.commit_index = committed\n    state.save()\n    return committed\n",
+      "maintenance.py": "from raft import rebuild\n\ndef recover(node, force=False):\n    if force:\n        rebuild(node.backend, node.log, node.id)\n    return node.start()\n\ndef summary(node):\n    return {\"members\": len(node.backend.members),\n            \"log entries\": node.log[-1].index}\n"
+    },
+    "relevant": [
+      "storage.cluster-index-ahead"
+    ]
+  },
+  {
+    "query": "The raw Raft log command quits before printing the first term and index on an older journal. Ordinary writes have no type in these files, but membership changes print fine.",
+    "files": {
+      "journal.py": "import json\n\ndef entries(stream, start):\n    for line in stream:\n        rec = json.loads(line)\n        if rec[\"index\"] >= start:\n            yield rec\n\ndef describe(rec):\n    kind = rec.get(\"type\").lower()\n    return f\"{rec['term']}/{rec['index']} {kind}\"\n",
+      "inspect_log.py": "from journal import entries, describe\n\ndef dump(stream, start=0, raw=False):\n    for row in entries(stream, start):\n        if raw:\n            print(describe(row))\n        else:\n            print(row[\"message\"][:32])\n"
+    },
+    "relevant": [
+      "cli.raw-wal-default-type"
+    ]
+  },
+  {
+    "query": "Filtering the archive for PDFs gives me one full screen and no Next link. If I increase the page size, more matching files appear.",
+    "files": {
+      "archive.py": "def page(objects, suffix, offset, size):\n    found = []\n    for pos in range(offset, len(objects)):\n        obj = objects[pos]\n        if obj.path.endswith(suffix):\n            found.append(obj.path)\n            if len(found) == size:\n                return found, pos + 1, True\n    return found, len(objects), True\n",
+      "browser.py": "from archive import page\n\ndef browse(bucket, ext, cursor=0, limit=25):\n    files, offset, done = page(bucket.objects, ext, cursor, limit)\n    return {\"files\": files, \"next\": None if done else offset}\n\ndef breadcrumb(path):\n    return \" / \".join(path.split(\"/\")[:-1])\n"
+    },
+    "relevant": [
+      "pagination.archive-early-completion"
+    ]
+  },
+  {
+    "query": "Our message reader pegs a CPU while waiting on an empty inbox when retry delay is zero. Even a short timed read does this, and it settles once mail arrives.",
+    "files": {
+      "reader.py": "from time import monotonic\n\nasync def poll(manager, seconds, backoff):\n    end = monotonic() + seconds\n    while (remaining := end - monotonic()) > 0:\n        row = manager.take()\n        if row is not None:\n            return row\n        await manager.wait(min(remaining, max(manager.delay(), backoff)))\n",
+      "inbox.py": "from reader import poll\n\nasync def receive(client, settings):\n    return await poll(client, settings.timeout, settings.retry_delay)\n\ndef badge(items):\n    return str(len(items)) if len(items) < 99 else \"99+\"\n"
+    },
+    "relevant": [
+      "retry.consumer-zero-backoff"
+    ]
+  },
+  {
+    "query": "With an edit every minute, our digest keeps getting pushed back all afternoon. We promised editors a notification at least once an hour even during a busy spell.",
+    "files": {
+      "scheduler.py": "def schedule(cache, key, now, quiet, limit):\n    start = cache.get(key)\n    if start is None:\n        start = now\n        cache.put(key, start, ttl=quiet)\n    return min(now + quiet, start + limit)\n",
+      "digest.py": "from scheduler import schedule\n\ndef on_edit(queue, doc, now):\n    when = schedule(queue.cache, doc.id, now, 60, 3600)\n    queue.replace(doc.id, when, doc.title)\n\ndef subject(title):\n    return \"Updates: \" + (title or \"Untitled\")\n"
+    },
+    "relevant": [
+      "queue.debounce-clock"
+    ]
+  },
+  {
+    "query": "Printing member badges fails on names with two spaces between the first and last name. Removing one space lets the initials appear normally.",
+    "files": {
+      "mapping.py": "class RecordView:\n    def __init__(self, fields):\n        self.fields = fields\n\n    def invoke(self, method):\n        if not method.startswith(\"get\"):\n            raise ValueError(method)\n        name = method[3:]\n        return self.fields.get(name[:1].lower() + name[1:])\n",
+      "members.py": "from mapping import RecordView\n\ndef project(row, methods):\n    person = RecordView(row)\n    return [person.invoke(name) for name in methods]\n\ndef initials(row):\n    return \"\".join(word[0] for word in row[\"name\"].split(\" \"))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Setting a draft item to zero units puts one unit right back in the basket. We need to keep optional items on the quote without charging for them.",
+    "files": {
+      "pricing.py": "def refresh(db, draft):\n    with db.transaction():\n        order = db.orders.lock(draft)\n        for key in order.lines:\n            row = db.lines.lock(key)\n            row.price = db.quote(row.sku)\n        order.recalculate()\n",
+      "basket.py": "from pricing import refresh\n\ndef change(db, key, count):\n    with db.transaction():\n        line = db.lines.lock(key)\n        order = db.orders.lock(line.parent)\n        line.quantity = count or 1\n        order.recalculate()\n\ndef update_all(db):\n    for key in db.drafts():\n        refresh(db, key)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The snapshot picker puts number 100 between 10 and 11. It's hard to find the most recent backup once a partition gets past nine copies.",
+    "files": {
+      "wire.py": "import struct\n\ndef encode(version, code, records):\n    head = struct.pack(\">BhI\", version, code, len(records))\n    return head + records\n",
+      "snapshots.py": "from wire import encode\n\ndef serve(store, request):\n    part = store.get(request.partition, request.snapshot)\n    if part is None:\n        return encode(request.version, 4, None)\n    return encode(request.version, 0, part)\n\ndef available(store):\n    return sorted(str(key) for key in store.ids())\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our CardDAV app can fetch full contacts but the quick check for changed cards fails. It only asks the address book for tags and paths on that pass.",
+    "files": {
+      "addressbook.py": "def report(book, properties):\n    rows = []\n    for card in book:\n        item = {\"href\": card.path}\n        if \"address-data\" in properties:\n            item[\"address-data\"] = card.vcard\n        if \"getetag\" in properties:\n            item[\"getetag\"] = book.tag(item[\"address-data\"])\n        rows.append(item)\n    return 207, rows\n",
+      "contacts.py": "from addressbook import report\n\ndef handle(request, book):\n    if request.method == \"REPORT\":\n        return report(book, request.properties)\n    return 200, [card.name for card in book if request.prefix in card.name]\n"
+    },
+    "relevant": [
+      "http.carddav-etag-report"
+    ]
+  },
+  {
+    "query": "A typo in my member report left a column called get instead of getName. It quietly returns a blank cell for everyone instead of telling me which field is missing from the column name.",
+    "files": {
+      "mapping.py": "class RecordView:\n    def __init__(self, fields):\n        self.fields = fields\n\n    def invoke(self, method):\n        if not method.startswith(\"get\"):\n            raise ValueError(method)\n        name = method[3:]\n        return self.fields.get(name[:1].lower() + name[1:])\n",
+      "members.py": "from mapping import RecordView\n\ndef project(row, methods):\n    person = RecordView(row)\n    return [person.invoke(name) for name in methods]\n\ndef initials(row):\n    return \"\".join(word[0] for word in row[\"name\"].split(\" \"))\n"
+    },
+    "relevant": [
+      "api.unnamed-getter"
+    ]
+  },
+  {
+    "query": "Changing the quantity of a draft item occasionally hangs and comes back with a deadlock message when the nightly price refresh runs. Both changes work separately.",
+    "files": {
+      "pricing.py": "def refresh(db, draft):\n    with db.transaction():\n        order = db.orders.lock(draft)\n        for key in order.lines:\n            row = db.lines.lock(key)\n            row.price = db.quote(row.sku)\n        order.recalculate()\n",
+      "basket.py": "from pricing import refresh\n\ndef change(db, key, count):\n    with db.transaction():\n        line = db.lines.lock(key)\n        order = db.orders.lock(line.parent)\n        line.quantity = count or 1\n        order.recalculate()\n\ndef update_all(db):\n    for key in db.drafts():\n        refresh(db, key)\n"
+    },
+    "relevant": [
+      "api.concurrent-line-repricing"
+    ]
+  },
+  {
+    "query": "Setting the space between cards to zero still leaves twelve pixels between them. Changing the spacing to one pixel works.",
+    "files": {
+      "styles.py": "def scope(selector, key):\n    if selector == \":host\":\n        return f\"[host-{key}]\"\n    return f\"{selector}[part-{key}]\"\n\ndef nested(parent, rule, key):\n    return scope(rule.replace(\"&\", scope(parent, key)), key)\n",
+      "cards.py": "from styles import nested\n\ndef layout(key, sizes):\n    rules = []\n    for name, width in sizes.items():\n        selector = nested(\":host\", \"&.\" + name, key)\n        rules.append(f\"{selector} {{ width: {width}px }}\")\n    return \"\\n\".join(rules)\n\ndef gap(value):\n    return f\"gap: {value or 12}px\"\n"
+    },
+    "relevant": []
+  }
+]

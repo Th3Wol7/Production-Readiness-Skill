@@ -1,0 +1,650 @@
+[
+  {
+    "query": "Put a space on either side of the dash on shelf labels.",
+    "files": {
+      "labels.py": "def tag(x):\n    return f'{x.aisle}/{x.rack}-{x.sku}'\n",
+      "stock.py": "def mark(s,k):\n    q = update(Item).where(Item.rack == k).values(held=True).returning(Item.sku)\n    return s.scalars(q.execution_options(synchronize_session=\"fetch\")).all()\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Use a warmer greeting in the welcome email subject.",
+    "files": {
+      "mail.cs": "string Subject(Person x) => $\"Hello {x.Given}, welcome aboard\";\n",
+      "people.cs": "IQueryable<Person> Find(string s) =>\n    db.People.Where(x => x.Handle.ToLower() == s.ToLower());\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "If I supply Link twice for different feeds, will the news service see both links?",
+    "files": {
+      "article.py": "def slug(x):\n    return '-'.join(x.lower().split())\n",
+      "client.py": "def patch(c, xs):\n    h = c.headers.copy()\n    h.update(xs)\n    return c.get('/news', headers=h)\n"
+    },
+    "relevant": [
+      "http.headers"
+    ]
+  },
+  {
+    "query": "Use parentheses around track numbers in the legend.",
+    "files": {
+      "clock.py": "def move(x, k):\n    return x.astype('datetime64[ms]') + np.timedelta64(k, 'ms')\n",
+      "tracks.py": "def legend(xs):\n    return [f'{i+1}. {x.title}' for i,x in enumerate(xs)]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Use just the first initial on small profile pictures.",
+    "files": {
+      "issuer.go": "func SectorURLs(c *http.Client, u string) ([]string,error) {\n    r,e:=c.Get(u)\n    if e!=nil { return nil,e }\n    var xs []string\n    e=json.NewDecoder(r.Body).Decode(&xs)\n    return xs,e\n}\n",
+      "avatar.go": "func Initials(x,y string) string {\n    return strings.ToUpper(x[:1]+y[:1])\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "On the design team's macOS laptops, will passing [] really take away all the extra access a departing staffer used to have?",
+    "files": {
+      "accounts.yml": "- hosts: laptops\n  tasks:\n    - user:\n        name: \"{{ item.login }}\"\n        groups: \"{{ item.extra }}\"\n        append: false\n      loop: \"{{ staff }}\"\n",
+      "desk.py": "def card(x):\n    return f'{x.floor} / {x.room}'\n"
+    },
+    "relevant": [
+      "api.empty-supplementary-groups"
+    ]
+  },
+  {
+    "query": "Increase the minimum cab charge to five.",
+    "files": {
+      "tile.html": "@defer (on idle) {\n  <local-map />\n} @placeholder {\n  <span>Locating</span>\n}\n",
+      "fares.ts": "export function fare(n: number) {\n  return Math.max(3, Math.ceil(n / 500))\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Prefix monthly archive names with the region code.",
+    "files": {
+      "feed.py": "async def resume(k,b):\n    x = await b.get(k)\n    if x is None:\n        return await b.listen(k)\n    return x\n",
+      "exports.py": "def filename(x):\n    return f'{x.year}-{x.month:02d}.zip'\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Show a hash sign before the run number in the title.",
+    "files": {
+      "Build.java": "class Build {\n    String title(int n) { return \"Run \" + n; }\n}\n",
+      "Hint.java": "class Hint {\n    String show(String s) {\n        return Character.toUpperCase(s.charAt(0)) + s.substring(1) + \".\";\n    }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Put the task reference in square brackets.",
+    "files": {
+      "labels.py": "def label(x):\n    return x.ref + ' / ' + x.title\n",
+      "events.py": "async def settle(q,x,y):\n    await q.done(x.id,y)\n    q.emit('completed',x,y)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "When a picture is just over four megabytes do people get a useful error and can they upload a smaller one straight away?",
+    "files": {
+      "intake.py": "app.config['MAX_CONTENT_LENGTH'] = 4194304\n@app.post('/art')\ndef accept():\n    request.files['pic'].save(dest())\n    return '',201\n",
+      "gallery.py": "def credits(x):\n    return ', '.join(a.name for a in x.artists) or 'Unknown'\n"
+    },
+    "relevant": [
+      "api.size"
+    ]
+  },
+  {
+    "query": "While I read yesterday's failed build, can a fresh run make the log jump to a different build?",
+    "files": {
+      "panel.js": "let i = 0\nexport function pick(n) { i=n }\nexport async function tick() {\n  const xs=await fetch('/builds').then(r=>r.json())\n  draw(xs[i].log)\n}\n",
+      "stats.js": "export function tally(xs) {\n  return xs.filter(x => x.exit === 0).length\n}\n"
+    },
+    "relevant": [
+      "ui.refresh"
+    ]
+  },
+  {
+    "query": "If the metadata bundle is late, does the original Buy button survive startup and still take clicks?",
+    "files": {
+      "page.jsx": "const Meta = lazy(() => import('./meta'))\nexport function Page() {\n  return <html><head><Suspense fallback={null}><Meta /></Suspense></head>\n    <body><button onClick={buy}>Buy</button></body></html>\n}\nhydrateRoot(document, <Page />)\n",
+      "coupon.js": "export function eligible(x) {\n  return x.items.length > 2 && !x.sale\n}\n"
+    },
+    "relevant": [
+      "ui.head-suspension"
+    ]
+  },
+  {
+    "query": "Put the shirt number before the player's name on badges.",
+    "files": {
+      "badge.go": "func Badge(x string, n int) string {\n    return fmt.Sprintf(\"%s #%d\", x,n)\n}\n",
+      "board.go": "func (b *Board) Replace(xs []Entry) {\n    b.live.Clear()\n    for _, x := range xs { b.live.Store(x.Key,x) }\n}\nfunc (b *Board) Names() []string {\n    var a []string\n    b.live.Range(func(k,v any) bool { a=append(a,k.(string)); return true })\n    return a\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why do people lose their weekly emails when they send only a new title and leave the checkbox field out?",
+    "files": {
+      "email.py": "def signature(x):\n    return f'Thanks,\\n{x.team}'\n",
+      "prefs.py": "@app.post('/prefs')\ndef save(title: str = Form(...), digest: bool = Form(True)):\n    return store(title,digest)\n"
+    },
+    "relevant": [
+      "http.absent-boolean"
+    ]
+  },
+  {
+    "query": "Hide editor backup files ending in a tilde too.",
+    "files": {
+      "pretty.rs": "fn pretty(n: u64) -> String {\n    if n < 1<<20 { format!(\"{:.2} KB\", n as f64 / 1024.) }\n    else { format!(\"{:.2} MB\", n as f64 / 1048576.) }\n}\n",
+      "tree.rs": "fn visible(s: &str) -> bool {\n    !s.starts_with('.')\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does sending two perfectly good tags in a bare array complain about a third tag I never sent?",
+    "files": {
+      "tags.php": "<?php\nfunction check($xs) {\n    return Validator::make($xs, ['*' => 'required|string'])->errors();\n}\n",
+      "story.php": "<?php\nfunction teaser($x) {\n    return mb_substr(strip_tags($x), 0, 160);\n}\n"
+    },
+    "relevant": [
+      "api.root-wildcard"
+    ]
+  },
+  {
+    "query": "Raise the flat shipping fee for light parcels to eight dollars.",
+    "files": {
+      "entry.js": "import './base.css'\nimport './basket.css'\nexport function draw(el) { el.classList.add(\"total\") }\n",
+      "shipping.js": "export function quote(x) {\n  return x.weight > 12 ? 16 : 6\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does putting wide on the component itself stop widening the card after stylesheet compilation?",
+    "files": {
+      "prices.ts": "export const price = (x: number) => x === 0 ? 'Free' : '$'+x\n",
+      "card.scss": ":host {\n  display: block;\n  &.wide { width: 36rem; }\n}\n"
+    },
+    "relevant": [
+      "ui.nested-host"
+    ]
+  },
+  {
+    "query": "Have the smoke script also visit the credits page.",
+    "files": {
+      "boot.sh": "set -a\n. ./site.env\nexec ./serve --origin \"$SITE\"\n",
+      "ops/check.sh": "for p in /ping /about; do\n  curl -fsS \"$1$p\" || exit 1\ndone\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Use amber for moderate queue depths on the chart.",
+    "files": {
+      "wait.js": "export function follow(q,k) {\n  return new Promise(async (ok, bad) => {\n    q.once('done:'+k, ok)\n    q.once('error:'+k, bad)\n    await q.ready()\n    const x = await q.get(k)\n    if (x?.done) ok(x)\n  })\n}\n",
+      "chart.js": "export function shade(x) {\n  return x > 50 ? 'red' : 'blue'\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "If I nudge the recording by 250 milliseconds then undo it, will the whole-second tick marks keep their original granularity?",
+    "files": {
+      "clock.py": "def move(x, k):\n    return x.astype('datetime64[ms]') + np.timedelta64(k, 'ms')\n",
+      "tracks.py": "def legend(xs):\n    return [f'{i+1}. {x.title}' for i,x in enumerate(xs)]\n"
+    },
+    "relevant": [
+      "time.resolution"
+    ]
+  },
+  {
+    "query": "Why does copying the suggested shell fix from the error message fail on machines where upper and lower case matter?",
+    "files": {
+      "Build.java": "class Build {\n    String title(int n) { return \"Run \" + n; }\n}\n",
+      "Hint.java": "class Hint {\n    String show(String s) {\n        return Character.toUpperCase(s.charAt(0)) + s.substring(1) + \".\";\n    }\n}\n"
+    },
+    "relevant": [
+      "logging.command-suggestion-case"
+    ]
+  },
+  {
+    "query": "Add a quiet option for successful shell specs.",
+    "files": {
+      "summary.css": ".tile { width: 8rem; border: 1px solid #999; }\n.tile time { display: inline; white-space: nowrap; }\n",
+      "runner.sh": "set -eu\nfor f in specs/*.sh; do\n  sh \"$f\"\ndone\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Should we refuse to spin up a branch from a starter that still has a disabled incoming replication feed?",
+    "files": {
+      "portal.js": "export function url(x) {\n  return '/office/'+encodeURIComponent(x.slug)\n}\n",
+      "tenant.sql": "CREATE DATABASE branch_12 TEMPLATE starter;\nALTER DATABASE branch_12 SET work_mem = '8MB';\n"
+    },
+    "relevant": [
+      "storage.subscription-template"
+    ]
+  },
+  {
+    "query": "Why does a January 30 signup look a day older on March 13 in 2016 than in 2015?",
+    "files": {
+      "plans.py": "def tier(n):\n    return 'team' if n > 1 else 'solo'\n",
+      "age.py": "def describe(a,b):\n    return timesince(a,b,depth=3)\n"
+    },
+    "relevant": [
+      "time.leap-pivot"
+    ]
+  },
+  {
+    "query": "On a fast connection the cover can arrive before the page wakes up. Will the spinner clear exactly once even if painting pauses midway?",
+    "files": {
+      "cover.jsx": "export function Cover({src, done}) {\n  return <img src={src} alt=\"\" onLoad={done} />\n}\n",
+      "book.js": "export function byline(x) {\n  return x.authors.map(a=>a.name).join(', ')\n}\n"
+    },
+    "relevant": [
+      "ui.load"
+    ]
+  },
+  {
+    "query": "Will the next autogenerated patch try to change the lot uniqueness rule all over again?",
+    "files": {
+      "bidding.py": "def step(x):\n    return 5 if x < 100 else 10\n",
+      "rev.py": "def upgrade():\n    op.execute('ALTER TABLE lots RENAME CONSTRAINT uq_lot TO uq_code')\n"
+    },
+    "relevant": [
+      "migration.constraints"
+    ]
+  },
+  {
+    "query": "If the cleanup step breaks on the way back to yesterday's build, can the next operator still start another restore?",
+    "files": {
+      "image.go": "func Label(x string,n int) string {\n    return fmt.Sprintf(\"%s-%d\",x,n)\n}\n",
+      "restore.go": "func (r *Store) Undo(k string) error {\n    v := r.Begin(k, \"pending\")\n    if err := r.Run(\"pre-rollback\",v); err != nil { return err }\n    return r.Apply(v)\n}\n"
+    },
+    "relevant": [
+      "deployment.rollback-hook-status"
+    ]
+  },
+  {
+    "query": "If I only ask for product codes back, will the objects I already have open show holds on the right shelf?",
+    "files": {
+      "labels.py": "def tag(x):\n    return f'{x.aisle}/{x.rack}-{x.sku}'\n",
+      "stock.py": "def mark(s,k):\n    q = update(Item).where(Item.rack == k).values(held=True).returning(Item.sku)\n    return s.scalars(q.execution_options(synchronize_session=\"fetch\")).all()\n"
+    },
+    "relevant": [
+      "storage.filtered"
+    ]
+  },
+  {
+    "query": "Add the support desk hours to the email signature.",
+    "files": {
+      "email.py": "def signature(x):\n    return f'Thanks,\\n{x.team}'\n",
+      "prefs.py": "@app.post('/prefs')\ndef save(title: str = Form(...), digest: bool = Form(True)):\n    return store(title,digest)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Separate coauthors with a middle dot in the byline.",
+    "files": {
+      "cover.jsx": "export function Cover({src, done}) {\n  return <img src={src} alt=\"\" onLoad={done} />\n}\n",
+      "book.js": "export function byline(x) {\n  return x.authors.map(a=>a.name).join(', ')\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why is the finish time blank in the notification even though opening the task later shows when it ended?",
+    "files": {
+      "labels.py": "def label(x):\n    return x.ref + ' / ' + x.title\n",
+      "events.py": "async def settle(q,x,y):\n    await q.done(x.id,y)\n    q.emit('completed',x,y)\n"
+    },
+    "relevant": [
+      "time.completion-event-timestamp"
+    ]
+  },
+  {
+    "query": "Are we leaking connections when we first pull the list of allowed return URLs for a sign-in partner?",
+    "files": {
+      "issuer.go": "func SectorURLs(c *http.Client, u string) ([]string,error) {\n    r,e:=c.Get(u)\n    if e!=nil { return nil,e }\n    var xs []string\n    e=json.NewDecoder(r.Body).Decode(&xs)\n    return xs,e\n}\n",
+      "avatar.go": "func Initials(x,y string) string {\n    return strings.ToUpper(x[:1]+y[:1])\n}\n"
+    },
+    "relevant": [
+      "http.sector-body-close"
+    ]
+  },
+  {
+    "query": "Include the building abbreviation on desk cards.",
+    "files": {
+      "accounts.yml": "- hosts: laptops\n  tasks:\n    - user:\n        name: \"{{ item.login }}\"\n        groups: \"{{ item.extra }}\"\n        append: false\n      loop: \"{{ staff }}\"\n",
+      "desk.py": "def card(x):\n    return f'{x.floor} / {x.room}'\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Allow playback at triple speed.",
+    "files": {
+      "player.js": "export function speed(x) {\n  return Math.max(0.5, Math.min(x, 2))\n}\n",
+      "offsets.sql": "CREATE TABLE cues (seq INT PRIMARY KEY, delta TIME(0));\nCREATE INDEX ix_cue ON cues(delta);\nSELECT seq FROM cues FORCE INDEX(ix_cue)\nWHERE delta >= '-00:00:00.500';\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Add a helper that counts skipped builds alongside the pass count.",
+    "files": {
+      "panel.js": "let i = 0\nexport function pick(n) { i=n }\nexport async function tick() {\n  const xs=await fetch('/builds').then(r=>r.json())\n  draw(xs[i].log)\n}\n",
+      "stats.js": "export function tally(xs) {\n  return xs.filter(x => x.exit === 0).length\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Shorten story previews to ninety characters.",
+    "files": {
+      "tags.php": "<?php\nfunction check($xs) {\n    return Validator::make($xs, ['*' => 'required|string'])->errors();\n}\n",
+      "story.php": "<?php\nfunction teaser($x) {\n    return mb_substr(strip_tags($x), 0, 160);\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Will upgrading sign-in rules work if two companies both want to skip logins ending in the same email suffix?",
+    "files": {
+      "welcome.js": "export function greeting(x) {\n  return x.first ? 'Welcome, '+x.first : 'Welcome'\n}\n",
+      "convert.sql": "INSERT INTO exceptions (realm, suffix)\nSELECT r.realm, r.suffix FROM rules r\nWHERE r.pattern = '*' AND r.skip = TRUE;\n"
+    },
+    "relevant": [
+      "migration.shared-domain-exclusion"
+    ]
+  },
+  {
+    "query": "Could a slow machine teardown give two live workers the same block of network addresses?",
+    "files": {
+      "pool.go": "func (p *Pool) Retire(n *Machine) error {\n    p.free.Put(n.PodCIDR)\n    return p.api.Delete(n.Name)\n}\n",
+      "capacity.go": "func Cost(n int, spot bool) int {\n    if spot {return n*3}\n    return n*7\n}\n"
+    },
+    "relevant": [
+      "deployment.address"
+    ]
+  },
+  {
+    "query": "Will SITE still point to the right place if the line defining HOST comes later in site.env?",
+    "files": {
+      "boot.sh": "set -a\n. ./site.env\nexec ./serve --origin \"$SITE\"\n",
+      "ops/check.sh": "for p in /ping /about; do\n  curl -fsS \"$1$p\" || exit 1\ndone\n"
+    },
+    "relevant": [
+      "deployment.environment"
+    ]
+  },
+  {
+    "query": "Allow an optional section prefix on article slugs.",
+    "files": {
+      "article.py": "def slug(x):\n    return '-'.join(x.lower().split())\n",
+      "client.py": "def patch(c, xs):\n    h = c.headers.copy()\n    h.update(xs)\n    return c.get('/news', headers=h)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Add a yen symbol to the currency key.",
+    "files": {
+      "currency.ts": "export const symbol = (s: string) => ({EUR:'\u20ac', GBP:'\u00a3'} as Record<string,string>)[s] ?? s\n",
+      "rates.ts": "export function attach(el: HTMLElement) {\n  const go = async () => { el.textContent = await (await fetch('/rate')).text() }\n  go()\n  setInterval(go, 5000)\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "After leaving the room and coming back, does the first chat feed actually end or just fall silent?",
+    "files": {
+      "nav.ts": "export const links = (xs: Room[]) => xs.filter(x => x.open).map(x => ({ href: '/r/'+x.id, text: x.title }))\n",
+      "pane.ts": "class Pane {\n  private t: Subscription\n  constructor(bus: Channel, paint: Sink) {\n    this.t = bus.events.subscribe(x => paint(x))\n  }\n  ngOnDestroy() { this.t.unsubscribe() }\n}\n"
+    },
+    "relevant": [
+      "ui.dispose"
+    ]
+  },
+  {
+    "query": "Show Anonymous instead of Unknown for unsigned art.",
+    "files": {
+      "intake.py": "app.config['MAX_CONTENT_LENGTH'] = 4194304\n@app.post('/art')\ndef accept():\n    request.files['pic'].save(dest())\n    return '',201\n",
+      "gallery.py": "def credits(x):\n    return ', '.join(a.name for a in x.artists) or 'Unknown'\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does asking for jo bring back Jo too when their profile pages are separate?",
+    "files": {
+      "mail.cs": "string Subject(Person x) => $\"Hello {x.Given}, welcome aboard\";\n",
+      "people.cs": "IQueryable<Person> Find(string s) =>\n    db.People.Where(x => x.Handle.ToLower() == s.ToLower());\n"
+    },
+    "relevant": [
+      "api.case"
+    ]
+  },
+  {
+    "query": "Rename the paid licence badge to Commercial.",
+    "files": {
+      "license.rb": "def badge(x)\n  x.free? ? 'Community' : 'Paid'\nend\n",
+      "list.rb": "def info(x)\n  if x.stale?\n    x.fetch(threads: 1) { |n| puts \"#{n}%\" }\n  end\n  puts x.to_json\nend\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Let orders with two items qualify for a coupon too.",
+    "files": {
+      "page.jsx": "const Meta = lazy(() => import('./meta'))\nexport function Page() {\n  return <html><head><Suspense fallback={null}><Meta /></Suspense></head>\n    <body><button onClick={buy}>Buy</button></body></html>\n}\nhydrateRoot(document, <Page />)\n",
+      "coupon.js": "export function eligible(x) {\n  return x.items.length > 2 && !x.sale\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does the cue exactly at the start disappear when I include half a second of preroll on a whole-second track?",
+    "files": {
+      "player.js": "export function speed(x) {\n  return Math.max(0.5, Math.min(x, 2))\n}\n",
+      "offsets.sql": "CREATE TABLE cues (seq INT PRIMARY KEY, delta TIME(0));\nCREATE INDEX ix_cue ON cues(delta);\nSELECT seq FROM cues FORCE INDEX(ix_cue)\nWHERE delta >= '-00:00:00.500';\n"
+    },
+    "relevant": [
+      "time.negative-range"
+    ]
+  },
+  {
+    "query": "When the last healthy relay on one machine fails its probe, do callers still get sent there?",
+    "files": {
+      "ui/banner.js": "export function banner(e, x) {\n  e.textContent = x.online ? 'Connected' : 'Offline'\n}\n",
+      "front.yaml": "kind: Service\napiVersion: v1\nmetadata: {name: relay}\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  selector: {app: relay}\n  ports: [{port: 443, targetPort: 8443}]\n"
+    },
+    "relevant": [
+      "deployment.readiness"
+    ]
+  },
+  {
+    "query": "Why does the amount turn grey when we bundle checkout together with the catalogue?",
+    "files": {
+      "entry.js": "import './base.css'\nimport './basket.css'\nexport function draw(el) { el.classList.add(\"total\") }\n",
+      "shipping.js": "export function quote(x) {\n  return x.weight > 12 ? 16 : 6\n}\n"
+    },
+    "relevant": [
+      "ui.styles"
+    ]
+  },
+  {
+    "query": "Pad build numbers to six digits in image labels.",
+    "files": {
+      "image.go": "func Label(x string,n int) string {\n    return fmt.Sprintf(\"%s-%d\",x,n)\n}\n",
+      "restore.go": "func (r *Store) Undo(k string) error {\n    v := r.Begin(k, \"pending\")\n    if err := r.Run(\"pre-rollback\",v); err != nil { return err }\n    return r.Apply(v)\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does reopening the exchange screen three times triple the calls even when I close it?",
+    "files": {
+      "currency.ts": "export const symbol = (s: string) => ({EUR:'\u20ac', GBP:'\u00a3'} as Record<string,string>)[s] ?? s\n",
+      "rates.ts": "export function attach(el: HTMLElement) {\n  const go = async () => { el.textContent = await (await fetch('/rate')).text() }\n  go()\n  setInterval(go, 5000)\n}\n"
+    },
+    "relevant": [
+      "ui.timer"
+    ]
+  },
+  {
+    "query": "Could people see half the roster while a new snapshot is being assembled?",
+    "files": {
+      "badge.go": "func Badge(x string, n int) string {\n    return fmt.Sprintf(\"%s #%d\", x,n)\n}\n",
+      "board.go": "func (b *Board) Replace(xs []Entry) {\n    b.live.Clear()\n    for _, x := range xs { b.live.Store(x.Key,x) }\n}\nfunc (b *Board) Names() []string {\n    var a []string\n    b.live.Range(func(k,v any) bool { a=append(a,k.(string)); return true })\n    return a\n}\n"
+    },
+    "relevant": [
+      "cache.parallel"
+    ]
+  },
+  {
+    "query": "Give office links a trailing slash.",
+    "files": {
+      "portal.js": "export function url(x) {\n  return '/office/'+encodeURIComponent(x.slug)\n}\n",
+      "tenant.sql": "CREATE DATABASE branch_12 TEMPLATE starter;\nALTER DATABASE branch_12 SET work_mem = '8MB';\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Introduce a studio tier for more than ten seats.",
+    "files": {
+      "plans.py": "def tier(n):\n    return 'team' if n > 1 else 'solo'\n",
+      "age.py": "def describe(a,b):\n    return timesince(a,b,depth=3)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Add a speech bubble icon to the room links.",
+    "files": {
+      "nav.ts": "export const links = (xs: Room[]) => xs.filter(x => x.open).map(x => ({ href: '/r/'+x.id, text: x.title }))\n",
+      "pane.ts": "class Pane {\n  private t: Subscription\n  constructor(bus: Channel, paint: Sink) {\n    this.t = bus.events.subscribe(x => paint(x))\n  }\n  ngOnDestroy() { this.t.unsubscribe() }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "When the suite needs four more tries the seconds spill over the outline. Can we keep all of them inside?",
+    "files": {
+      "summary.css": ".tile { width: 8rem; border: 1px solid #999; }\n.tile time { display: inline; white-space: nowrap; }\n",
+      "runner.sh": "set -eu\nfor f in specs/*.sh; do\n  sh \"$f\"\ndone\n"
+    },
+    "relevant": [
+      "ui.retry-duration-overflow"
+    ]
+  },
+  {
+    "query": "Why does piping the catalogue into another tool fail to parse only when the local copy is out of date?",
+    "files": {
+      "license.rb": "def badge(x)\n  x.free? ? 'Community' : 'Paid'\nend\n",
+      "list.rb": "def info(x)\n  if x.stale?\n    x.fetch(threads: 1) { |n| puts \"#{n}%\" }\n  end\n  puts x.to_json\nend\n"
+    },
+    "relevant": [
+      "cli.piped-download-json"
+    ]
+  },
+  {
+    "query": "Why does the caller hang forever when opening the queue or reading the job for the first time throws?",
+    "files": {
+      "wait.js": "export function follow(q,k) {\n  return new Promise(async (ok, bad) => {\n    q.once('done:'+k, ok)\n    q.once('error:'+k, bad)\n    await q.ready()\n    const x = await q.get(k)\n    if (x?.done) ok(x)\n  })\n}\n",
+      "chart.js": "export function shade(x) {\n  return x > 50 ? 'red' : 'blue'\n}\n"
+    },
+    "relevant": [
+      "queue.wait-setup-failure"
+    ]
+  },
+  {
+    "query": "Give wholesale customers forty five days to pay.",
+    "files": {
+      "report.py": "def render(t):\n    return t.to_csv(index=False, float_format=lambda v: f\"{v:,.2f}\", na_rep=\"--\")\n",
+      "billing.py": "def due(x):\n    return x.issued + timedelta(days=30)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Put the word Save before the sale percentage.",
+    "files": {
+      "catalog.rb": "def swap(k, x)\n  a = Product.find(k)\n  a.destroy!\n  Product.create!(id: k, title: x)\n  a\nend\n",
+      "sale.rb": "def ribbon(x)\n  x.discount > 0 ? \"#{x.discount}% off\" : \"\"\nend\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Can a clerk with yesterday's product still edit a replacement that took over its number?",
+    "files": {
+      "catalog.rb": "def swap(k, x)\n  a = Product.find(k)\n  a.destroy!\n  Product.create!(id: k, title: x)\n  a\nend\n",
+      "sale.rb": "def ribbon(x)\n  x.discount > 0 ? \"#{x.discount}% off\" : \"\"\nend\n"
+    },
+    "relevant": [
+      "storage.reuse"
+    ]
+  },
+  {
+    "query": "Show Complimentary on zero-cost tickets.",
+    "files": {
+      "prices.ts": "export const price = (x: number) => x === 0 ? 'Free' : '$'+x\n",
+      "card.scss": ":host {\n  display: block;\n  &.wide { width: 36rem; }\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why does a file one byte shy of a megabyte show 1024.00 KB instead of 1.00 MB?",
+    "files": {
+      "pretty.rs": "fn pretty(n: u64) -> String {\n    if n < 1<<20 { format!(\"{:.2} KB\", n as f64 / 1024.) }\n    else { format!(\"{:.2} MB\", n as f64 / 1048576.) }\n}\n",
+      "tree.rs": "fn visible(s: &str) -> bool {\n    !s.starts_with('.')\n}\n"
+    },
+    "relevant": [
+      "files.rounded-size-unit"
+    ]
+  },
+  {
+    "query": "Add a waving hand to the greeting for signed-in visitors.",
+    "files": {
+      "welcome.js": "export function greeting(x) {\n  return x.first ? 'Welcome, '+x.first : 'Welcome'\n}\n",
+      "convert.sql": "INSERT INTO exceptions (realm, suffix)\nSELECT r.realm, r.suffix FROM rules r\nWHERE r.pattern = '*' AND r.skip = TRUE;\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Why do amounts look different in the two columns when only one of them allows blanks?",
+    "files": {
+      "report.py": "def render(t):\n    return t.to_csv(index=False, float_format=lambda v: f\"{v:,.2f}\", na_rep=\"--\")\n",
+      "billing.py": "def due(x):\n    return x.issued + timedelta(days=30)\n"
+    },
+    "relevant": [
+      "export.format"
+    ]
+  },
+  {
+    "query": "Change the hourly spot rate to four cents.",
+    "files": {
+      "pool.go": "func (p *Pool) Retire(n *Machine) error {\n    p.free.Put(n.PodCIDR)\n    return p.api.Delete(n.Name)\n}\n",
+      "capacity.go": "func Cost(n int, spot bool) int {\n    if spot {return n*3}\n    return n*7\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Could our prebuilt page try to use geolocation before anyone even opens it?",
+    "files": {
+      "tile.html": "@defer (on idle) {\n  <local-map />\n} @placeholder {\n  <span>Locating</span>\n}\n",
+      "fares.ts": "export function fare(n: number) {\n  return Math.max(3, Math.ceil(n / 500))\n}\n"
+    },
+    "relevant": [
+      "ui.ssr"
+    ]
+  },
+  {
+    "query": "Can we miss the only reply if a task finishes just as the link comes back and we start listening again?",
+    "files": {
+      "feed.py": "async def resume(k,b):\n    x = await b.get(k)\n    if x is None:\n        return await b.listen(k)\n    return x\n",
+      "exports.py": "def filename(x):\n    return f'{x.year}-{x.month:02d}.zip'\n"
+    },
+    "relevant": [
+      "queue.reconnect-result-window"
+    ]
+  },
+  {
+    "query": "Make the minimum bid increment two pounds for lots under twenty.",
+    "files": {
+      "bidding.py": "def step(x):\n    return 5 if x < 100 else 10\n",
+      "rev.py": "def upgrade():\n    op.execute('ALTER TABLE lots RENAME CONSTRAINT uq_lot TO uq_code')\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Use the word Disconnected on the offline badge.",
+    "files": {
+      "ui/banner.js": "export function banner(e, x) {\n  e.textContent = x.online ? 'Connected' : 'Offline'\n}\n",
+      "front.yaml": "kind: Service\napiVersion: v1\nmetadata: {name: relay}\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  selector: {app: relay}\n  ports: [{port: 443, targetPort: 8443}]\n"
+    },
+    "relevant": []
+  }
+]

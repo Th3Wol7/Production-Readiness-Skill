@@ -45,6 +45,8 @@ SUFFIXES = {
     ".php",
     ".swift",
     ".dart",
+    ".c", ".h", ".cpp", ".hpp", ".cc", ".cjs", ".scala", ".ex", ".exs",
+    ".css", ".scss", ".sh", ".ps1", ".lua", ".tf", ".kts", ".groovy",
 }
 ROUTE = re.compile(r"""(?<![\w/:])/[A-Za-z][\w./:{}-]*(?=["'?#\x60\s),]|$)""")
 FIELD = re.compile(

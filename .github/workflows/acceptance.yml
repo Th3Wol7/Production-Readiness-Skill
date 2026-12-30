@@ -44,6 +44,8 @@ jobs:
       - run: python -B benchmark/test_history.py
       - run: python -B benchmark/test_ingest.py
       - run: python -B benchmark/test_retrieval.py .test-skills/production-readiness
+      - run: python -B benchmark/test_regions.py .test-skills/production-readiness
+      - run: python -B benchmark/generalize.py .test-skills/production-readiness benchmark/generalization/validation.json clustered.json --check
       - run: python -B benchmark/test_guard.py .test-skills/production-readiness
       - run: python -B benchmark/measure_holdout.py .test-skills/production-readiness search-paraphrases.json search-transfer.json search-operation-transfer.json search-final-transfer.json search-sealed.json search-targeted.json
       - run: python -B benchmark/test_scope.py .test-skills/production-readiness

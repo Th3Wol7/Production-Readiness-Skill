@@ -135,16 +135,38 @@ def failures():
     )
 
 
-def corroborate(keys, evidence):
-    """Retain the strongest single file and its first occurrence per term."""
-    matches = {}
+def corroborate(keys, evidence, span=24, required=()):
+    """Find the densest local set of distinct witnesses, including repeated uses."""
+    files = {}
     for word in sorted(keys):
         refs = evidence[word]
         if isinstance(refs, str):
             refs = {refs.rsplit(":", 1)[0]: refs}
-        for path, ref in refs.items():
-            matches.setdefault(path, {})[word] = ref
-    return max(matches.values(), key=len, default={})
+        for path, lines in refs.items():
+            if isinstance(lines, str):
+                lines = [int(lines.rsplit(":", 1)[1])]
+            files.setdefault(path, []).extend((line, word) for line in lines)
+    best = {}
+    quality = (0, 0)
+    for path, occurrences in sorted(files.items()):
+        occurrences.sort()
+        window = {}
+        left = 0
+        for line, word in occurrences:
+            window[word] = line
+            while line - occurrences[left][0] > span:
+                prior, token = occurrences[left]
+                if window.get(token) == prior:
+                    del window[token]
+                left += 1
+            if len(window) >= quality[0] and all(
+                window.keys() & group for group in required
+            ):
+                score = (len(window), min(window.values()) - line)
+                if score > quality:
+                    quality = score
+                    best = {key: f"{path}:{num}" for key, num in window.items()}
+    return best
 
 
 def stem(w):
@@ -411,6 +433,10 @@ SIGNATURES = {
     ],
     "cache.race": [
         (
+            "cache/cached/memoize has/exists/contains/get put/set/write/insert",
+            "simultaneous/parallel/concurrent/once crash/incomplete/partial/kill",
+        ),
+        (
             "cache/cached key/path render/write/save",
             "concurrent/simultaneous/once half/partial/corrupt/crash",
         ),
@@ -525,30 +551,172 @@ def operations(query, by_term, evidence):
         "tooltip spelling typography color padding wording"
     ) and not intent & concepts("failure broken"):
         return {}
+    # A related term may fill a missing group, but never the entire task.
+    expanded = intent | {w for term in intent for w in relatives().get(term, ())}
     found = {}
     for name, variants in SIGNATURES.items():
         for source, task in variants:
-            if not all(g & intent for g in groups(task)):
+            if not all(g & expanded for g in groups(task)) or (
+                len(groups(task)) == 1 and not groups(task)[0] & intent
+            ):
                 continue
             terms = groups(source)
             if not all(g & by_term.keys() for g in terms):
                 continue
+            witnesses = [
+                {k for t in group for k in by_term.get(t, ())} for group in terms
+            ]
             refs = corroborate(
-                {k for g in terms for t in g for k in by_term.get(t, ())}, evidence
+                set().union(*witnesses), evidence, span=12, required=witnesses
             )
-            for ref in refs.values():
-                line = int(ref.rsplit(":", 1)[1])
-                near = {
-                    k: v
-                    for k, v in refs.items()
-                    if line <= int(v.rsplit(":", 1)[1]) <= line + 12
-                }
-                if len(near) >= len(terms) and all(
-                    any(near.keys() & by_term.get(t, set()) for t in g) for g in terms
-                ):
-                    found[name] = near
-                    break
+            if len(refs) >= len(terms):
+                found[name] = refs
+                break
     return found
+
+
+# Interchangeable vocabulary is weaker evidence than a literal API match.
+# Expand each family once, without transitive matches or invented source lines.
+FAMILIES = (
+    "omit absent missing unset unspecified",
+    "default inherit fallback",
+    "null none nil undefined",
+    "empty blank",
+    "clear erase reset",
+    "remove delete discard drop",
+    "retain preserve keep",
+    "duplicate twice repeated",
+    "replay resend retry redeliver",
+    "restore resume reconnect recover",
+    "connect connection socket",
+    "subscribe subscription listen listener",
+    "disconnect offline lost",
+    "enqueue submit schedule dispatch",
+    "worker task job background",
+    "parallel simultaneous concurrent race",
+    "lock mutex synchronized exclusive",
+    "atomic transaction rollback",
+    "shutdown stop terminate exit",
+    "timeout deadline budget limit",
+    "duration elapsed interval delay",
+    "expire expiration ttl expiry",
+    "cache cached memoize",
+    "stale outdated invalidate refresh",
+    "asset image icon svg",
+    "partial incomplete truncated",
+    "stream chunk block batch",
+    "header headers metadata",
+    "request input payload body",
+    "reply response result",
+    "route path endpoint url",
+    "match pattern regex regexp",
+    "full complete entire",
+    "timezone zone offset zoned",
+    "timestamp datetime instant",
+    "start beginning begin lower",
+    "finish end upper",
+    "overlap conflict clash intersect",
+    "happen occur trigger",
+    "boot startup initialize",
+    "disconnect drop lose",
+    "watch subscribe monitor",
+    "edit change update modify",
+    "collision conflict overlap clash",
+    "book reserve schedule",
+    "subpath prefix mount base",
+    "dependencies require prerequisite",
+    "duplicate repeat multiple",
+    "order queue pending",
+    "transport network connection",
+    "reopen restore reconnect",
+    "read fetch lookup select",
+    "write persist insert upsert",
+    "field value parameter argument option",
+    "timestamp datetime fromisoformat",
+    "url endpoint location",
+    "path route routing",
+    "worker processor process",
+    "memory cache memoize",
+    "worker executor thread",
+    "release shutdown terminate",
+    "switch toggle boolean",
+    "range interval window",
+    "simultaneous together concurrent once",
+    "broken corrupt damaged incomplete",
+    "sorted ordered compare comparison",
+    "once simultaneous parallel",
+    "crash kill killing interrupted",
+    "history previous earlier older",
+    "selected picked chosen",
+    "sort order ranking priority",
+    "total count size length",
+    "index position offset",
+    "join merge combine",
+    "group aggregate collect",
+    "map dict dictionary object",
+    "unique distinct deduplicate",
+    "filter exclude skip",
+    "read fetch get load",
+    "store write persist save",
+    "field property column attribute",
+    "encode encoding serialize format",
+    "parse decode deserialize",
+    "decimal fraction precision",
+    "directory folder",
+    "filename filepath path",
+    "redirect forward location",
+    "keyboard shortcut key",
+    "focus cursor caret",
+    "error exception fail failure invalid",
+    "deny forbidden unauthorized permission",
+)
+
+
+@lru_cache(maxsize=1)
+def relatives():
+    related = {}
+    for family in FAMILIES:
+        group = {stem(w) for w in family.split()}
+        for term in group:
+            related.setdefault(term, set()).update(group - {term})
+    return related
+
+
+def alternate(name, intent, by_term, evidence):
+    """Join a specific symptom and a nearby operation despite different names."""
+    index, weights = profiles()
+    core, _, cues, tokens = index[name]
+    direct = intent & tokens
+    if not direct:
+        return None
+    related = relatives()
+    translated = {w for t in intent - tokens for w in related.get(t, ()) if w in tokens}
+    if len(direct | translated) < 3 or not (direct | translated) & (core | cues):
+        return None
+    literal = tokens & by_term.keys()
+    if not literal:
+        return None
+    aliases = {w for t in core for w in related.get(t, ()) if w in by_term}
+    candidates = literal | aliases
+    refs = corroborate(
+        {key for t in candidates for key in by_term[t]}, evidence, span=12
+    )
+    if (
+        len({k for k in refs if not any(k != v and k in v.split("_") for v in refs)})
+        < 2
+    ):
+        return None
+    actual = {t for t in candidates if by_term[t] & refs.keys()}
+    if not actual & literal or not actual & (core | aliases):
+        return None
+    # Limit each side's contribution so long questions cannot buy weak source evidence.
+    task = sum(weights[w] for w in sorted(direct)) + min(4, 1.5 * len(translated))
+    source = sum(weights[w] for w in sorted(actual & literal)) + min(
+        3, 1.5 * len(actual - literal)
+    )
+    if min(task, source) < 4 or task < 7:
+        return None
+    return (min(22, task) * min(18, source)) ** 0.5, refs
 
 
 def grounded(name, intent, by_term, evidence):
@@ -783,6 +951,42 @@ def search(query, evidence=None, limit=None, offset=0):
         & concepts("bug fail error wrong missing regression stuck invalid lost crash")
     )
 
+    diagnostic = re.search(
+        r"\b(why|fail\w*|bug|error|incorrect\w*|wrong|break\w*|broke\w*|unexpected\w*|"
+        r"twice|lost|loses?|missing|disappear\w*|instead|regression|crash\w*|sometimes|"
+        r"stuck|invalid|fix|survive|doesn't|cannot|can't|never|hang\w*)\b",
+        query,
+        re.IGNORECASE,
+    )
+    paths = {
+        path
+        for refs in (evidence or {}).values()
+        if isinstance(refs, dict)
+        for path in refs
+    }
+    broad = len(paths) > 1 or len(local) > 120
+    symptom = (
+        diagnostic
+        or "?" in query
+        or intent
+        & concepts(
+            "prevent avoid incorrect ensure preserve protect without handle require reject "
+            "unexpected incompatible restore retry fail allow support stop lose loss collision reconcile sync synchronize"
+        )
+    )
+
+    # An outcome report can describe a failure without naming its API. Only
+    # retain a weakly linked fingerprint when no close competitor exists.
+    outcome = diagnostic or re.search(
+        r"\b(when|after|before|during|while|still|again|sometimes|until|despite|"
+        r"twice|remain\w*|keep\w*|unless|without|even if|no longer)\b",
+        query,
+        re.IGNORECASE,
+    )
+    alternatives = []
+    fingerprints = []
+    matched_paths = set()
+
     def consider(row, tags, origin):
         name = row["id"]
         keys = words(row["terms"]) | status_codes(row["terms"])
@@ -794,6 +998,81 @@ def search(query, evidence=None, limit=None, offset=0):
             if editorial:
                 return
             ranked = grounded(name, intent, by_term, evidence)
+            core, _, cues, tokens = profiles()[0][name]
+            task_words = tokens & intent
+            if ranked and broad:
+                matched_paths.add(next(iter(ranked[1].values())).rsplit(":", 1)[0])
+            if name not in supported:
+                if not ranked and not addition and (not broad or symptom or outcome):
+                    candidate = alternate(name, intent, by_term, evidence)
+                    if candidate:
+                        strength, refs = candidate
+                        alternatives.append(
+                            (
+                                strength,
+                                name,
+                                {
+                                    **row,
+                                    "terms": sorted(hit | refs.keys()),
+                                    "evidence": sorted(set(refs.values())),
+                                    "basis": "related vocabulary",
+                                },
+                            )
+                        )
+                if not ranked:
+                    return
+                # A library fingerprint alone cannot explain a new request.
+                if (
+                    not (symptom or outcome)
+                    and len(task_words) < 2
+                    and not core & intent
+                ):
+                    return
+                if broad:
+                    strength, refs = ranked
+                    # A precise operation in the request plus an independent
+                    # domain identifier in the same file can beat generic prose.
+                    path = next(iter(refs.values())).rsplit(":", 1)[0]
+                    anchor = any(
+                        isinstance(evidence[key], dict) and path in evidence[key]
+                        for term in (intent - tokens) & by_term.keys()
+                        for key in by_term[term]
+                    )
+                    specific = bool(core & intent and anchor and strength >= 10)
+                    if len(task_words) < 2 and not specific:
+                        if not addition and (outcome or (symptom and task_words)):
+                            fingerprints.append(
+                                (
+                                    strength,
+                                    name,
+                                    {
+                                        **row,
+                                        "terms": sorted(hit | refs.keys()),
+                                        "evidence": sorted(set(refs.values())),
+                                        "basis": "local operation, verify intent",
+                                    },
+                                )
+                            )
+                        return
+                    if (
+                        not symptom
+                        and not outcome
+                        and (
+                            not task_words & (core | cues)
+                            or (
+                                len(task_words) < 3
+                                and not task_words & by_term.keys() & core
+                            )
+                        )
+                    ):
+                        return
+                    ranked = (
+                        strength
+                        + 1.5 * min(5, len(task_words))
+                        + len(cues & intent)
+                        + 3 * specific,
+                        refs,
+                    )
             if ranked and addition and name not in supported:
                 core, _, cues, _ = profiles()[0][name]
                 if len((core | cues) & intent) < 3:
@@ -928,6 +1207,35 @@ def search(query, evidence=None, limit=None, offset=0):
         )
     for row in failures():
         consider(row, words(row["terms"]), row["project"])
+    if fingerprints and not results:
+        ordered = sorted(fingerprints, reverse=True)
+        if len(ordered) == 1 or ordered[0][0] > ordered[1][0] * 1.15:
+            results.append(ordered[0])
+    if alternatives and not results:
+        ordered = sorted(alternatives, reverse=True)
+        threshold = 8 if symptom else 14
+        if ordered[0][0] >= threshold and (
+            len(ordered) == 1 or ordered[0][0] > ordered[1][0] * 1.15
+        ):
+            results.append(ordered[0])
+    if results and broad and intent and not exact:
+        # A strong API in another component should not win on shared nouns.
+        # Compare task evidence separately from the size of the source match.
+        index, importance = profiles()
+        affinity = {}
+        for _, name, _ in results:
+            core, topic, _, tokens = index[name]
+            terms = (tokens - topic) & intent
+            affinity[name] = sum(
+                importance[t] * (1.5 if t in core else 1) for t in sorted(terms)
+            )
+        strongest = max(affinity.values())
+        floor = max(8 if len(matched_paths) > 1 else 0, 0.6 * strongest)
+        results = [
+            item
+            for item in results
+            if affinity[item[1]] >= floor or item[1] in supported
+        ]
     selected = []
     deferred = []
     groups = Counter()

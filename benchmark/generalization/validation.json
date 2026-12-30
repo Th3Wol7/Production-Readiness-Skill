@@ -1,0 +1,482 @@
+[
+  {
+    "query": "Operators can't tell which account requested a rollback. Record the initiating user on the history entry.",
+    "files": {
+      "node.py": "def configure(kubelet, patch):\n    settings = kubelet.config\n    updated = patch.apply(settings.copy())\n    settings.update(updated)\n    kubelet.reload(settings)\n",
+      "rollback.py": "def rollback(store, hooks, release):\n    rev = store.append(release, status=\"pending-rollback\")\n    hooks.run(\"pre-rollback\", rev)\n    store.activate(rev)\n    store.update(rev, \"deployed\")\n",
+      "releases.py": "class ReleaseStore:\n    def __init__(self, db):\n        self.db = db\n\n    def update(self, rev, status):\n        with self.db:\n            self.db.execute(\"UPDATE releases SET status=? WHERE id=?\", (status, rev.id))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Print orders lose the delivery instructions entered in the cart. Carry those notes into the saved order.",
+    "files": {
+      "gallery.js": "export async function keyDown(event, view) {\n  if (event.key === \"Delete\") {\n    await view.api.remove(view.selected.id);\n    view.cards = view.cards.filter(item => item.id !== view.selected.id);\n  }\n}\n\nexport function addToAlbum(view, photo) {\n  photo.album = view.album;\n  view.cards = view.results.filter(item => !item.album);\n}\n",
+      "size.js": "export function fileSize(bytes) {\n  const units = [\"B\", \"KB\", \"MB\", \"GB\"];\n  let i = 0;\n  while (bytes >= 1024 && i < units.length - 1) {\n    bytes /= 1024;\n    i++;\n  }\n  return bytes.toFixed(2) + \" \" + units[i];\n}\n",
+      "orders.py": "def checkout(cart, orders):\n    net = cart.prints.net + cart.delivery.net\n    gross = cart.prints.gross + cart.delivery.net\n    return orders.create(net=net, undiscounted_gross=gross, customer=cart.customer)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Member cards have no display name even for users with one saved. Include it in the directory result.",
+    "files": {
+      "directory.py": "def member(db, uid):\n    return db.one(\"\"\"\n      SELECT u.email, p.method, t.id IS NOT NULL AS enrolled\n      FROM users u LEFT JOIN preferences p ON u.id=p.uid\n      LEFT JOIN totp t ON t.uid=p.uid WHERE u.id=?\n    \"\"\", (uid,))\n",
+      "profile.js": "export function field(name, value, locked) {\n  const row = document.createElement(\"label\");\n  row.className = \"profile-field\";\n  row.append(name, Object.assign(document.createElement(\"input\"), {\n    name, value, disabled: locked\n  }));\n  return row;\n}\n",
+      "upgrade.py": "def migrate_routes(db, realm):\n    for org in realm.organizations:\n        if org.wildcard:\n            for domain in org.exclusions:\n                db.execute(\"INSERT INTO blocked_domains(realm, name) VALUES (?, ?)\",\n                           (realm.id, domain))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Release history shows the original modification timestamp forever, even after a successful status update. Refresh it on write.",
+    "files": {
+      "node.py": "def configure(kubelet, patch):\n    settings = kubelet.config\n    updated = patch.apply(settings.copy())\n    settings.update(updated)\n    kubelet.reload(settings)\n",
+      "rollback.py": "def rollback(store, hooks, release):\n    rev = store.append(release, status=\"pending-rollback\")\n    hooks.run(\"pre-rollback\", rev)\n    store.activate(rev)\n    store.update(rev, \"deployed\")\n",
+      "releases.py": "class ReleaseStore:\n    def __init__(self, db):\n        self.db = db\n\n    def update(self, rev, status):\n        with self.db:\n            self.db.execute(\"UPDATE releases SET status=? WHERE id=?\", (status, rev.id))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Removing healthzPort and healthzBindAddress from the node config leaves the old probe listening after reload. Make deletions stick.",
+    "files": {
+      "node.py": "def configure(kubelet, patch):\n    settings = kubelet.config\n    updated = patch.apply(settings.copy())\n    settings.update(updated)\n    kubelet.reload(settings)\n",
+      "rollback.py": "def rollback(store, hooks, release):\n    rev = store.append(release, status=\"pending-rollback\")\n    hooks.run(\"pre-rollback\", rev)\n    store.activate(rev)\n    store.update(rev, \"deployed\")\n",
+      "releases.py": "class ReleaseStore:\n    def __init__(self, db):\n        self.db = db\n\n    def update(self, rev, status):\n        with self.db:\n            self.db.execute(\"UPDATE releases SET status=? WHERE id=?\", (status, rev.id))\n"
+    },
+    "relevant": [
+      "deployment.kubelet-patch-removal"
+    ]
+  },
+  {
+    "query": "Two tenants block the same mail domain and the routing upgrade aborts with a unique key error. Keep that domain excluded.",
+    "files": {
+      "directory.py": "def member(db, uid):\n    return db.one(\"\"\"\n      SELECT u.email, p.method, t.id IS NOT NULL AS enrolled\n      FROM users u LEFT JOIN preferences p ON u.id=p.uid\n      LEFT JOIN totp t ON t.uid=p.uid WHERE u.id=?\n    \"\"\", (uid,))\n",
+      "profile.js": "export function field(name, value, locked) {\n  const row = document.createElement(\"label\");\n  row.className = \"profile-field\";\n  row.append(name, Object.assign(document.createElement(\"input\"), {\n    name, value, disabled: locked\n  }));\n  return row;\n}\n",
+      "upgrade.py": "def migrate_routes(db, realm):\n    for org in realm.organizations:\n        if org.wildcard:\n            for domain in org.exclusions:\n                db.execute(\"INSERT INTO blocked_domains(realm, name) VALUES (?, ?)\",\n                           (realm.id, domain))\n"
+    },
+    "relevant": [
+      "migration.shared-domain-exclusion"
+    ]
+  },
+  {
+    "query": "The calendar title stays blank after switching months when the previous heading used v-show inside an out-in transition. Finish the swap.",
+    "files": {
+      "age.py": "import calendar\n\ndef since(start, end):\n    month = start.month % 12 + 1\n    year = start.year + (month == 1)\n    day = min(start.day, calendar.monthrange(start.year, month)[1], 28 if month == 2 else 31)\n    pivot = start.replace(year=year, month=month, day=day)\n    if pivot > end:\n        return 0, *divmod((end-start).days, 7)\n    return 1, *divmod((end-pivot).days, 7)\n",
+      "calendar_index.py": "from datetime import timezone\n\ndef bounds(event):\n    def instant(value):\n        if event.floating:\n            value = value.replace(tzinfo=timezone.utc)\n        return value.timestamp()\n    return instant(event.start), instant(event.end)\n",
+      "heading.js": "export function switchHeading(state, next) {\n  const old = state.current;\n  state.current = null;\n  const done = () => { state.current = next; };\n  if (old.persisted) old.el.remove();\n  else old.leave(done);\n}\n"
+    },
+    "relevant": [
+      "ui.persisted-switch"
+    ]
+  },
+  {
+    "query": "Job completion waits hang when the event connection fails to initialize or the first status read rejects. Propagate the error and detach listeners.",
+    "files": {
+      "offsets.py": "def inspect_partition(reader, partition):\n    page = reader.poll(partition, limit=50)\n    return {\"partition\": partition, \"end\": page[-1].offset, \"count\": len(page)}\n",
+      "completion.js": "export function waitForJob(job, events) {\n  return new Promise((resolve, reject) => {\n    events.once(\"completed\", resolve);\n    events.once(\"failed\", reject);\n    events.once(\"closing\", reject);\n    events.ready().then(() => job.status()).then(s => {\n      if (s === \"done\") resolve(s);\n    });\n  });\n}\n",
+      "status.py": "import json\n\ndef status(workers, as_json):\n    replies = workers.ping()\n    if as_json:\n        print(json.dumps(replies))\n    else:\n        for name in replies:\n            print(name)\n    print(f\"{len(replies)} online\")\n"
+    },
+    "relevant": [
+      "queue.wait-setup-failure"
+    ]
+  },
+  {
+    "query": "Inspecting an idle partition throws an index error. Return a useful empty poll summary.",
+    "files": {
+      "offsets.py": "def inspect_partition(reader, partition):\n    page = reader.poll(partition, limit=50)\n    return {\"partition\": partition, \"end\": page[-1].offset, \"count\": len(page)}\n",
+      "completion.js": "export function waitForJob(job, events) {\n  return new Promise((resolve, reject) => {\n    events.once(\"completed\", resolve);\n    events.once(\"failed\", reject);\n    events.once(\"closing\", reject);\n    events.ready().then(() => job.status()).then(s => {\n      if (s === \"done\") resolve(s);\n    });\n  });\n}\n",
+      "status.py": "import json\n\ndef status(workers, as_json):\n    replies = workers.ping()\n    if as_json:\n        print(json.dumps(replies))\n    else:\n        for name in replies:\n            print(name)\n    print(f\"{len(replies)} online\")\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "An empty patch causes an unnecessary kubelet reload that interrupts work. Skip reloads for unchanged configuration.",
+    "files": {
+      "node.py": "def configure(kubelet, patch):\n    settings = kubelet.config\n    updated = patch.apply(settings.copy())\n    settings.update(updated)\n    kubelet.reload(settings)\n",
+      "rollback.py": "def rollback(store, hooks, release):\n    rev = store.append(release, status=\"pending-rollback\")\n    hooks.run(\"pre-rollback\", rev)\n    store.activate(rev)\n    store.update(rev, \"deployed\")\n",
+      "releases.py": "class ReleaseStore:\n    def __init__(self, db):\n        self.db = db\n\n    def update(self, rev, status):\n        with self.db:\n            self.db.execute(\"UPDATE releases SET status=? WHERE id=?\", (status, rev.id))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Opening a review while the push worker is backed up leaves two timeline comments for every commit once it catches up. Prevent duplicates.",
+    "files": {
+      "push.py": "def process_push(event, repo):\n    for review in repo.open_reviews(branch=event.branch):\n        for commit in event.commits:\n            review.add_comment(commit.subject, sha=commit.sha)\n",
+      "panels.js": "export function duplicate(panel, query) {\n  const copy = { ...query, refId: panel.nextId() };\n  panel.queries.push(copy);\n  return copy;\n}\n",
+      "upgrade.py": "import subprocess\n\ndef upgrade(package):\n    probe = subprocess.run([\"yarn\", \"dlx\", \"--help\"], capture_output=True)\n    runner = [\"npx\", \"-y\"] if probe.returncode else [\"yarn\", \"dlx\"]\n    subprocess.run([*runner, package, \"upgrade\"], check=True)\n"
+    },
+    "relevant": [
+      "queue.duplicate-push-comment"
+    ]
+  },
+  {
+    "query": "Our pre-rollback script failed and history says the rollback is still pending. Unblock subsequent releases and retain the failure.",
+    "files": {
+      "node.py": "def configure(kubelet, patch):\n    settings = kubelet.config\n    updated = patch.apply(settings.copy())\n    settings.update(updated)\n    kubelet.reload(settings)\n",
+      "rollback.py": "def rollback(store, hooks, release):\n    rev = store.append(release, status=\"pending-rollback\")\n    hooks.run(\"pre-rollback\", rev)\n    store.activate(rev)\n    store.update(rev, \"deployed\")\n",
+      "releases.py": "class ReleaseStore:\n    def __init__(self, db):\n        self.db = db\n\n    def update(self, rev, status):\n        with self.db:\n            self.db.execute(\"UPDATE releases SET status=? WHERE id=?\", (status, rev.id))\n"
+    },
+    "relevant": [
+      "deployment.rollback-hook-status"
+    ]
+  },
+  {
+    "query": "A negative batch limit lets the compactor process the entire table at once. Reject invalid batch sizes.",
+    "files": {
+      "clone.py": "def provision(server, template, name):\n    if server.sessions(template):\n        raise ValueError(\"template is busy\")\n    server.create_database(name, template=template)\n",
+      "connect.py": "from urllib.parse import urlencode\n\ndef uri(host, name, replica):\n    opts = {}\n    if replica.strip():\n        opts[\"replicaSet\"] = replica.strip()\n    return f\"mongodb://{host}/{name}\" + (\"?\" + urlencode(opts) if replica else \"\")\n",
+      "compact.py": "def resume_index(db, predicate, cursor, limit):\n    sql = f\"SELECT rowid FROM items WHERE {predicate} AND rowid > ? ORDER BY rowid LIMIT ?\"\n    for key, in db.execute(sql, (cursor, limit)):\n        db.copy_index_entry(key)\n        cursor = key\n    return cursor\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Some plugin tags arrive without a leading v and the picker drops their first digit. Support both tag styles.",
+    "files": {
+      "versions.js": "export function compareTags(a, b) {\n  const x = a.slice(1).split(\".\");\n  const y = b.slice(1).split(\".\");\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (x[i] !== y[i]) return Number(x[i]) - Number(y[i]) || x[i].localeCompare(y[i]);\n  }\n  return x.length - y.length;\n}\n",
+      "modules.py": "import os\n\ndef module_file(out, receivers):\n    with open(out / \"go.mod\", \"w\") as target:\n        print(\"module local/bundle\", file=target)\n        for name, path in receivers.items():\n            print(f\"replace {name} => {os.path.relpath(path, out)}\", file=target)\n",
+      "relocate.py": "def references(binary, root):\n    prefix = bytes(root)\n    return [s for s in binary.read_bytes().split(b\"\\0\")\n            if s == prefix or s.startswith(prefix + b\"/\")]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Connections to literal IPv6 hosts fail because the generated database address lacks brackets. Fix the URI builder.",
+    "files": {
+      "clone.py": "def provision(server, template, name):\n    if server.sessions(template):\n        raise ValueError(\"template is busy\")\n    server.create_database(name, template=template)\n",
+      "connect.py": "from urllib.parse import urlencode\n\ndef uri(host, name, replica):\n    opts = {}\n    if replica.strip():\n        opts[\"replicaSet\"] = replica.strip()\n    return f\"mongodb://{host}/{name}\" + (\"?\" + urlencode(opts) if replica else \"\")\n",
+      "compact.py": "def resume_index(db, predicate, cursor, limit):\n    sql = f\"SELECT rowid FROM items WHERE {predicate} AND rowid > ? ORDER BY rowid LIMIT ?\"\n    for key, in db.execute(sql, (cursor, limit)):\n        db.copy_index_entry(key)\n        cursor = key\n    return cursor\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The gallery uses decimal points even for French users. Localize the numeric part of file sizes.",
+    "files": {
+      "gallery.js": "export async function keyDown(event, view) {\n  if (event.key === \"Delete\") {\n    await view.api.remove(view.selected.id);\n    view.cards = view.cards.filter(item => item.id !== view.selected.id);\n  }\n}\n\nexport function addToAlbum(view, photo) {\n  photo.album = view.album;\n  view.cards = view.results.filter(item => !item.album);\n}\n",
+      "size.js": "export function fileSize(bytes) {\n  const units = [\"B\", \"KB\", \"MB\", \"GB\"];\n  let i = 0;\n  while (bytes >= 1024 && i < units.length - 1) {\n    bytes /= 1024;\n    i++;\n  }\n  return bytes.toFixed(2) + \" \" + units[i];\n}\n",
+      "orders.py": "def checkout(cart, orders):\n    net = cart.prints.net + cart.delivery.net\n    gross = cart.prints.gross + cart.delivery.net\n    return orders.create(net=net, undiscounted_gross=gross, customer=cart.customer)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The upgrade subprocess launches in the caller's directory and modifies the wrong workspace. Run it from the selected project root.",
+    "files": {
+      "push.py": "def process_push(event, repo):\n    for review in repo.open_reviews(branch=event.branch):\n        for commit in event.commits:\n            review.add_comment(commit.subject, sha=commit.sha)\n",
+      "panels.js": "export function duplicate(panel, query) {\n  const copy = { ...query, refId: panel.nextId() };\n  panel.queries.push(copy);\n  return copy;\n}\n",
+      "upgrade.py": "import subprocess\n\ndef upgrade(package):\n    probe = subprocess.run([\"yarn\", \"dlx\", \"--help\"], capture_output=True)\n    runner = [\"npx\", \"-y\"] if probe.returncode else [\"yarn\", \"dlx\"]\n    subprocess.run([*runner, package, \"upgrade\"], check=True)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "With two jobs running, whichever finishes first wakes both callers. Match completion events to the requested job.",
+    "files": {
+      "offsets.py": "def inspect_partition(reader, partition):\n    page = reader.poll(partition, limit=50)\n    return {\"partition\": partition, \"end\": page[-1].offset, \"count\": len(page)}\n",
+      "completion.js": "export function waitForJob(job, events) {\n  return new Promise((resolve, reject) => {\n    events.once(\"completed\", resolve);\n    events.once(\"failed\", reject);\n    events.once(\"closing\", reject);\n    events.ready().then(() => job.status()).then(s => {\n      if (s === \"done\") resolve(s);\n    });\n  });\n}\n",
+      "status.py": "import json\n\ndef status(workers, as_json):\n    replies = workers.ping()\n    if as_json:\n        print(json.dumps(replies))\n    else:\n        for name in replies:\n            print(name)\n    print(f\"{len(replies)} online\")\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "In favorites outside albums, a photo deleted with the keyboard returns when I file a different photo into an album. Keep search results consistent.",
+    "files": {
+      "gallery.js": "export async function keyDown(event, view) {\n  if (event.key === \"Delete\") {\n    await view.api.remove(view.selected.id);\n    view.cards = view.cards.filter(item => item.id !== view.selected.id);\n  }\n}\n\nexport function addToAlbum(view, photo) {\n  photo.album = view.album;\n  view.cards = view.results.filter(item => !item.album);\n}\n",
+      "size.js": "export function fileSize(bytes) {\n  const units = [\"B\", \"KB\", \"MB\", \"GB\"];\n  let i = 0;\n  while (bytes >= 1024 && i < units.length - 1) {\n    bytes /= 1024;\n    i++;\n  }\n  return bytes.toFixed(2) + \" \" + units[i];\n}\n",
+      "orders.py": "def checkout(cart, orders):\n    net = cart.prints.net + cart.delivery.net\n    gross = cart.prints.gross + cart.delivery.net\n    return orders.create(net=net, undiscounted_gross=gross, customer=cart.customer)\n"
+    },
+    "relevant": [
+      "ui.search-delete-reappearance"
+    ]
+  },
+  {
+    "query": "Provisioning retries fail with database already exists after a lost acknowledgement. Recognize a database created by the same request.",
+    "files": {
+      "clone.py": "def provision(server, template, name):\n    if server.sessions(template):\n        raise ValueError(\"template is busy\")\n    server.create_database(name, template=template)\n",
+      "connect.py": "from urllib.parse import urlencode\n\ndef uri(host, name, replica):\n    opts = {}\n    if replica.strip():\n        opts[\"replicaSet\"] = replica.strip()\n    return f\"mongodb://{host}/{name}\" + (\"?\" + urlencode(opts) if replica else \"\")\n",
+      "compact.py": "def resume_index(db, predicate, cursor, limit):\n    sql = f\"SELECT rowid FROM items WHERE {predicate} AND rowid > ? ORDER BY rowid LIMIT ?\"\n    for key, in db.execute(sql, (cursor, limit)):\n        db.copy_index_entry(key)\n        cursor = key\n    return cursor\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Noon floating appointments vanish from date searches near the international date line. Widen the stored search interval for local times.",
+    "files": {
+      "age.py": "import calendar\n\ndef since(start, end):\n    month = start.month % 12 + 1\n    year = start.year + (month == 1)\n    day = min(start.day, calendar.monthrange(start.year, month)[1], 28 if month == 2 else 31)\n    pivot = start.replace(year=year, month=month, day=day)\n    if pivot > end:\n        return 0, *divmod((end-start).days, 7)\n    return 1, *divmod((end-pivot).days, 7)\n",
+      "calendar_index.py": "from datetime import timezone\n\ndef bounds(event):\n    def instant(value):\n        if event.floating:\n            value = value.replace(tzinfo=timezone.utc)\n        return value.timestamp()\n    return instant(event.start), instant(event.end)\n",
+      "heading.js": "export function switchHeading(state, next) {\n  const old = state.current;\n  state.current = null;\n  const done = () => { state.current = next; };\n  if (old.persisted) old.el.remove();\n  else old.leave(done);\n}\n"
+    },
+    "relevant": [
+      "time.floating-event-range"
+    ]
+  },
+  {
+    "query": "Piping worker status --json into a parser fails with extra data after the object. Make stdout machine readable.",
+    "files": {
+      "offsets.py": "def inspect_partition(reader, partition):\n    page = reader.poll(partition, limit=50)\n    return {\"partition\": partition, \"end\": page[-1].offset, \"count\": len(page)}\n",
+      "completion.js": "export function waitForJob(job, events) {\n  return new Promise((resolve, reject) => {\n    events.once(\"completed\", resolve);\n    events.once(\"failed\", reject);\n    events.once(\"closing\", reject);\n    events.ready().then(() => job.status()).then(s => {\n      if (s === \"done\") resolve(s);\n    });\n  });\n}\n",
+      "status.py": "import json\n\ndef status(workers, as_json):\n    replies = workers.ping()\n    if as_json:\n        print(json.dumps(replies))\n    else:\n        for name in replies:\n            print(name)\n    print(f\"{len(replies)} online\")\n"
+    },
+    "relevant": [
+      "cli.status-json-trailer"
+    ]
+  },
+  {
+    "query": "The plain worker listing changes order every run, making diffs noisy. Print worker names alphabetically.",
+    "files": {
+      "offsets.py": "def inspect_partition(reader, partition):\n    page = reader.poll(partition, limit=50)\n    return {\"partition\": partition, \"end\": page[-1].offset, \"count\": len(page)}\n",
+      "completion.js": "export function waitForJob(job, events) {\n  return new Promise((resolve, reject) => {\n    events.once(\"completed\", resolve);\n    events.once(\"failed\", reject);\n    events.once(\"closing\", reject);\n    events.ready().then(() => job.status()).then(s => {\n      if (s === \"done\") resolve(s);\n    });\n  });\n}\n",
+      "status.py": "import json\n\ndef status(workers, as_json):\n    replies = workers.ping()\n    if as_json:\n        print(json.dumps(replies))\n    else:\n        for name in replies:\n            print(name)\n    print(f\"{len(replies)} online\")\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The pre-discount total saved for print orders is short by exactly the tax on postage. Include it when converting the cart.",
+    "files": {
+      "gallery.js": "export async function keyDown(event, view) {\n  if (event.key === \"Delete\") {\n    await view.api.remove(view.selected.id);\n    view.cards = view.cards.filter(item => item.id !== view.selected.id);\n  }\n}\n\nexport function addToAlbum(view, photo) {\n  photo.album = view.album;\n  view.cards = view.results.filter(item => !item.album);\n}\n",
+      "size.js": "export function fileSize(bytes) {\n  const units = [\"B\", \"KB\", \"MB\", \"GB\"];\n  let i = 0;\n  while (bytes >= 1024 && i < units.length - 1) {\n    bytes /= 1024;\n    i++;\n  }\n  return bytes.toFixed(2) + \" \" + units[i];\n}\n",
+      "orders.py": "def checkout(cart, orders):\n    net = cart.prints.net + cart.delivery.net\n    gross = cart.prints.gross + cart.delivery.net\n    return orders.create(net=net, undiscounted_gross=gross, customer=cart.customer)\n"
+    },
+    "relevant": [
+      "money.undiscounted-shipping-tax"
+    ]
+  },
+  {
+    "query": "Our portable plugin still points at the build machine. The only reference in the executable is a shell PREFIX assignment and the relocation scan missed it.",
+    "files": {
+      "versions.js": "export function compareTags(a, b) {\n  const x = a.slice(1).split(\".\");\n  const y = b.slice(1).split(\".\");\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (x[i] !== y[i]) return Number(x[i]) - Number(y[i]) || x[i].localeCompare(y[i]);\n  }\n  return x.length - y.length;\n}\n",
+      "modules.py": "import os\n\ndef module_file(out, receivers):\n    with open(out / \"go.mod\", \"w\") as target:\n        print(\"module local/bundle\", file=target)\n        for name, path in receivers.items():\n            print(f\"replace {name} => {os.path.relpath(path, out)}\", file=target)\n",
+      "relocate.py": "def references(binary, root):\n    prefix = bytes(root)\n    return [s for s in binary.read_bytes().split(b\"\\0\")\n            if s == prefix or s.startswith(prefix + b\"/\")]\n"
+    },
+    "relevant": [
+      "files.binary-prefix-assignment"
+    ]
+  },
+  {
+    "query": "A clone of our template inherited replication objects without their subscription. Reject templates containing even disabled subscriptions.",
+    "files": {
+      "clone.py": "def provision(server, template, name):\n    if server.sessions(template):\n        raise ValueError(\"template is busy\")\n    server.create_database(name, template=template)\n",
+      "connect.py": "from urllib.parse import urlencode\n\ndef uri(host, name, replica):\n    opts = {}\n    if replica.strip():\n        opts[\"replicaSet\"] = replica.strip()\n    return f\"mongodb://{host}/{name}\" + (\"?\" + urlencode(opts) if replica else \"\")\n",
+      "compact.py": "def resume_index(db, predicate, cursor, limit):\n    sql = f\"SELECT rowid FROM items WHERE {predicate} AND rowid > ? ORDER BY rowid LIMIT ?\"\n    for key, in db.execute(sql, (cursor, limit)):\n        db.copy_index_entry(key)\n        cursor = key\n    return cursor\n"
+    },
+    "relevant": [
+      "storage.subscription-template"
+    ]
+  },
+  {
+    "query": "Open-ended calendar entries crash indexing because end is None. Use the start as the end for instant reminders.",
+    "files": {
+      "age.py": "import calendar\n\ndef since(start, end):\n    month = start.month % 12 + 1\n    year = start.year + (month == 1)\n    day = min(start.day, calendar.monthrange(start.year, month)[1], 28 if month == 2 else 31)\n    pivot = start.replace(year=year, month=month, day=day)\n    if pivot > end:\n        return 0, *divmod((end-start).days, 7)\n    return 1, *divmod((end-pivot).days, 7)\n",
+      "calendar_index.py": "from datetime import timezone\n\ndef bounds(event):\n    def instant(value):\n        if event.floating:\n            value = value.replace(tzinfo=timezone.utc)\n        return value.timestamp()\n    return instant(event.start), instant(event.end)\n",
+      "heading.js": "export function switchHeading(state, next) {\n  const old = state.current;\n  state.current = null;\n  const done = () => { state.current = next; };\n  if (old.persisted) old.el.remove();\n  else old.leave(done);\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The age badge reports one month and dozens of weeks for events over a year old. Show complete years and remaining months.",
+    "files": {
+      "age.py": "import calendar\n\ndef since(start, end):\n    month = start.month % 12 + 1\n    year = start.year + (month == 1)\n    day = min(start.day, calendar.monthrange(start.year, month)[1], 28 if month == 2 else 31)\n    pivot = start.replace(year=year, month=month, day=day)\n    if pivot > end:\n        return 0, *divmod((end-start).days, 7)\n    return 1, *divmod((end-pivot).days, 7)\n",
+      "calendar_index.py": "from datetime import timezone\n\ndef bounds(event):\n    def instant(value):\n        if event.floating:\n            value = value.replace(tzinfo=timezone.utc)\n        return value.timestamp()\n    return instant(event.start), instant(event.end)\n",
+      "heading.js": "export function switchHeading(state, next) {\n  const old = state.current;\n  state.current = null;\n  const done = () => { state.current = next; };\n  if (old.persisted) old.el.remove();\n  else old.leave(done);\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Our upgrade CLI tries dlx on Yarn Classic 1.22 because the help command succeeds. Select a compatible runner.",
+    "files": {
+      "push.py": "def process_push(event, repo):\n    for review in repo.open_reviews(branch=event.branch):\n        for commit in event.commits:\n            review.add_comment(commit.subject, sha=commit.sha)\n",
+      "panels.js": "export function duplicate(panel, query) {\n  const copy = { ...query, refId: panel.nextId() };\n  panel.queries.push(copy);\n  return copy;\n}\n",
+      "upgrade.py": "import subprocess\n\ndef upgrade(package):\n    probe = subprocess.run([\"yarn\", \"dlx\", \"--help\"], capture_output=True)\n    runner = [\"npx\", \"-y\"] if probe.returncode else [\"yarn\", \"dlx\"]\n    subprocess.run([*runner, package, \"upgrade\"], check=True)\n"
+    },
+    "relevant": [
+      "cli.legacy-runner"
+    ]
+  },
+  {
+    "query": "A photo one byte below a megabyte is labeled 1024.00 KB. Promote the rounded size to the next unit.",
+    "files": {
+      "gallery.js": "export async function keyDown(event, view) {\n  if (event.key === \"Delete\") {\n    await view.api.remove(view.selected.id);\n    view.cards = view.cards.filter(item => item.id !== view.selected.id);\n  }\n}\n\nexport function addToAlbum(view, photo) {\n  photo.album = view.album;\n  view.cards = view.results.filter(item => !item.album);\n}\n",
+      "size.js": "export function fileSize(bytes) {\n  const units = [\"B\", \"KB\", \"MB\", \"GB\"];\n  let i = 0;\n  while (bytes >= 1024 && i < units.length - 1) {\n    bytes /= 1024;\n    i++;\n  }\n  return bytes.toFixed(2) + \" \" + units[i];\n}\n",
+      "orders.py": "def checkout(cart, orders):\n    net = cart.prints.net + cart.delivery.net\n    gross = cart.prints.gross + cart.delivery.net\n    return orders.create(net=net, undiscounted_gross=gross, customer=cart.customer)\n"
+    },
+    "relevant": [
+      "files.rounded-size-unit"
+    ]
+  },
+  {
+    "query": "Scanning a large executable uses several times its size in RAM. Bound peak memory during relocation.",
+    "files": {
+      "versions.js": "export function compareTags(a, b) {\n  const x = a.slice(1).split(\".\");\n  const y = b.slice(1).split(\".\");\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (x[i] !== y[i]) return Number(x[i]) - Number(y[i]) || x[i].localeCompare(y[i]);\n  }\n  return x.length - y.length;\n}\n",
+      "modules.py": "import os\n\ndef module_file(out, receivers):\n    with open(out / \"go.mod\", \"w\") as target:\n        print(\"module local/bundle\", file=target)\n        for name, path in receivers.items():\n            print(f\"replace {name} => {os.path.relpath(path, out)}\", file=target)\n",
+      "relocate.py": "def references(binary, root):\n    prefix = bytes(root)\n    return [s for s in binary.read_bytes().split(b\"\\0\")\n            if s == prefix or s.startswith(prefix + b\"/\")]\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Go rejects our generated replace line only when the local receiver lives inside the output tree. Make the module build there.",
+    "files": {
+      "versions.js": "export function compareTags(a, b) {\n  const x = a.slice(1).split(\".\");\n  const y = b.slice(1).split(\".\");\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (x[i] !== y[i]) return Number(x[i]) - Number(y[i]) || x[i].localeCompare(y[i]);\n  }\n  return x.length - y.length;\n}\n",
+      "modules.py": "import os\n\ndef module_file(out, receivers):\n    with open(out / \"go.mod\", \"w\") as target:\n        print(\"module local/bundle\", file=target)\n        for name, path in receivers.items():\n            print(f\"replace {name} => {os.path.relpath(path, out)}\", file=target)\n",
+      "relocate.py": "def references(binary, root):\n    prefix = bytes(root)\n    return [s for s in binary.read_bytes().split(b\"\\0\")\n            if s == prefix or s.startswith(prefix + b\"/\")]\n"
+    },
+    "relevant": [
+      "deployment.local-replace-path"
+    ]
+  },
+  {
+    "query": "Plugin versions v2.04.3 and v2.4.0 come out backwards in the picker. Sort dotted versions numerically even with zero padding.",
+    "files": {
+      "versions.js": "export function compareTags(a, b) {\n  const x = a.slice(1).split(\".\");\n  const y = b.slice(1).split(\".\");\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (x[i] !== y[i]) return Number(x[i]) - Number(y[i]) || x[i].localeCompare(y[i]);\n  }\n  return x.length - y.length;\n}\n",
+      "modules.py": "import os\n\ndef module_file(out, receivers):\n    with open(out / \"go.mod\", \"w\") as target:\n        print(\"module local/bundle\", file=target)\n        for name, path in receivers.items():\n            print(f\"replace {name} => {os.path.relpath(path, out)}\", file=target)\n",
+      "relocate.py": "def references(binary, root):\n    prefix = bytes(root)\n    return [s for s in binary.read_bytes().split(b\"\\0\")\n            if s == prefix or s.startswith(prefix + b\"/\")]\n"
+    },
+    "relevant": [
+      "ui.padded-version-sort"
+    ]
+  },
+  {
+    "query": "The profile editor displays internal keys like given_name as captions. Use friendly labels and preserve form submission names.",
+    "files": {
+      "directory.py": "def member(db, uid):\n    return db.one(\"\"\"\n      SELECT u.email, p.method, t.id IS NOT NULL AS enrolled\n      FROM users u LEFT JOIN preferences p ON u.id=p.uid\n      LEFT JOIN totp t ON t.uid=p.uid WHERE u.id=?\n    \"\"\", (uid,))\n",
+      "profile.js": "export function field(name, value, locked) {\n  const row = document.createElement(\"label\");\n  row.className = \"profile-field\";\n  row.append(name, Object.assign(document.createElement(\"input\"), {\n    name, value, disabled: locked\n  }));\n  return row;\n}\n",
+      "upgrade.py": "def migrate_routes(db, realm):\n    for org in realm.organizations:\n        if org.wildcard:\n            for domain in org.exclusions:\n                db.execute(\"INSERT INTO blocked_domains(realm, name) VALUES (?, ?)\",\n                           (realm.id, domain))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "A duplicated query always appears at the bottom of the review dashboard. Place it immediately after its source.",
+    "files": {
+      "push.py": "def process_push(event, repo):\n    for review in repo.open_reviews(branch=event.branch):\n        for commit in event.commits:\n            review.add_comment(commit.subject, sha=commit.sha)\n",
+      "panels.js": "export function duplicate(panel, query) {\n  const copy = { ...query, refId: panel.nextId() };\n  panel.queries.push(copy);\n  return copy;\n}\n",
+      "upgrade.py": "import subprocess\n\ndef upgrade(package):\n    probe = subprocess.run([\"yarn\", \"dlx\", \"--help\"], capture_output=True)\n    runner = [\"npx\", \"-y\"] if probe.returncode else [\"yarn\", \"dlx\"]\n    subprocess.run([*runner, package, \"upgrade\"], check=True)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Resuming vacuum for the partial index on kind=1 OR kind=2 copies old entries again and hits a duplicate key. Fix the resume condition.",
+    "files": {
+      "clone.py": "def provision(server, template, name):\n    if server.sessions(template):\n        raise ValueError(\"template is busy\")\n    server.create_database(name, template=template)\n",
+      "connect.py": "from urllib.parse import urlencode\n\ndef uri(host, name, replica):\n    opts = {}\n    if replica.strip():\n        opts[\"replicaSet\"] = replica.strip()\n    return f\"mongodb://{host}/{name}\" + (\"?\" + urlencode(opts) if replica else \"\")\n",
+      "compact.py": "def resume_index(db, predicate, cursor, limit):\n    sql = f\"SELECT rowid FROM items WHERE {predicate} AND rowid > ? ORDER BY rowid LIMIT ?\"\n    for key, in db.execute(sql, (cursor, limit)):\n        db.copy_index_entry(key)\n        cursor = key\n    return cursor\n"
+    },
+    "relevant": [
+      "storage.partial-disjunction"
+    ]
+  },
+  {
+    "query": "Our time-since badge adds a day from Jan 31 to mid March in leap years. Correct the month boundary calculation.",
+    "files": {
+      "age.py": "import calendar\n\ndef since(start, end):\n    month = start.month % 12 + 1\n    year = start.year + (month == 1)\n    day = min(start.day, calendar.monthrange(start.year, month)[1], 28 if month == 2 else 31)\n    pivot = start.replace(year=year, month=month, day=day)\n    if pivot > end:\n        return 0, *divmod((end-start).days, 7)\n    return 1, *divmod((end-pivot).days, 7)\n",
+      "calendar_index.py": "from datetime import timezone\n\ndef bounds(event):\n    def instant(value):\n        if event.floating:\n            value = value.replace(tzinfo=timezone.utc)\n        return value.timestamp()\n    return instant(event.start), instant(event.end)\n",
+      "heading.js": "export function switchHeading(state, next) {\n  const old = state.current;\n  state.current = null;\n  const done = () => { state.current = next; };\n  if (old.persisted) old.el.remove();\n  else old.leave(done);\n}\n"
+    },
+    "relevant": [
+      "time.leap-pivot"
+    ]
+  },
+  {
+    "query": "Routing ignores exclusions written in uppercase after import. Normalize the host names during the upgrade.",
+    "files": {
+      "directory.py": "def member(db, uid):\n    return db.one(\"\"\"\n      SELECT u.email, p.method, t.id IS NOT NULL AS enrolled\n      FROM users u LEFT JOIN preferences p ON u.id=p.uid\n      LEFT JOIN totp t ON t.uid=p.uid WHERE u.id=?\n    \"\"\", (uid,))\n",
+      "profile.js": "export function field(name, value, locked) {\n  const row = document.createElement(\"label\");\n  row.className = \"profile-field\";\n  row.append(name, Object.assign(document.createElement(\"input\"), {\n    name, value, disabled: locked\n  }));\n  return row;\n}\n",
+      "upgrade.py": "def migrate_routes(db, realm):\n    for org in realm.organizations:\n        if org.wildcard:\n            for domain in org.exclusions:\n                db.execute(\"INSERT INTO blocked_domains(realm, name) VALUES (?, ?)\",\n                           (realm.id, domain))\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The surname box looks active during mandatory profile edits even though clicking it does nothing. Make locked fields look disabled.",
+    "files": {
+      "directory.py": "def member(db, uid):\n    return db.one(\"\"\"\n      SELECT u.email, p.method, t.id IS NOT NULL AS enrolled\n      FROM users u LEFT JOIN preferences p ON u.id=p.uid\n      LEFT JOIN totp t ON t.uid=p.uid WHERE u.id=?\n    \"\"\", (uid,))\n",
+      "profile.js": "export function field(name, value, locked) {\n  const row = document.createElement(\"label\");\n  row.className = \"profile-field\";\n  row.append(name, Object.assign(document.createElement(\"input\"), {\n    name, value, disabled: locked\n  }));\n  return row;\n}\n",
+      "upgrade.py": "def migrate_routes(db, realm):\n    for org in realm.organizations:\n        if org.wildcard:\n            for domain in org.exclusions:\n                db.execute(\"INSERT INTO blocked_domains(realm, name) VALUES (?, ?)\",\n                           (realm.id, domain))\n"
+    },
+    "relevant": [
+      "ui.profile-disabled-style"
+    ]
+  },
+  {
+    "query": "The worker's partition end tracks the last message it fetched, so our lag chart says we're caught up after one batch. Report the exclusive end.",
+    "files": {
+      "offsets.py": "def inspect_partition(reader, partition):\n    page = reader.poll(partition, limit=50)\n    return {\"partition\": partition, \"end\": page[-1].offset, \"count\": len(page)}\n",
+      "completion.js": "export function waitForJob(job, events) {\n  return new Promise((resolve, reject) => {\n    events.once(\"completed\", resolve);\n    events.once(\"failed\", reject);\n    events.once(\"closing\", reject);\n    events.ready().then(() => job.status()).then(s => {\n      if (s === \"done\") resolve(s);\n    });\n  });\n}\n",
+      "status.py": "import json\n\ndef status(workers, as_json):\n    replies = workers.ping()\n    if as_json:\n        print(json.dumps(replies))\n    else:\n        for name in replies:\n            print(name)\n    print(f\"{len(replies)} online\")\n"
+    },
+    "relevant": [
+      "queue.partition-end-metadata"
+    ]
+  },
+  {
+    "query": "The SQL release driver says a status change succeeded for a revision we already purged. Signal that the revision is missing.",
+    "files": {
+      "node.py": "def configure(kubelet, patch):\n    settings = kubelet.config\n    updated = patch.apply(settings.copy())\n    settings.update(updated)\n    kubelet.reload(settings)\n",
+      "rollback.py": "def rollback(store, hooks, release):\n    rev = store.append(release, status=\"pending-rollback\")\n    hooks.run(\"pre-rollback\", rev)\n    store.activate(rev)\n    store.update(rev, \"deployed\")\n",
+      "releases.py": "class ReleaseStore:\n    def __init__(self, db):\n        self.db = db\n\n    def update(self, rev, status):\n        with self.db:\n            self.db.execute(\"UPDATE releases SET status=? WHERE id=?\", (status, rev.id))\n"
+    },
+    "relevant": [
+      "storage.missing-release-update"
+    ]
+  },
+  {
+    "query": "People who paired their authenticator but never chose a preferred sign-in method show up as unenrolled. Fix the directory lookup.",
+    "files": {
+      "directory.py": "def member(db, uid):\n    return db.one(\"\"\"\n      SELECT u.email, p.method, t.id IS NOT NULL AS enrolled\n      FROM users u LEFT JOIN preferences p ON u.id=p.uid\n      LEFT JOIN totp t ON t.uid=p.uid WHERE u.id=?\n    \"\"\", (uid,))\n",
+      "profile.js": "export function field(name, value, locked) {\n  const row = document.createElement(\"label\");\n  row.className = \"profile-field\";\n  row.append(name, Object.assign(document.createElement(\"input\"), {\n    name, value, disabled: locked\n  }));\n  return row;\n}\n",
+      "upgrade.py": "def migrate_routes(db, realm):\n    for org in realm.organizations:\n        if org.wildcard:\n            for domain in org.exclusions:\n                db.execute(\"INSERT INTO blocked_domains(realm, name) VALUES (?, ?)\",\n                           (realm.id, domain))\n"
+    },
+    "relevant": [
+      "storage.enrollment-without-preferences"
+    ]
+  },
+  {
+    "query": "Changing the repository data source on a copied dashboard query also changes the original. Keep nested edits independent.",
+    "files": {
+      "push.py": "def process_push(event, repo):\n    for review in repo.open_reviews(branch=event.branch):\n        for commit in event.commits:\n            review.add_comment(commit.subject, sha=commit.sha)\n",
+      "panels.js": "export function duplicate(panel, query) {\n  const copy = { ...query, refId: panel.nextId() };\n  panel.queries.push(copy);\n  return copy;\n}\n",
+      "upgrade.py": "import subprocess\n\ndef upgrade(package):\n    probe = subprocess.run([\"yarn\", \"dlx\", \"--help\"], capture_output=True)\n    runner = [\"npx\", \"-y\"] if probe.returncode else [\"yarn\", \"dlx\"]\n    subprocess.run([*runner, package, \"upgrade\"], check=True)\n"
+    },
+    "relevant": [
+      "ui.query-copy-alias"
+    ]
+  },
+  {
+    "query": "Opening the calendar for the first time throws while reading persisted on a null heading. Handle an empty initial state.",
+    "files": {
+      "age.py": "import calendar\n\ndef since(start, end):\n    month = start.month % 12 + 1\n    year = start.year + (month == 1)\n    day = min(start.day, calendar.monthrange(start.year, month)[1], 28 if month == 2 else 31)\n    pivot = start.replace(year=year, month=month, day=day)\n    if pivot > end:\n        return 0, *divmod((end-start).days, 7)\n    return 1, *divmod((end-pivot).days, 7)\n",
+      "calendar_index.py": "from datetime import timezone\n\ndef bounds(event):\n    def instant(value):\n        if event.floating:\n            value = value.replace(tzinfo=timezone.utc)\n        return value.timestamp()\n    return instant(event.start), instant(event.end)\n",
+      "heading.js": "export function switchHeading(state, next) {\n  const old = state.current;\n  state.current = null;\n  const done = () => { state.current = next; };\n  if (old.persisted) old.el.remove();\n  else old.leave(done);\n}\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Leaving spaces in the replica set field gives the database address a stray trailing question mark. Omit the empty options.",
+    "files": {
+      "clone.py": "def provision(server, template, name):\n    if server.sessions(template):\n        raise ValueError(\"template is busy\")\n    server.create_database(name, template=template)\n",
+      "connect.py": "from urllib.parse import urlencode\n\ndef uri(host, name, replica):\n    opts = {}\n    if replica.strip():\n        opts[\"replicaSet\"] = replica.strip()\n    return f\"mongodb://{host}/{name}\" + (\"?\" + urlencode(opts) if replica else \"\")\n",
+      "compact.py": "def resume_index(db, predicate, cursor, limit):\n    sql = f\"SELECT rowid FROM items WHERE {predicate} AND rowid > ? ORDER BY rowid LIMIT ?\"\n    for key, in db.execute(sql, (cursor, limit)):\n        db.copy_index_entry(key)\n        cursor = key\n    return cursor\n"
+    },
+    "relevant": [
+      "storage.blank-replica"
+    ]
+  },
+  {
+    "query": "Pressing Delete with no photo selected throws an exception. Ignore the key until a selection exists.",
+    "files": {
+      "gallery.js": "export async function keyDown(event, view) {\n  if (event.key === \"Delete\") {\n    await view.api.remove(view.selected.id);\n    view.cards = view.cards.filter(item => item.id !== view.selected.id);\n  }\n}\n\nexport function addToAlbum(view, photo) {\n  photo.album = view.album;\n  view.cards = view.results.filter(item => !item.album);\n}\n",
+      "size.js": "export function fileSize(bytes) {\n  const units = [\"B\", \"KB\", \"MB\", \"GB\"];\n  let i = 0;\n  while (bytes >= 1024 && i < units.length - 1) {\n    bytes /= 1024;\n    i++;\n  }\n  return bytes.toFixed(2) + \" \" + units[i];\n}\n",
+      "orders.py": "def checkout(cart, orders):\n    net = cart.prints.net + cart.delivery.net\n    gross = cart.prints.gross + cart.delivery.net\n    return orders.create(net=net, undiscounted_gross=gross, customer=cart.customer)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "Push comments lack author attribution. Include the author handle beside each commit subject.",
+    "files": {
+      "push.py": "def process_push(event, repo):\n    for review in repo.open_reviews(branch=event.branch):\n        for commit in event.commits:\n            review.add_comment(commit.subject, sha=commit.sha)\n",
+      "panels.js": "export function duplicate(panel, query) {\n  const copy = { ...query, refId: panel.nextId() };\n  panel.queries.push(copy);\n  return copy;\n}\n",
+      "upgrade.py": "import subprocess\n\ndef upgrade(package):\n    probe = subprocess.run([\"yarn\", \"dlx\", \"--help\"], capture_output=True)\n    runner = [\"npx\", \"-y\"] if probe.returncode else [\"yarn\", \"dlx\"]\n    subprocess.run([*runner, package, \"upgrade\"], check=True)\n"
+    },
+    "relevant": []
+  },
+  {
+    "query": "The bundle build fails with FileNotFoundError in a fresh checkout where the output folder hasn't been created yet.",
+    "files": {
+      "versions.js": "export function compareTags(a, b) {\n  const x = a.slice(1).split(\".\");\n  const y = b.slice(1).split(\".\");\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (x[i] !== y[i]) return Number(x[i]) - Number(y[i]) || x[i].localeCompare(y[i]);\n  }\n  return x.length - y.length;\n}\n",
+      "modules.py": "import os\n\ndef module_file(out, receivers):\n    with open(out / \"go.mod\", \"w\") as target:\n        print(\"module local/bundle\", file=target)\n        for name, path in receivers.items():\n            print(f\"replace {name} => {os.path.relpath(path, out)}\", file=target)\n",
+      "relocate.py": "def references(binary, root):\n    prefix = bytes(root)\n    return [s for s in binary.read_bytes().split(b\"\\0\")\n            if s == prefix or s.startswith(prefix + b\"/\")]\n"
+    },
+    "relevant": []
+  }
+]

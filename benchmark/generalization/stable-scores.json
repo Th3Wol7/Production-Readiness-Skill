@@ -1,0 +1,442 @@
+{
+  "scores": {
+    "hits": 23,
+    "targets": 24,
+    "extra": 28,
+    "negative_alerts": 20,
+    "ideas": 0
+  },
+  "rows": [
+    {
+      "index": 0,
+      "expected": [],
+      "selected": [
+        "deployment.rollback-hook-status"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 1,
+      "expected": [],
+      "selected": [
+        "api.concurrent-line-repricing"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 2,
+      "expected": [],
+      "selected": [
+        "storage.enrollment-without-preferences"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 3,
+      "expected": [],
+      "selected": [
+        "deployment.rollback-hook-status",
+        "storage.missing-release-update"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 4,
+      "expected": [
+        "deployment.kubelet-patch-removal"
+      ],
+      "selected": [
+        "deployment.kubelet-patch-removal"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 5,
+      "expected": [
+        "migration.shared-domain-exclusion"
+      ],
+      "selected": [
+        "migration.shared-domain-exclusion"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 6,
+      "expected": [
+        "ui.persisted-switch"
+      ],
+      "selected": [
+        "ui.persisted-switch",
+        "time.completion-event-timestamp"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 7,
+      "expected": [
+        "queue.wait-setup-failure"
+      ],
+      "selected": [
+        "queue.wait-setup-failure"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 8,
+      "expected": [],
+      "selected": [
+        "queue.partition-end-metadata",
+        "queue.processor-null-rejection",
+        "cli.status-json-trailer"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 9,
+      "expected": [],
+      "selected": [
+        "deployment.kubelet-patch-removal"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 10,
+      "expected": [
+        "queue.duplicate-push-comment"
+      ],
+      "selected": [
+        "queue.duplicate-push-comment"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 11,
+      "expected": [
+        "deployment.rollback-hook-status"
+      ],
+      "selected": [
+        "deployment.rollback-hook-status"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 12,
+      "expected": [],
+      "selected": [],
+      "ideas": []
+    },
+    {
+      "index": 13,
+      "expected": [],
+      "selected": [
+        "deployment.local-replace-path"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 14,
+      "expected": [],
+      "selected": [
+        "storage.blank-replica"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 15,
+      "expected": [],
+      "selected": [],
+      "ideas": []
+    },
+    {
+      "index": 16,
+      "expected": [],
+      "selected": [
+        "cli.legacy-runner"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 17,
+      "expected": [],
+      "selected": [
+        "queue.dependencies"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 18,
+      "expected": [
+        "ui.search-delete-reappearance"
+      ],
+      "selected": [
+        "ui.search-delete-reappearance"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 19,
+      "expected": [],
+      "selected": [
+        "storage.upsert"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 20,
+      "expected": [
+        "time.floating-event-range"
+      ],
+      "selected": [
+        "time.floating-event-range"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 21,
+      "expected": [
+        "cli.status-json-trailer"
+      ],
+      "selected": [
+        "cli.status-json-trailer"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 22,
+      "expected": [],
+      "selected": [],
+      "ideas": []
+    },
+    {
+      "index": 23,
+      "expected": [
+        "money.undiscounted-shipping-tax"
+      ],
+      "selected": [
+        "money.undiscounted-shipping-tax"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 24,
+      "expected": [
+        "files.binary-prefix-assignment"
+      ],
+      "selected": [
+        "deployment.local-replace-path"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 25,
+      "expected": [
+        "storage.subscription-template"
+      ],
+      "selected": [
+        "storage.subscription-template"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 26,
+      "expected": [],
+      "selected": [
+        "time.floating-event-range",
+        "time.open-range"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 27,
+      "expected": [],
+      "selected": [
+        "time.leap-pivot",
+        "time.completion-event-timestamp"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 28,
+      "expected": [
+        "cli.legacy-runner"
+      ],
+      "selected": [
+        "cli.legacy-runner"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 29,
+      "expected": [
+        "files.rounded-size-unit"
+      ],
+      "selected": [
+        "files.rounded-size-unit"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 30,
+      "expected": [],
+      "selected": [],
+      "ideas": []
+    },
+    {
+      "index": 31,
+      "expected": [
+        "deployment.local-replace-path"
+      ],
+      "selected": [
+        "deployment.local-replace-path"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 32,
+      "expected": [
+        "ui.padded-version-sort"
+      ],
+      "selected": [
+        "ui.padded-version-sort"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 33,
+      "expected": [],
+      "selected": [
+        "ui.profile-disabled-style"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 34,
+      "expected": [],
+      "selected": [
+        "queue.duplicate-push-comment",
+        "ui.query-copy-alias"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 35,
+      "expected": [
+        "storage.partial-disjunction"
+      ],
+      "selected": [
+        "storage.partial-disjunction"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 36,
+      "expected": [
+        "time.leap-pivot"
+      ],
+      "selected": [
+        "time.leap-pivot"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 37,
+      "expected": [],
+      "selected": [
+        "migration.shared-domain-exclusion"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 38,
+      "expected": [
+        "ui.profile-disabled-style"
+      ],
+      "selected": [
+        "ui.profile-disabled-style"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 39,
+      "expected": [
+        "queue.partition-end-metadata"
+      ],
+      "selected": [
+        "queue.partition-end-metadata"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 40,
+      "expected": [
+        "storage.missing-release-update"
+      ],
+      "selected": [
+        "storage.missing-release-update"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 41,
+      "expected": [
+        "storage.enrollment-without-preferences"
+      ],
+      "selected": [
+        "storage.enrollment-without-preferences"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 42,
+      "expected": [
+        "ui.query-copy-alias"
+      ],
+      "selected": [
+        "ui.query-copy-alias"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 43,
+      "expected": [],
+      "selected": [
+        "queue.processor-null-rejection"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 44,
+      "expected": [
+        "storage.blank-replica"
+      ],
+      "selected": [
+        "storage.blank-replica"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 45,
+      "expected": [],
+      "selected": [
+        "ui.search-delete-reappearance"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 46,
+      "expected": [],
+      "selected": [
+        "queue.duplicate-push-comment"
+      ],
+      "ideas": []
+    },
+    {
+      "index": 47,
+      "expected": [],
+      "selected": [
+        "deployment.local-replace-path"
+      ],
+      "ideas": []
+    }
+  ]
+}

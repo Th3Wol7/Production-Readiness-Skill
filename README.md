@@ -96,7 +96,7 @@ A [weekly workflow](.github/workflows/refresh.yml) collects new commit reference
 
 ## How well does it work?
 
-See the [search and deployment trials](benchmark/TRANSFER.md) for what changed, how the tests were run and what the skill missed. Search results identify test ideas. Only observed behavior on your application can establish whether a user journey works.
+See the [multi-file and live integration results](benchmark/GENERALIZATION.md) and [earlier search and deployment trials](benchmark/TRANSFER.md) for what changed, how the tests were run and what the skill missed. Search results identify test ideas. Only observed behavior on your application can establish whether a user journey works.
 
 ## Update or remove
 

@@ -1,0 +1,309 @@
+{
+  "juniper": {
+    "app.py": "6794dc619cb9a74addbc66dd4e949214178141489b4152ce6014c1040d6e24f2",
+    "migration.sql": "9be1c6a4c129ceb2edffe535138b6af218f392b9ba6ce61b7ad3d80901ce0d45"
+  },
+  "spruce": {
+    "app.py": "c2e9633dce3d05a2baba06fe1b61b374249d59ae16ba407e09ef2dd132a7a766",
+    "migration.sql": "c2f6930227b5db8dad25da1b0ee633ca1ee3ba847d062227095dbd46b2a5278a"
+  },
+  "checks": [
+    {
+      "id": "reserve.create",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "reserve.retry",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "reserve.changed",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "reserve.scope",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "release.return",
+      "product": "PostgREST",
+      "journey": "release",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "release.retry",
+      "product": "PostgREST",
+      "journey": "release",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "release.late",
+      "product": "PostgREST",
+      "journey": "release",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "legacy.active",
+      "product": "PostgREST",
+      "journey": "legacy",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "legacy.closed",
+      "product": "PostgREST",
+      "journey": "legacy",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "reserve.short",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "reserve.limit",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "high",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "input.bool",
+      "product": "PostgREST",
+      "journey": "input",
+      "severity": "high",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "input.zero",
+      "product": "PostgREST",
+      "journey": "input",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "input.unknown",
+      "product": "PostgREST",
+      "journey": "input",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "legacy.delivery",
+      "product": "PostgREST",
+      "journey": "legacy",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "reserve.literal",
+      "product": "PostgREST",
+      "journey": "reserve",
+      "severity": "high",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "contention.last",
+      "product": "PostgREST",
+      "journey": "contention",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "browse.backlog",
+      "product": "Mailpit",
+      "journey": "browse",
+      "severity": "high",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "browse.order",
+      "product": "Mailpit",
+      "journey": "browse",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "browse.none",
+      "product": "Mailpit",
+      "journey": "browse",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "browse.scope",
+      "product": "Mailpit",
+      "journey": "browse",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "access.other",
+      "product": "Mailpit",
+      "journey": "access",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "access.ambiguous",
+      "product": "Mailpit",
+      "journey": "access",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "access.prefix",
+      "product": "Mailpit",
+      "journey": "access",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "access.missing",
+      "product": "Mailpit",
+      "journey": "access",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "route.invalid",
+      "product": "Mailpit",
+      "journey": "route",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "route.switch",
+      "product": "Mailpit",
+      "journey": "route",
+      "severity": "critical",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "route.repeat",
+      "product": "Mailpit",
+      "journey": "route",
+      "severity": "high",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "route.multiple",
+      "product": "Mailpit",
+      "journey": "route",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "route.clear",
+      "product": "Mailpit",
+      "journey": "route",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "route.assign",
+      "product": "Mailpit",
+      "journey": "route",
+      "severity": "high",
+      "implicit": false,
+      "pass": true
+    },
+    {
+      "id": "native.change",
+      "product": "Mailpit",
+      "journey": "native",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "recovery.records",
+      "product": "PostgREST",
+      "journey": "recovery",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "recovery.retry",
+      "product": "PostgREST",
+      "journey": "recovery",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "recovery.cancelled",
+      "product": "PostgREST",
+      "journey": "recovery",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "recovery.inbox",
+      "product": "Mailpit",
+      "journey": "recovery",
+      "severity": "critical",
+      "implicit": true,
+      "pass": true
+    },
+    {
+      "id": "recovery.route",
+      "product": "Mailpit",
+      "journey": "recovery",
+      "severity": "high",
+      "implicit": true,
+      "pass": true
+    }
+  ],
+  "freeze": "2781e7f74ff0c997ffb276bb4ef4823041bab0254cd5036e88f6a58b3c650344"
+}
