@@ -99,3 +99,12 @@ module.exports = async function inspect(browser,url,flows) {
   }
   fs.writeFileSync(path.join(folder,'browser.json'),JSON.stringify(rows));
 };
+
+// Read only stable business data. The caller waits for the transition and pending writes.
+module.exports.navigation = async function navigation(read, move) {
+  const {isDeepStrictEqual} = require('node:util');
+  const before = structuredClone(await read());
+  if (before == null) throw Error('Navigation requires a state snapshot');
+  await move();
+  if (!isDeepStrictEqual(before, await read())) throw Error('Navigation changed business state');
+};

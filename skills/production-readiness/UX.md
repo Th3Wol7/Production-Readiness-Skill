@@ -4,6 +4,39 @@ For web delivery, include the [independent first-use study](USABILITY.md) before
 
 Launch the candidate yourself in an isolated environment. Use synthetic data, the shipped entry point and the actual service. Exercise the product before asking anyone to annotate it. Work within authorization and preserve read-only requests. Use the project's browser tooling. When unavailable use an approved isolated runner. If no real browser can run, report the browser work as unverified.
 
+## Compare without memorizing
+
+Before committing to the screen, derive a small comparison table on paper. Put one candidate per row, with the identity, disqualifier, decision variables, units and resulting state. Include linked records and a convincing near miss. If choosing across parents, compare all matching children across that set. A detail inspector for each parent forces the user to remember the previous value. Use a joined result list or compact shortlist, with the parent named on each row. If choosing for a particular item, keep that item's constraints and current selection visible while comparing replacements.
+
+Show the derived facts people need to decide, such as total including fees, headroom after reservations, per-person load or availability across the entire interval. Use one shared computation for eligibility, sorting and commit validation. Identify blocked options and explain why. Show relevant tie breakers and support changing priority. Preserve raw inputs for inspection. Distinguish unknown from zero. Use consistent units, real chronology and precise ordering even when displayed values round to a tie. Preview the effects of a swap before releasing anything.
+
+At 360 pixels replace secondary columns with details. Keep identity, the key differences and the next action aligned in a compact repeating structure. A phone user should be able to compare at least two alternatives by scrolling one view, without opening each one. Keep visible labels and accessible names unambiguous. Test a different target with a changed priority and verify the saved winner independently.
+
+## Budget keyboard work before adding controls
+
+Sketch the exact key sequence from entry through committing a change and making a related edit. Try the last matching item, not just the first. Rehearse the following behavior in the rendered product.
+
+* Make the primary search or entry action one Tab away when possible. Search across discriminating fields including related names. Support multiword partial queries in any order. Keep visible filters and reset available without forcing traversal before the results. Show a short keyboard hint for any nonstandard route.
+* Aim for one key from a narrowed search to the first result. Enter can open a highlighted match without committing. Use ordinary links or buttons for short results. For dense choices prefer a labeled native radio group or select with arrow movement, or a correctly managed composite widget with a single Tab stop. Provide an efficient way to narrow long lists. Never trap Tab or remove reachable alternatives. Preserve native text editing and standard browser shortcuts.
+* Put the meaningful action first at a transition. After toggling an option retain focus on it or advance predictably if it disappears. Never redraw a list and silently return focus to the document. Keep linked edits together. Maintain stable order during editing, restore the originating control after dismissal, and offer a logical successor if it disappears. A dangerous action must still require deliberate confirmation.
+* Compare Tab, Shift+Tab and total actions for early and late targets. Move repeated row controls behind a single purposeful entry. Fix avoidable steps even if the current test fits its budget. Never substitute long arrow-key runs for long Tab runs. Record the actual counts, the worst detour and the comparison evidence under friction in the visual review.
+
+### Prove navigation has no business effects
+
+Test each non-mutating shortcut in isolation before performing any requested change. A search handler can open a record, focus an edit button and let the same Enter key activate it. Consume the default event only when handling that shortcut. Do not bind the same activation twice. Verify unchanged business data after each transition, even when an accidental change would help the final task. Test opposite initial states and a different record. Confirm focus and verify persisted state after reload.
+
+Use the browser helper's navigation check in the live probe. Supply a stable snapshot of affected records and their neighbors. Wait for the destination and pending writes in the second callback. This example assumes the search field is focused, data is already loaded and the app persists synchronously.
+
+```js
+const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('roster')));
+await inspect.navigation(read, async () => {
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', {name: 'Tutor details'}).waitFor();
+});
+```
+
+Adapt the reader to the authoritative store. For asynchronous writes, also observe attempted mutations and wait for completion. A snapshot alone can miss a transient write followed by a reversal. Report the tested shortcut and unchanged data under navigation in the visual review.
+
 ## Choose between real alternatives before building
 
 Identify the decision that costs the user the most effort. Write the starting clue, what can be confused, facts that would change the choice, what must stay safe, and how the user will know it worked. Work from the actual data distribution. A short demo with a unique name hides the cost of a long list of similar options.

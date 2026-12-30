@@ -115,6 +115,7 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
             dialogs=0,
             issues={},
             audits=3,
+            tabs=[],
             first="Choose a seat",
             note="Reservation stayed saved",
             ease=6,

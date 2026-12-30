@@ -7,6 +7,10 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Optimize the decision and keyboard path
+
+For lists and choices read [comparison and keyboard design](UX.md#compare-without-memorizing) before building. Surface decisive linked values across matching records in one view. Rehearse the last target by keyboard, including a second edit. Keep search to results direct and focus stable. Use the browser helper navigation check for non-mutating shortcuts. An unintended edit during navigation blocks release even if the final result matches. Mark comparison goals with "compare": true in the study, including narrow touch and keyboard where applicable. Freeze realistic action and Tab limits. Repair detours and absent comparisons before sign-off.
+
 ## Make the design decision first
 
 For user-facing work, apply [the alternative comparison](UX.md#choose-between-real-alternatives-before-building) before implementation. Compare two distinct ways to solve the hardest decision using realistic, easily confused data. Rehearse both on a narrow screen and by keyboard. Prefer the safer, lower-effort path. Compute useful comparisons, bring likely choices and their consequences together, and keep a durable visible result. Review independent first choices and measured detours against that prediction before sign-off.

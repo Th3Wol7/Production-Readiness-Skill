@@ -17,7 +17,7 @@ async function test() {
   });
   try{
     await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
-    const tasks=['keyboard','pointer','touch'].map(mode=>({mode,id:'book',goal:'Reserve a ticket',budget:5}));
+    const tasks=['keyboard','pointer','touch'].map(mode=>({mode,compare:true,id:'book',goal:'Reserve a ticket',budget:5}));
     const s=await operator(browser,'http://127.0.0.1:'+server.address().port,{tasks},'guest',path.resolve(process.argv[3]),dir,{
       before:page=>page.evaluate(()=>localStorage.book||null),
       check:async(page,id,old)=>({saved:old===null&&await page.evaluate(()=>localStorage.book==='saved')})
@@ -26,6 +26,9 @@ async function test() {
       assert((await s.act([])).tree.includes('Reserve'));
       assert((await s.act([['key','Tab']])).firstNeeded);
       await s.act([['first','Look for a reservation action']]);
+      assert((await s.act([['reload']])).compareNeeded);
+      assert((await s.act([['compare','bad','Missing']])).error);
+      assert(!(await s.act([['compare','together','Tickets and reservation options shown here']])).compareNeeded);
       if(t.mode==='keyboard'){
         assert((await s.act([['text','Reserve']])).error);
         await s.act([['key','Tab'],['key','Enter']]);
@@ -34,7 +37,8 @@ async function test() {
       assert(state.afterReload && state.tree.includes('Reserved'));
       await s.act([['finish',true,6,'I saw my reservation after reload']]);
     }
-    for(const row of s.result().rows)assert(row.checks.saved && row.audits===3 && !row.errors);
+    for(const row of s.result().rows)assert(row.checks.saved && row.audits===4 && row.comparison.audit===2 && !row.errors);
+    assert.deepEqual(s.result().rows[0].tabs,[1]);
     console.log('Independent sessions, isolation, keyboard restriction and persistence passed');
   } finally {server.close();await browser.close();fs.rmSync(dir,{recursive:true,force:true});}
 }

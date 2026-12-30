@@ -19,6 +19,17 @@ async function test() {
   try {
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
     const url = 'http://127.0.0.1:'+server.address().port;
+    const page = await browser.newPage();
+    await page.goto(url);
+    const read = () => page.evaluate(() => ({saved: localStorage.saved}));
+    await inspect.navigation(read, () => page.keyboard.press('Tab'));
+    await page.evaluate(() => document.querySelector('button').addEventListener(
+      'click', () => { localStorage.saved = 'unexpected'; }
+    ));
+    await assert.rejects(inspect.navigation(read, () => page.keyboard.press('Enter')),
+      /Navigation changed business state/);
+    await assert.rejects(inspect.navigation(() => undefined, () => {}), /snapshot/);
+    await page.close();
     const run = () => inspect(browser,url,{book:async (page,mode) => {
       if (mode==='phone') await page.getByRole('button').tap();
       else {

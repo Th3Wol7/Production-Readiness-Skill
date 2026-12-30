@@ -4,6 +4,8 @@
 
 [![Acceptance](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml/badge.svg)](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml)
 
+Web studies now [measure keyboard work and comparison](skills/production-readiness/USABILITY.md#freeze-effort-and-comparison-requirements). Re-run old studies to collect Tab positions. Mark applicable tasks with `"compare": true` before freezing. Check that navigation leaves business records unchanged. See the [keyboard and comparison trial](benchmark/CHOICES.md).
+
 Before building a user interface, [compare two paths](skills/production-readiness/UX.md#choose-between-real-alternatives-before-building) using difficult real-world choices. Record the costs, the independent reviewer’s detours and the final decision. Web verification now requires zero failed interactions, ease of at least 5/7 on every goal and three accessibility samples per task. Re-run older web studies and complete the two new review fields. See the [paired design study](benchmark/JUDGMENT.md) for results and limitations.
 
 Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.

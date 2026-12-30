@@ -35,6 +35,7 @@ with TemporaryDirectory() as tmp:
                 dialogs=0,
                 issues={},
                 audits=3,
+                tabs=[],
                 first="I expect reservations under the date",
                 note="The new number was visible after reloading",
                 ease=6,
@@ -52,6 +53,25 @@ with TemporaryDirectory() as tmp:
         return usability.evaluate(packet, data)
 
     assert verify(report)["completed"] == 3
+    variant = copy.deepcopy(packet)
+    variant["tasks"][1].update(compare=True, tabLimit=0)
+    usability.validate(variant, {"pointer", "keyboard", "touch"})
+    compared = copy.deepcopy(report)
+    choice = dict(layout="together", audit=2, reason="I could compare both totals above the selector")
+    compared["rows"][1].update(comparison=choice, audits=4)
+    assert usability.evaluate(variant, compared)["keyboard"]["keyboard keyboard"]["limit"] == 0
+    for change in ({"tabs": [1]}, {"tabs": [2]}, {"tabs": [1, 1]}, {"tabs": None},
+                   {"comparison": None}, {"comparison": dict(choice, audit=3)},
+                   {"comparison": dict(choice, layout="separate")},
+                   {"comparison": dict(choice, layout="unknown")}):
+        bad = copy.deepcopy(compared)
+        bad["rows"][1].update(change)
+        try:
+            usability.evaluate(variant, bad)
+        except ValueError:
+            continue
+        raise AssertionError(change)
+
     # Both narrow rental sessions completed but exposed different friction.
     history = Path(__file__).with_name("usability-sessions.json")
     rejected = []
@@ -60,6 +80,7 @@ with TemporaryDirectory() as tmp:
         sample = dict(
             r,
             id=task["id"],
+            tabs=[],  # Legacy records lack Tab telemetry. Replay the rating and error rules only.
             checks=r["outcomes"],
             claimed=bool(r["claimed"]),
             overflow=bool(r["overflow"]),

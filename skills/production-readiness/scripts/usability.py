@@ -26,12 +26,18 @@ def validate(study, screens):
     )
     for task in tasks:
         require(
-            set(task) == {"id", "mode", "budget", "goal"}
+            set(task) - {"compare", "tabLimit"} == {"id", "mode", "budget", "goal"}
+            and type(task["budget"]) is int
+            and type(task.get("compare", False)) is bool
+            and ("tabLimit" not in task or (
+                task["mode"] == "keyboard"
+                and type(task["tabLimit"]) is int
+                and 0 <= task["tabLimit"] <= task["budget"]
+            ))
             and isinstance(task["goal"], str)
             and len(task["goal"].strip()) >= 18
-            and type(task["budget"]) is int
             and 1 <= task["budget"] <= 100,
-            "Supply realistic outcomes and bounded action budgets",
+            "Supply a goal, action budget, optional boolean compare and keyboard tabLimit",
         )
 
 
@@ -66,6 +72,7 @@ def evaluate(packet, data):
         "Missing first-use sessions",
     )
     problems = []
+    effort = {}
     for task, row in zip(packet["tasks"], rows):
         key = task["id"] + " " + task["mode"]
         require(
@@ -95,6 +102,32 @@ def evaluate(packet, data):
             and row["errors"] >= 0,
             "Invalid ratings",
         )
+        if task["mode"] == "keyboard":
+            tabs = row.get("tabs")
+            require(
+                isinstance(tabs, list)
+                and all(type(i) is int and 1 <= i <= len(actions)
+                        and actions[i - 1] == "key" for i in tabs)
+                and tabs == sorted(set(tabs)),
+                "Missing or invalid Tab positions",
+            )
+            limit = task.get("tabLimit", min(8, task["budget"]))
+            effort[key] = {"actions": len(actions), "tabs": len(tabs), "limit": limit}
+            if len(tabs) > limit:
+                problems.append(f"{key} used {len(tabs)} Tabs, limit {limit}")
+        if task.get("compare"):
+            choice = row.get("comparison")
+            require(
+                isinstance(choice, dict)
+                and isinstance(choice.get("reason"), str)
+                and len(choice["reason"].strip()) >= 12
+                and type(choice.get("audit")) is int
+                and type(row["audits"]) is int
+                and 2 <= choice["audit"] <= row["audits"] - 2,
+                "Missing comparison observation before reload",
+            )
+            if choice.get("layout") != "together":
+                problems.append(key + " required memory or lacked comparison evidence")
         checks = row["checks"]
         issues = row["issues"]
         require(
@@ -122,6 +155,7 @@ def evaluate(packet, data):
     require(not problems, "Blocked user tasks: " + ", ".join(problems))
     return {
         "completed": len(rows),
+        "keyboard": effort,
         "reviewer": reviewer,
         "errors": sum(r["errors"] for r in rows),
         "ease": [r["ease"] for r in rows],

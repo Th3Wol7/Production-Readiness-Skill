@@ -9,6 +9,12 @@ A builder who knows the intended path can succeed on a confusing interface. For 
 3. Use a fresh evaluator with no inherited conversation or implementation access when available and authorized. Give it only the operator guide below, the invitation and a way to inspect the current screenshot. For human testing recruit representative participants with permission. Never call an automated reviewer a human user. If no independent operator is available, report UNVERIFIED. Do not fill in their answers.
 4. Review the operator's actual first decision, errors, recovery, saved result and ease. For a wrong result, serious accessibility finding, confusion, unexpected loss, misleading success or stranded focus, fix the underlying design and repeat on the new build. Use a fresh operator to measure discovery after changes. Keep prior evidence separately. Never coach during a scored session or erase a failed attempt.
 
+## Freeze effort and comparison requirements
+
+For a keyboard task, tabLimit is the maximum total Tab and Shift+Tab presses combined. The default is eight or the action budget if lower. It is a review policy, not an accessibility standard. Set a different integer from zero to the budget before freeze when the shortest safe path warrants it. Document the rehearsal and recovery allowance. Include a late target and related edit. The host records one-based Tab positions without retaining typed values in the action log. Review total actions too.
+
+For every task that depends on comparison, set compare to true. Include realistic near matches. Test both keyboard and phone when supported. A comparison requires a specific explanation and an intermediate capture. Require the relevant differences in one view and check the chosen target with a separate outcome oracle whenever possible. The operator's assessment is subjective. Never tell them which option wins. A missing comparison flag leaves that check off, so reconcile the study with the actual decisions before freezing.
+
 ## Prepare and run
 
 For web plans, populate the generated study field in .readiness/obligations.json before freeze. Each screen slug needs a goal. Cover all three modes across the study. Repeat an ID only in another mode. Each task starts in a new browser context. These examples assume one screen named booking.
@@ -16,8 +22,8 @@ For web plans, populate the generated study field in .readiness/obligations.json
 ```json
 {"study":{"author":"builder-1","tasks":[
   {"id":"booking","mode":"pointer","budget":16,"goal":"Move Friday's party of four to the next available evening."},
-  {"id":"booking","mode":"keyboard","budget":40,"goal":"Withdraw the duplicate reservation while keeping the original."},
-  {"id":"booking","mode":"touch","budget":18,"goal":"Reserve three adjacent seats for tomorrow within the family budget."}
+  {"id":"booking","mode":"keyboard","budget":40,"tabLimit":8,"goal":"Withdraw the duplicate reservation while keeping the original."},
+  {"id":"booking","mode":"touch","budget":18,"compare":true,"goal":"Reserve three adjacent seats for tomorrow within the family budget."}
 ]}}
 ```
 
@@ -39,4 +45,5 @@ Start with `node RUNNER act INVITATION`. Inspect view.png next to the invitation
 
 * Use ["at",x,y], ["text","exact text"], ["role","button","accessible name"], ["select","field name","visible label"] or ["scroll",400] on pointer and touch tasks. Named actions may scroll into view. Append a zero-based index to text or role to disambiguate. Touch uses real browser taps.
 * Use ["key","Tab"], ["key","Shift+Tab"], ["key","Enter"], ["key","Space"], arrow keys and ["type","one field value"] for keyboard work. The current focus is reported. Only key and type are allowed in keyboard mode.
+* When compareNeeded is true, at the decision point before reload send ["compare","together","Describe the concrete differences and where you saw them"]. Use "together" when you can compare the decisive facts within one view including scrolling, "separate" when you must remember a value across individual details or "unknown" when you cannot tell. Give an honest observation even on failure. This records a screenshot and costs no action.
 * Every attempted interaction costs one action, including errors. Batch when sensible. Use ["audit"] at meaningful intermediate states without spending an action. The runner automatically checks entry, pre-reload and post-reload states. Use ["reload"] when done or stuck. This ends the action stage. Inspect the result before submitting ["finish",true,6,"I found the corrected quantity after reloading"]. Report false if incomplete. Rate ease from one (very difficult) to seven (very easy). Describe the actual friction. Never request hints. Continue until finished.

@@ -30,7 +30,7 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
   async function start() {
     task=packet.tasks[rows.length];
     frozen=false;
-    row={id:task.id,mode:task.mode,errors:0,actions:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
+    row={id:task.id,mode:task.mode,errors:0,actions:[],tabs:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
     const touch=task.mode==='touch';
     page=await browser.newPage({viewport:touch?{width:360,height:780}:{width:1280,height:800},hasTouch:touch,reducedMotion:'reduce'});
     const current=row;
@@ -51,7 +51,7 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
       return [el.tagName,el.getAttribute('aria-label'),el.labels?.[0]?.innerText,el.innerText?.slice(0,100),el.getAttribute('placeholder')].filter(Boolean).join(' ');
     });
     await page.screenshot({path:file('view.png'),animations:'disabled'});
-    return {goal:task.goal,mode:task.mode,left:task.budget-row.actions.length,firstNeeded:!row.first,afterReload:frozen,error,focus,tree};
+    return {compareNeeded:!!task.compare&&!row.comparison,goal:task.goal,mode:task.mode,left:task.budget-row.actions.length,firstNeeded:!row.first,afterReload:frozen,error,focus,tree};
   }
   async function act(list) {
     if(!Array.isArray(list))throw Error('Use a list of actions');
@@ -63,7 +63,15 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
       }
       if (!row.first)return state('Describe your first choice before acting');
       if(op==='audit'){await audit();continue;}
+      if(op==='compare' && task.compare && !frozen && !row.comparison) {
+        if(!['together','separate','unknown'].includes(a)||typeof b!=='string'||b.trim().length<12)
+          return state('Describe where the relevant differences were visible');
+        await audit();
+        row.comparison={layout:a,reason:b,audit:row.audits};
+        continue;
+      }
       if(op==='reload'&&!frozen) {
+        if(task.compare&&!row.comparison)return state('Record how you compared alternatives before reload');
         await audit();
         await page.reload({timeout:20000});
         frozen=true;
@@ -101,6 +109,7 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
           }
         } else if(op==='key') {
           if(!/^(?:Tab|Shift\+Tab|Control\+a|Enter|Space|Backspace|Delete|Escape|Arrow(?:Up|Down|Left|Right)|Home|End|PageDown|PageUp|[a-zA-Z0-9])$/.test(a))throw Error('Invalid key');
+          if(a==='Tab'||a==='Shift+Tab')row.tabs.push(row.actions.length);
           await page.keyboard.press(a);
         } else if(op==='type') {
           if(typeof a!=='string'||a.length>500||/[\r\n\t]/.test(a))throw Error('Type one field');
