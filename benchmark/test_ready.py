@@ -48,6 +48,8 @@ with tempfile.TemporaryDirectory() as folder:
         put(root / (name + ".json"), dict(read=True))
     put(root / "readiness.json", config)
     scan = json.loads(call("--task-file", "task.txt"))
+    outside = json.loads(call("--implementation", str(entry), status=1))
+    assert outside["reason"] == "Select implementation inside project"
     assert scan["status"] == "DISCOVERY" and not state.exists()
     assert {"sweep", "scan", "suggest", "impact", "discover"} <= scan.keys()
     assert json.loads(call("--run", status=1))["status"] == "BLOCKED"
@@ -83,8 +85,9 @@ with tempfile.TemporaryDirectory() as folder:
     call("--verify", status=1)
     put(root / "readiness.json", {"releasee": ["bad"]})
     call("--run", status=1)
-    put(root / "readiness.json", {"preserve": [["--help"]]})
-    call("--run", status=1)
+    for flag in ("--help", "--he", "--fixture-only", "--fi"):
+        put(root / "readiness.json", {"preserve": [[flag]]})
+        assert "real outcomes" in json.loads(call("--run", status=1))["reason"]
     put(root / "readiness.json", config)
     (root / "app.py").write_text("def result(): return 41\n")
     call("--run", status=1)

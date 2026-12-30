@@ -62,13 +62,14 @@ def settings():
     for name in EXTRAS:
         for args in data.get(name, []):
             switches = args[:args.index("--")] if "--" in args else args
-            gate.require(not {"--help", "-h", "--fixture-only"}.intersection(switches),
+            gate.require(not any(a == "-h" or (a.startswith("--") and
+                         ("--help".startswith(a) or "--fixture-only".startswith(a))) for a in switches),
                          "Workflow checks must exercise real outcomes")
     return data
 
 
 def inspect(options, config, report):
-    root = Path.cwd()
+    root = Path.cwd().resolve()
     if gate.STATE.exists() or gate.STATE.is_symlink():
         gate.check_path(gate.STATE)
     plan = read(engine.PLAN) if engine.PLAN.exists() else {}
