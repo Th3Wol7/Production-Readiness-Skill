@@ -89,6 +89,22 @@ with TemporaryDirectory() as tmp:
             continue
         raise AssertionError(change)
 
+    follow = copy.deepcopy(packet)
+    follow["tasks"][1]["followupLimit"] = 2
+    usability.validate(follow, {"pointer", "keyboard", "touch"})
+    for receipt, focus, gap in [(True, True, 2), (False, True, 2), (True, False, 2), (True, True, 3)]:
+        trial = copy.deepcopy(report)
+        trial["rows"][1].update(
+            actions=["key"] * (1 + gap),
+            effects=dict(source="local:book", commits=[1, gap+1], changes=[1]+[0]*(gap-1)+[1], outside=0),
+            continuity=dict(receipt=receipt, focus=[focus, True]))
+        try:
+            usability.evaluate(follow, trial)
+        except ValueError:
+            assert not (receipt and focus and gap <= 2)
+        else:
+            assert receipt and focus and gap <= 2
+
     for count in (4, 5):
         trial = copy.deepcopy(report)
         trial["rows"][1].update(

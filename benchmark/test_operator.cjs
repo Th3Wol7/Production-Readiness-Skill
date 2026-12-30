@@ -17,8 +17,13 @@ async function test() {
   });
   try{
     await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
-    const tasks=['keyboard','pointer','touch'].map(mode=>({mode,effects:mode==='touch'?'oracle':'local:book',contrast:true,compare:true,id:'book',goal:'Reserve a ticket',budget:5}));
+    const tasks=['keyboard','pointer','touch'].map(mode=>({mode,followupLimit:2,effects:mode==='touch'?'oracle':'local:book',contrast:true,compare:true,id:'book',goal:'Reserve a ticket',budget:5}));
     const s=await operator(browser,'http://127.0.0.1:'+server.address().port,{tasks},'guest',path.resolve(process.argv[3]),dir,{
+      receipt:()=>({
+        target:{selector:'#a',text:'Front $5'},
+        choice:{selector:'#b',text:'Back $5'},
+        status:{selector:'button',text:'Reserved'}
+      }),
       display:()=>({
         winner:{selector:'#a',text:'Front $5'},
         runnerUp:{selector:'#b',text:'Back $5'},
@@ -47,6 +52,8 @@ async function test() {
     for(const row of s.result().rows)assert(row.checks.saved && row.audits===4 && row.comparison.audit===2 && !row.errors);
     assert.deepEqual(s.result().rows[0].tabs,[1]);
     for(const row of s.result().rows){
+      assert(row.continuity.receipt);
+      if(row.mode==='keyboard')assert.deepEqual(row.continuity.focus,[true]);
       assert(row.comparison.displayed && row.comparison.correct && !row.effects.outside);
       assert.deepEqual(row.effects.commits,[row.actions.length]);
       assert.equal(row.effects.changes.at(-1),row.mode==='pointer'?3:1);

@@ -7,6 +7,16 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Continue from the saved result
+
+Design around the next decision before building. Sketch two substantially different flows with real data. Compare first action prominence, in-view choices, reading order, narrow layout, and how to finish the next operation. Discard any version that hides the next step or makes users reconstruct context. Give the main task visual priority over utilities. Inspect entry, decision, first save and return at both widths. Record the winning trade-off in the visual review.
+
+After each mutation preserve the selected record, filters and scroll position. Keep focus on a stable relevant control or the logical next action when the original disappears. Never send focus to a page title after an inline update. Let users check the result before proceeding. Make the next safe action reachable in one to three inputs. Prevent a repeated key from authorizing a second consequential action by accident. After reload show the actual changed record, saved choice and latest state together immediately, even if the record left the active filter. Use the permitted persistence contract, validate restored references and derive the result from current data. Keep details reachable without memorizing codes. For multi-step work require a two-save goal with followupLimit in the [study](USABILITY.md#continue-after-saving) and confirm the first state separately before the second commit.
+
+## Close discovery after implementation
+
+Before submission run scripts/engine.py reconcile from the project root on every initialized plan. Implementations expose new evidence. Resolve all pending and missing decisions before freezing. For an already locked plan use the [additive review](ENGINE.md#new-obligations-after-implementation), extend the real probe coverage, repeat reconcile until empty, then run and verify. A clean delta alone never proves readiness.
+
 ## Check what users read and what controls do
 
 For interface work apply [the wording review](UX.md#write-for-the-person-making-the-decision). Verify labels against actual effects. Test a rejected leader and its restoration. Verify the displayed pair and margin independently of the operator's answer. Rehearse opening the last result and returning to another without tabbing through filters. Use [the browser study contract](USABILITY.md) for measured evidence.

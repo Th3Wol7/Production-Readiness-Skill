@@ -2,6 +2,8 @@
 
 # Production Readiness Skill
 
+[Version 14 follow-up checks](skills/production-readiness/USABILITY.md#continue-after-saving) · [Review newly discovered obligations](skills/production-readiness/ENGINE.md#new-obligations-after-implementation)
+
 [Version 13 changes and replay results](benchmark/CLARITY.md)
 
 [![Acceptance](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml/badge.svg)](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml)

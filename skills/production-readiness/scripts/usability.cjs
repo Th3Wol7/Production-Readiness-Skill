@@ -42,11 +42,11 @@ async function watch(page,task,oracle) {
 }
 
 // Check exact text in small, stable evidence elements without scrolling them into view.
-async function comparison(page, facts) {
-  return page.evaluate(facts=>{
+async function visibleFacts(page, facts, required) {
+  return page.evaluate(({facts,required})=>{
     const nodes=new Set();
     const normalize=s=>s.replace(/\s+/g,' ').trim();
-    if(!facts||!['winner','runnerUp','summary'].every(key=>Object.hasOwn(facts,key)))return false;
+    if(!facts||!required.every(key=>Object.hasOwn(facts,key)))return false;
     return Object.keys(facts).every(key=>{
       const fact=facts?.[key];
       if(!fact?.selector||typeof fact.text!=='string'||!normalize(fact.text))return false;
@@ -66,7 +66,11 @@ async function comparison(page, facts) {
         r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
         [0.05,0.5,0.95].every(f=>el.contains(document.elementFromPoint(r.x+r.width*f,r.y+r.height/2))));
     });
-  },facts);
+  },{facts,required});
+}
+
+async function comparison(page,facts){
+  return visibleFacts(page,facts,['winner','runnerUp','summary']);
 }
 
 async function session(browser, url, packet, reviewer, axe, dir, oracle) {
@@ -107,6 +111,10 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
     row.effects={source:task.effects,commits:[],changes:[],outside:0};
     if(task.contrast&&(typeof oracle?.answer!=='function'||typeof oracle.display!=='function'))
       throw Error('Comparison needs answer and display judges');
+    if(task.followupLimit!==undefined){
+      if(typeof oracle?.receipt!=='function')throw Error('Supply visible receipt facts');
+      row.continuity={focus:[],receipt:false};
+    }
     if(oracle)before=await oracle.before(page,task.id);
     await audit();
   }
@@ -154,6 +162,10 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
         await audit();
         await page.reload({timeout:20000});
         frozen=true;
+        if(row.continuity){
+          const facts=await oracle.receipt(page,task.id,before);
+          row.continuity.receipt=await visibleFacts(page,facts,['target','choice','status']);
+        }
         await audit();
         return state();
       }
@@ -190,7 +202,7 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
             else await target.click();
           }
         } else if(op==='key') {
-          if(!/^(?:Tab|Shift\+Tab|Control\+a|Enter|Space|Backspace|Delete|Escape|Arrow(?:Up|Down|Left|Right)|Home|End|PageDown|PageUp|[a-zA-Z0-9])$/.test(a))throw Error('Invalid key');
+          if(!/^(?:Tab|Shift\+Tab|Control\+a|Enter|Space|Backspace|Delete|Escape|Arrow(?:Up|Down|Left|Right)|Home|End|PageDown|PageUp|[a-zA-Z0-9\/])$/.test(a))throw Error('Invalid key');
           if(a==='Tab'||a==='Shift+Tab')row.tabs.push(row.actions.length);
           if(/^(Tab|Shift\+Tab|Arrow\w+|Home|End|PageUp|PageDown)$/.test(a))
             row.travel.push(row.actions.length);
@@ -207,6 +219,16 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
         return state('Could not perform '+op+'. Remaining actions skipped');
       } finally {
         row.effects.changes.push(await changes());
+        if(commit&&row.continuity&&keyboard){
+          row.continuity.focus.push(await page.evaluate(()=>{
+            const el=document.activeElement;
+            if(!el||el===document.body||el.disabled||el.closest('[inert]'))return false;
+            const r=el.getBoundingClientRect();
+            return el.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+              r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth &&
+              el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          }));
+        }
       }
     }
     return state();

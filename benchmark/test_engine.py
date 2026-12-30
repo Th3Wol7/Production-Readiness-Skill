@@ -71,6 +71,27 @@ with sqlite3.connect(p/'store.sqlite') as c:
     app.write_text(good)
     call("verify", ok=False)
     call("run", "--driver", "tests/probe.py")
+    app.write_text(good + "\nimport logging\nlogging.info(123)\n")
+    delta = call("reconcile")
+    assert delta["missing"] and not delta["pending"]
+    patch = delta["patch"]
+    draft = state / "extension.json"
+    draft.write_text(json.dumps(patch))
+    call("extend", ok=False)
+    for key in patch["decisions"]:
+        patch["decisions"][key] = {"exclude": "Fixture logging has no operational recipients"}
+    draft.write_text(json.dumps(patch))
+    call("extend")
+    assert not call("reconcile")["missing"]
+    call("extend", ok=False)
+    call("verify", ok=False)
+    call("run", "--driver", "tests/probe.py")
+    call("verify")
+    addition = state / "extension-0001.json"
+    previous = addition.read_bytes()
+    addition.write_bytes(previous.replace(b"Fixture", b"Changed"))
+    call("verify", ok=False)
+    addition.write_bytes(previous)
     driver.write_text("print('{}')")
     call("run", "--driver", "tests/probe.py", ok=False)
     path.write_text("{}")

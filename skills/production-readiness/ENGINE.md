@@ -99,3 +99,15 @@ A nonzero exit blocks verification. Repair the app and repeat run and verify. Mi
 The offline catalog holds source links, independent paraphrases, exceptions and suggested experiments. Grade B identifies direct guidance or incident evidence. Grade C is an inference for review. Neither grade proves relevance. There is no executable code in the catalog. Source freshness and inferred applicability need human review. See the repository curation guide for adding records.
 
 The checker requires coverage decisions for every detected rule and rejects empty plans, changed adapters, malformed observations and stale evidence. Verification expires after 24 hours. Hashes detect accidental changes, not deliberate re-signing. Keep approved inputs under independent review. A dishonest adapter, unjustified exclusion or missing requirement can still defeat the review. Only claim the named, measured outcomes.
+
+## New obligations after implementation
+
+Run `python -B ENGINE reconcile` before freeze and after implementation. It reports missing rule IDs with source evidence and empty decisions. Inspect the catalog and the referenced behavior. Before lock, merge new decisions into obligations.json, resolve pending entries, link observations to the relevant journey and freeze. Never exclude a rule solely because it appeared late.
+
+With a locked plan, save just the returned patch object as .readiness/extension.json. For every new ID supply an expect map of unique observations or a specific exclude reason for a genuinely absent capability. For delivery, add the new observation names under existing journey names and check roles. Example
+
+```json
+{"decisions":{"ui.focus":{"expect":{"after-save":"Review details"}}},"links":{"Edit reservation":{"downstream":["after-save"]}}}
+```
+
+Keep the frozen driver intact. Add the observation to the underlying browser or integration probe it invokes. If that is impossible, preserve the original project and replan in a new checkout with all prior obligations retained. Use empty links for non-delivery checks. Run `python -B ENGINE extend` to validate and freeze the addition. Keep the numbered extension files with the original lock. Never replace a prior decision. A changed catalog, task, launcher or driver needs a separate reviewed plan. Repeat reconcile, run and verify. Reconcile checks scope only. Probes must still emit all original and new results. Local digests detect ordinary edits and do not authenticate malicious changes.

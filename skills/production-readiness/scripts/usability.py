@@ -26,7 +26,7 @@ def validate(study, screens):
     )
     for task in tasks:
         require(
-            set(task) - {"compare", "contrast", "tabLimit", "travelLimit"} == {"id", "mode", "budget", "goal", "effects"}
+            set(task) - {"compare", "contrast", "tabLimit", "travelLimit", "followupLimit"} == {"id", "mode", "budget", "goal", "effects"}
             and isinstance(task["effects"], str)
             and (task["effects"] == "oracle" or (
                 task["effects"].startswith("local:") and task["effects"][6:].strip()
@@ -35,6 +35,10 @@ def validate(study, screens):
             and (not task.get("contrast") or task.get("compare") is True)
             and type(task["budget"]) is int
             and type(task.get("compare", False)) is bool
+            and ("followupLimit" not in task or (
+                type(task["followupLimit"]) is int
+                and 1 <= task["followupLimit"] < task["budget"]
+            ))
             and ("travelLimit" not in task or (
                 task["mode"] == "keyboard"
                 and type(task["travelLimit"]) is int
@@ -166,6 +170,20 @@ def evaluate(packet, data):
             problems.append(key + " changed data outside intended commits")
         if any(n > 1 for n in counts):
             problems.append(key + " multiple storage changes in one input")
+        if "followupLimit" in task:
+            trace = row.get("continuity")
+            require(isinstance(trace, dict), "Missing continuity evidence")
+            if len(commits) < 2 or any(counts[i-1] != 1 for i in commits):
+                problems.append(key + " needs two or more distinct saved changes")
+            if trace.get("receipt") is not True:
+                problems.append(key + " missing visible result after reload")
+            if task["mode"] == "keyboard":
+                focus = trace.get("focus")
+                if not isinstance(focus, list) or len(focus) != len(commits) or not all(v is True for v in focus):
+                    problems.append(key + " lost visible keyboard focus after save")
+            for a, b in zip(commits, commits[1:]):
+                if b - a > task["followupLimit"]:
+                    problems.append(f"{key} took {b-a} inputs between saves")
         if task.get("compare"):
             choice = row.get("comparison")
             require(

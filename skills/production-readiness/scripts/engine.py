@@ -89,7 +89,36 @@ def request(path):
     return text, {"path": path.as_posix(), "sha256": digest(raw)}
 
 
-def prepare(plan, rules):
+def extend(plan, patch):
+    decisions = patch["decisions"]
+    insist(set(patch) == {"decisions", "links"} and isinstance(decisions, dict)
+           and decisions and not plan["decisions"].keys() & decisions.keys(),
+           "Extensions must add decisions without replacing any")
+    plan["decisions"].update(decisions)
+    links = patch["links"]
+    insist(isinstance(links, dict), "Use journey names for links")
+    for name, roles in links.items():
+        for role, cases in roles.items():
+            insist(isinstance(cases, list) and cases, "Link new observations")
+            plan["journeys"][name]["checks"][role].extend(cases)
+
+
+def extensions(plan, base):
+    hashes = []
+    for index, path in enumerate(sorted(STATE.glob("extension-*.json")), 1):
+        check_path(path)
+        raw = path.read_bytes()
+        record = parse(raw)
+        insist(path.name == f"extension-{index:04}.json"
+               and record["base"] == base and record["prior"] == hashes
+               and record["digest"] == digest(canonical(record["patch"]).encode()),
+               "Changed extension history")
+        extend(plan, record["patch"])
+        hashes.append(digest(raw))
+    return hashes
+
+
+def prepare(plan, rules, reconcile=False):
     insist(
         set(plan)
         - (
@@ -110,12 +139,18 @@ def prepare(plan, rules):
     if "request" in plan:
         task, record = request(Path(plan["request"]["path"]))
         insist(record == plan["request"], "Task changed. Review again")
-    needed = set(catalog.scoped(Path.cwd(), plan["added"], rules, task))
+    signals = catalog.scoped(Path.cwd(), plan["added"], rules, task)
     decisions = plan["decisions"]
-    insist(
-        isinstance(decisions, dict) and needed <= decisions.keys(),
-        "Missing or new obligations",
-    )
+    insist(isinstance(decisions, dict), "Malformed decisions")
+    missing = sorted(signals.keys() - decisions.keys())
+    if reconcile:
+        return {
+            "missing": {k: signals[k] for k in missing},
+            "pending": sorted(k for k, row in decisions.items() if not row),
+            "patch": {"decisions": {k: {} for k in missing}, "links": {}},
+        }
+    insist(not missing, "Missing or new obligations: " + ", ".join(missing)
+           + ". Run reconcile and review the evidence")
     expected = {}
     for key, decision in decisions.items():
         insist(
@@ -219,6 +254,8 @@ def main():
             "catalog",
             "scan",
             "init",
+            "reconcile",
+            "extend",
             "freeze",
             "run",
             "verify",
@@ -319,11 +356,16 @@ def main():
             REPORT.unlink(missing_ok=True)
         raw = PLAN.read_bytes()
         plan = parse(raw)
-        expected = prepare(plan, rules)
+        base = digest(raw)
+        history_hashes = extensions(plan, base)
+        if action == "reconcile":
+            return prepare(plan, rules, reconcile=True)
         live = "discovery" in plan
         if action in ("freeze", "run"):
             insist(bool(args.launcher) == live, "Supply --launcher only for delivery")
         if action == "freeze":
+            insist(not history_hashes, "Review existing extensions")
+            expected = prepare(plan, rules)
             extra = {"launcher": delivery.launcher(args.launcher)} if live else {}
             create(LOCK, {**extra, "plan": digest(raw), "driver": adapter(args.driver)})
             return {"frozen": len(expected)}
@@ -340,6 +382,19 @@ def main():
             lock == {**extra, "plan": digest(raw), "driver": adapter(driver)},
             "Changed plan or adapter",
         )
+        if action == "extend":
+            draft = STATE / "extension.json"
+            check_path(draft)
+            patch = parse(draft.read_bytes())
+            missing = prepare(plan, rules, reconcile=True)["missing"]
+            insist(set(patch["decisions"]) == set(missing), "Resolve exactly the new obligations")
+            extend(plan, patch)
+            prepare(plan, rules)
+            target = STATE / f"extension-{len(history_hashes)+1:04}.json"
+            create(target, {"base": base, "prior": history_hashes, "patch": patch,
+                            "digest": digest(canonical(patch).encode())})
+            return {"extended": sorted(missing), "file": target.name}
+        expected = prepare(plan, rules)
         if action == "run":
             insist(args.driver.as_posix() == driver, "Confirm frozen probe")
 
@@ -349,6 +404,7 @@ def main():
                 "task": request(Path(plan["request"]["path"]))[1]
                 if "request" in plan
                 else None,
+                "extensions": extensions(parse(raw), base),
                 "source": snapshot(),
                 "root": str(Path.cwd().resolve()),
                 "interpreter": sys.executable,
@@ -386,6 +442,7 @@ def main():
             }
 
         before = context()
+        insist(before["extensions"] == history_hashes, "Scope changed before execution")
         if action == "run":
             details = {}
             if live:
