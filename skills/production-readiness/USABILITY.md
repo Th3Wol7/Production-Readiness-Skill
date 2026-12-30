@@ -23,6 +23,22 @@ For a keyboard task, tabLimit is the maximum total Tab and Shift+Tab presses com
 
 For every task that depends on comparison, set compare to true. Include realistic near matches. Test both keyboard and phone when supported. A comparison requires a specific explanation and an intermediate capture. Require the relevant differences in one view and check the chosen target with a separate outcome oracle whenever possible. The operator's assessment is subjective. Never tell them which option wins. For quantitative choices also set contrast to true. Ask the operator to report an integer difference in specified units between the best and next valid choice before saving. Include a tie and an attractive excluded candidate. Provide oracle.answer(id, value, before) returning a strict boolean from an independently calculated answer. With contrast, scrolling, a missing or incorrect answer or separate views block approval. Review the actual decision screenshot. A missing comparison flag leaves that check off, so reconcile the study with the actual decisions before freezing.
 
+## Verify what the screen says
+
+For contrast tasks the trusted oracle also exports display(page, id, before). Return independent expected values for small, unique text elements on the current page. Supply winner, runnerUp and summary. Add entries for any other decisive facts, including tie breakers and prices outside the summary. Derive these values from the original fixture, task-specific exclusions and expected draft. Never copy the application's text into the expectation. For example, a user excludes the closest site and wants the lowest remaining total.
+
+```js
+exports.display = () => ({
+  winner: {selector: '#first-name', text: 'Ridge 23'},
+  runnerUp: {selector: '#second-name', text: 'Ridge 22'},
+  summary: {selector: '#difference', text: 'Ridge 23 costs $84. Ridge 22 costs $96. You save $12.'}
+});
+```
+
+The host compares whitespace-normalized text and samples visibility without scrolling at the decision point. Missing, duplicated, covered or incorrect facts can block approval even if the operator answered correctly. Use distinct elements in the main document. Inspect the captured image for partial clipping, contrast and readability that sampling may miss. In the builder probe call await require('PATH/TO/usability.cjs').comparison(page, facts) and assert true after every relevant filter or priority change.
+
+Keyboard tasks now track consecutive navigation inputs including Tab in either direction, arrows, Home, End and page keys. The default maximum run is four or the action budget if lower. For a justified longer sequence freeze an integer travelLimit between zero and budget before testing. Explain why in the review. This is a local policy. Keep the overall budget and tabLimit too. Never break a run with meaningless inputs.
+
 ## Prepare and run
 
 For web plans, populate the generated study field in .readiness/obligations.json before freeze. Each screen slug needs a goal. Cover all three modes across the study. Repeat an ID only in another mode. Each task starts in a new browser context. These examples use a local key named bookings. The last requires an answer judge. They assume one screen named booking.

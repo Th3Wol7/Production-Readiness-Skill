@@ -12,8 +12,8 @@ async function test() {
   process.env.READINESS_EVIDENCE = folder;
   let defect = '';
   const server = http.createServer((req, res) => {
-    res.setHeader('Content-Type','text/html');
-    res.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Reservations</title>' +
+    res.setHeader('Content-Type','text/html; charset=utf-8');
+    res.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Reservations</title><h1>Great question! In order to browse \u2014 choose \u2192</h1>' +
       '<button onclick="document.querySelector(\'output\').textContent=\'Saved\';'+defect+'">Book</button><output></output>');
   });
   try {
@@ -41,6 +41,7 @@ async function test() {
     await run();
     const rows=JSON.parse(fs.readFileSync(path.join(folder,'browser.json')));
     assert.equal(rows.length,2);
+    assert.deepEqual(rows[0].states[0].copy,['chat','dash','filler','symbol']);
     for (const row of rows) assert.ok(fs.statSync(path.join(folder,row.file)).size>100);
     for (defect of ["alert('bad')","document.body.style.width='1800px'"]) await assert.rejects(run());
     await assert.rejects(inspect(browser,url,{idle:async page=>page.getByText('Book')}));

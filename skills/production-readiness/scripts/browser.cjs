@@ -8,8 +8,24 @@ function layout() {
   const controls = visible.filter(el => el.matches(
     'input:not([type=hidden]),select,textarea,button,a[href],[role=button]'));
   const text = document.body.innerText;
+  // Report rule names only. A reviewer decides whether the wording belongs to the product.
+  const copy = new Set();
+  for (const el of visible) {
+    if (!el.matches('button,a[href],[role=button],h1,h2,h3,label,[role=status],[role=alert],output,input,textarea')) continue;
+    const value = (el.innerText || '').trim();
+    const label = el.getAttribute('aria-label') || '';
+    const words = [value,label,el.placeholder].filter(Boolean).join(' ');
+    if (/\b(?:in order to|due to the fact that|it is important to note|seamlessly|effortlessly|game-changing)\b/i.test(words)) copy.add('filler');
+    if (/\b(?:great question|let me know if|hope this helps|happy to help)\b/i.test(words)) copy.add('chat');
+    if (/\s(?:--|[-–])\s|—/u.test(words)) copy.add('dash');
+    if (/[\p{Extended_Pictographic}←→↑↓]|->|<-/u.test(value)) copy.add('symbol');
+    if (el.matches('button,a,[role=button]') && /^(click here|submit|ok|yes|no|go|more)$/i.test(value)) copy.add('vague');
+    if (el.matches('[role=alert],[role=status],output') &&
+        /^(success|oops|error|something went wrong|operation successful)[.!]?$/i.test(value)) copy.add('feedback');
+  }
   return {
     width: innerWidth,
+    copy: [...copy].sort(),
     horizontalRegions: visible.filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2 &&
       ['scroll','auto'].includes(getComputedStyle(el).overflowX)).length,
     crowded: controls.filter(el => {

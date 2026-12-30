@@ -39,7 +39,7 @@ CONTRASTS = {
         "Repeat identical and changed requests after another mutation and replacement. Reconcile downstream effects and original responses.",
     ),
 }
-REVIEW = ("navigation", "layout", "keyboard", "feedback", "exposure", "alternatives", "friction")
+REVIEW = ("navigation", "layout", "keyboard", "feedback", "exposure", "alternatives", "friction", "wording")
 TEMPLATE = STATE / "visual-review.json"
 
 
@@ -159,8 +159,11 @@ def capture(folder, phase, journeys, read):
 
 
 def review(action, proof, seal, parse):
+    flags = set()
     for rows in proof.values():
         for item in rows:
+            for state in item["states"]:
+                flags.update(state["copy"])
             path = STATE / item["file"]
             check_path(path)
             require(
@@ -171,12 +174,22 @@ def review(action, proof, seal, parse):
         TEMPLATE.unlink(missing_ok=True)
         create(
             TEMPLATE,
-            {"report": seal, "pass": False, "findings": dict.fromkeys(REVIEW, "")},
+            {
+                "report": seal, "pass": False, "findings": dict.fromkeys(REVIEW, ""),
+                "copy_review": dict.fromkeys(sorted(flags), ""),
+            },
         )
         return "UNVERIFIED until images reviewed and verify passes"
     check_path(TEMPLATE)
     data = parse(TEMPLATE.read_bytes())
     notes = data["findings"]
+    resolutions = data.get("copy_review")
+    require(
+        isinstance(resolutions, dict) and set(resolutions) == flags
+        and all(isinstance(v, str) and len(v.strip()) >= 24 for v in resolutions.values())
+        and len(set(resolutions.values())) == len(flags),
+        "Review each wording signal against the rendered task and explain retained exceptions",
+    )
     require(
         data["report"] == seal
         and data["pass"] is True

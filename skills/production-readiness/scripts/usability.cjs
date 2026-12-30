@@ -41,6 +41,34 @@ async function watch(page,task,oracle) {
   return ()=>peer.evaluate(()=>window.takeChanges());
 }
 
+// Check exact text in small, stable evidence elements without scrolling them into view.
+async function comparison(page, facts) {
+  return page.evaluate(facts=>{
+    const nodes=new Set();
+    const normalize=s=>s.replace(/\s+/g,' ').trim();
+    if(!facts||!['winner','runnerUp','summary'].every(key=>Object.hasOwn(facts,key)))return false;
+    return Object.keys(facts).every(key=>{
+      const fact=facts?.[key];
+      if(!fact?.selector||typeof fact.text!=='string'||!normalize(fact.text))return false;
+      const matches=document.querySelectorAll(fact.selector);
+      if(matches.length!==1)return false;
+      const el=matches[0];
+      if(nodes.has(el)||normalize(el.innerText||'')!==normalize(fact.text))return false;
+      nodes.add(el);
+      for(let parent=el;parent;parent=parent.parentElement){
+        const style=getComputedStyle(parent);
+        if(style.visibility!=='visible'||Number(style.opacity)===0)return false;
+      }
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      const rects=[...range.getClientRects()].filter(r=>r.width&&r.height);
+      return rects.length>0 && rects.every(r=>
+        r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
+        [0.05,0.5,0.95].every(f=>el.contains(document.elementFromPoint(r.x+r.width*f,r.y+r.height/2))));
+    });
+  },facts);
+}
+
 async function session(browser, url, packet, reviewer, axe, dir, oracle) {
   const rows=[];
   let page,task,row,frozen=false,done=false,before,changes;
@@ -65,7 +93,7 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
   async function start() {
     task=packet.tasks[rows.length];
     frozen=false;
-    row={id:task.id,mode:task.mode,errors:0,actions:[],tabs:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
+    row={id:task.id,mode:task.mode,errors:0,actions:[],tabs:[],travel:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
     const touch=task.mode==='touch';
     const context=await browser.newContext({viewport:touch?{width:360,height:780}:{width:1280,height:800},hasTouch:touch,reducedMotion:'reduce'});
     page=await context.newPage();
@@ -77,7 +105,8 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
     if(!response?.ok())throw Error('Application did not start');
     changes=await watch(page,task,oracle);
     row.effects={source:task.effects,commits:[],changes:[],outside:0};
-    if(task.contrast&&typeof oracle?.answer!=='function')throw Error('Missing comparison judge');
+    if(task.contrast&&(typeof oracle?.answer!=='function'||typeof oracle.display!=='function'))
+      throw Error('Comparison needs answer and display judges');
     if(oracle)before=await oracle.before(page,task.id);
     await audit();
   }
@@ -113,6 +142,8 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
         if(task.contrast&&c!==null&&!Number.isSafeInteger(c))return state('Supply an integer answer or null');
         row.comparison={layout:a,reason:b,audit:row.audits,beforeCommit:!row.effects.commits.length};
         if(task.contrast){
+          const facts=await oracle.display(page,task.id,before);
+          row.comparison.displayed=await comparison(page,facts);
           row.comparison.answer=c;
           row.comparison.correct=c!==null&&await oracle.answer(task.id,c,before)===true;
         }
@@ -161,6 +192,8 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
         } else if(op==='key') {
           if(!/^(?:Tab|Shift\+Tab|Control\+a|Enter|Space|Backspace|Delete|Escape|Arrow(?:Up|Down|Left|Right)|Home|End|PageDown|PageUp|[a-zA-Z0-9])$/.test(a))throw Error('Invalid key');
           if(a==='Tab'||a==='Shift+Tab')row.tabs.push(row.actions.length);
+          if(/^(Tab|Shift\+Tab|Arrow\w+|Home|End|PageUp|PageDown)$/.test(a))
+            row.travel.push(row.actions.length);
           await page.keyboard.press(a);
         } else if(op==='type') {
           if(typeof a!=='string'||a.length>500||/[\r\n\t]/.test(a))throw Error('Type one field');
@@ -230,3 +263,4 @@ async function main() {
 }
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
 module.exports=session;
+module.exports.comparison=comparison;

@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     (root / "task.txt").write_text("Book a seat with a capacity limit.")
     (root / "index.html").write_text("""<!doctype html><title>Box office</title>
-<button onclick="this.textContent='Reserved'">Book</button>""")
+<button onclick="this.textContent='Reserved'">Submit</button>""")
     (root / "test_flow.cjs").write_text("""
 (async()=>{
  const browser=await require(process.env.LAUNCH)();
@@ -117,7 +117,7 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
             issues={},
             effects=dict(source="local:book", commits=[1], changes=[1], outside=0),
             audits=3,
-            tabs=[],
+            tabs=[], travel=[],
             first="Choose a seat",
             note="Reservation stayed saved",
             ease=6,
@@ -127,6 +127,10 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
     (state / "usability.json").write_text(
         json.dumps({**packet, "rows": rows, "reviewer": "independent"})
     )
+    assert record["copy_review"] == {"vague": ""}
+    run("verify", ok=False)
+    record["copy_review"]["vague"] = "Synthetic submit control for the review test"
+    review.write_text(json.dumps(record))
     assert run("verify")["upgrade_tested"] is False
     del record["findings"]["alternatives"]
     review.write_text(json.dumps(record))

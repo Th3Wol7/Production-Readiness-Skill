@@ -4,7 +4,25 @@ For web delivery, include the [independent first-use study](USABILITY.md) before
 
 Launch the candidate yourself in an isolated environment. Use synthetic data, the shipped entry point and the actual service. Exercise the product before asking anyone to annotate it. Work within authorization and preserve read-only requests. Use the project's browser tooling. When unavailable use an approved isolated runner. If no real browser can run, report the browser work as unverified.
 
+## Write for the person making the decision
+
+Read the page from the user's starting point. For each sentence identify the decision it supports, the fact it explains or the next action. Remove generic praise, promotional claims, chat replies and filler. Keep one name for each object and one verb for each action across the list, dialog, keyboard hint, accessible name and notification. Prefer sentence case, short active sentences and concrete units. Rewrite interruptions as sentences. Preserve names, customer text, legal wording, ranges, technical identifiers, translations and the product's voice. Never apply a bulk replacement to customer content.
+
+Before activating a control, predict whether it navigates, stages a draft or writes data. Compare that prediction with the observer and saved state. If the operator expected a save and nothing persisted, investigate the label and feedback even if a later action succeeded.
+
+| Situation | Wording and behavior |
+| --- | --- |
+| Review without saving | "Preview booking" opens a draft. Keep the proposed change and "Save booking" together. |
+| Confirmed change | "Booked the Gallery edition for collection." Show this only after a successful write. |
+| Rejected change | "Only 30 sheets remain. Choose a smaller run or another lot." Preserve the draft and offer the named recovery. |
+| No match | Name the active filter and offer to remove it. Distinguish unavailable inventory from a loading failure. |
+| Comparison | "Ridge 23 costs $84. Ridge 22 costs $96. You save $12." Use the actual names, totals and units. Explain a tie with the deciding value. |
+
+The browser helper records rule names in each captured state's copy list. Review filler, chat language, dash interruptions, decorative symbols, vague actions and uninformative feedback. English phrase checks cannot establish meaning or translation quality. Check each supported locale. Explain retained signals under copy_review in visual-review.json. Under findings.wording record a specific label, predicted effect and observed result. Fix misleading copy and retest it.
+
 ## Rehearse the decision before committing
+
+Give people a reversible way to exclude an otherwise eligible item. Apply exclusions and draft constraints before sorting. Derive the list, summary, keyboard targets and commit validation from the same candidates. Show exclusions and offer restoration. Remove excluded selections from drafts. When only one option remains, clear stale comparisons. Exercise exclusion of the leader, restoration, changed priority and a tie. Verify the actual summary after each transition.
 
 Start with the hardest pair. Compare two actually eligible options against the same starting state. Show the runner-up, the absolute difference with units, and why the first wins. Calculate the user's actual total, remaining resource or effective rate across linked records. Identify ties and display the second criterion. Support a different priority, direction and threshold when users can reasonably change them. Do not silently select an option. Keep excluded options inspectable with reasons. Recompute when filters, quantities, dates or provisional choices change. Treat a user's exclusions and narrower constraints separately from global validity.
 
@@ -21,6 +39,8 @@ Show the derived facts people need to decide, such as total including fees, head
 At 360 pixels replace secondary columns with details. Keep identity, the key differences and the next action aligned in a compact repeating structure. A phone user should be able to compare at least two alternatives by scrolling one view, without opening each one. Keep visible labels and accessible names unambiguous. Test a different target with a changed priority and verify the saved winner independently.
 
 ## Budget keyboard work before adding controls
+
+Record a path from search to an inconvenient option, inspect it, return and select a different one. Offer a visible direct jump to results without requiring a tour of filters. Support Home and End inside long result lists where appropriate. On return restore the actual item by stable identity, even after sorting. Test both the first and the last match. Count all inputs, including detours and repeat navigation.
 
 Sketch the exact key sequence from entry through committing a change and making a related edit. Try the last matching item, not just the first. Rehearse the following behavior in the rendered product.
 
@@ -119,4 +139,4 @@ async function check(browser, url) {
 
 Adapt the focus sequence to the actual screen. Assert the semantic result and persisted effect. Return a locator for a small, visible outcome. The helper opens fresh desktop and touch pages, checks entry and outcome layout, requires Tab and Enter or Space on desktop and touch on phone, records warning counts, rejects dialogs, page errors, obscured results and page overflow, rechecks the phone result at 320 pixels, and saves viewport screenshots. Use capture at important intermediate states. Take additional screenshots for alternate states. This helper tests a browser viewport. It cannot establish comprehension, screen reader output or physical device behavior.
 
-After run, inspect the screenshots listed under browser in .readiness/observations.json with an image viewer. Compare desktop and mobile. Resolve warning counts against the rendered UI. Fix issues and rerun. Complete the generated .readiness/visual-review.json yourself, keeping the report digest. Write specific observations under navigation, layout, keyboard, feedback and exposure. Include the actual screen names, role paths, observed warnings and why any remaining warning is acceptable. Set pass to true only with evidence. Run verify. A stale review, missing screenshot or unresolved failure blocks sign-off. A reviewer can misjudge an interface. Never claim real-user validation from automated interactions alone.
+After run, inspect the screenshots listed under browser in .readiness/observations.json with an image viewer. Compare desktop and mobile. Resolve warning counts against the rendered UI. Fix issues and rerun. Complete the generated .readiness/visual-review.json yourself, keeping the report digest. Write specific observations under navigation, layout, keyboard, feedback, exposure, alternatives, friction and wording. Record the disposition of each flagged phrase in copy_review. Include the actual screen names, role paths, observed warnings and why any remaining warning is acceptable. Set pass to true only with evidence. Run verify. A stale review, missing screenshot or unresolved failure blocks sign-off. A reviewer can misjudge an interface. Never claim real-user validation from automated interactions alone.

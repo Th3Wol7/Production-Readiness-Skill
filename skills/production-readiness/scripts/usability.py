@@ -26,7 +26,7 @@ def validate(study, screens):
     )
     for task in tasks:
         require(
-            set(task) - {"compare", "contrast", "tabLimit"} == {"id", "mode", "budget", "goal", "effects"}
+            set(task) - {"compare", "contrast", "tabLimit", "travelLimit"} == {"id", "mode", "budget", "goal", "effects"}
             and isinstance(task["effects"], str)
             and (task["effects"] == "oracle" or (
                 task["effects"].startswith("local:") and task["effects"][6:].strip()
@@ -35,6 +35,11 @@ def validate(study, screens):
             and (not task.get("contrast") or task.get("compare") is True)
             and type(task["budget"]) is int
             and type(task.get("compare", False)) is bool
+            and ("travelLimit" not in task or (
+                task["mode"] == "keyboard"
+                and type(task["travelLimit"]) is int
+                and 0 <= task["travelLimit"] <= task["budget"]
+            ))
             and ("tabLimit" not in task or (
                 task["mode"] == "keyboard"
                 and type(task["tabLimit"]) is int
@@ -118,7 +123,27 @@ def evaluate(packet, data):
                 "Missing or invalid Tab positions",
             )
             limit = task.get("tabLimit", min(8, task["budget"]))
-            effort[key] = {"actions": len(actions), "tabs": len(tabs), "limit": limit}
+            travel = row.get("travel")
+            require(
+                isinstance(travel, list)
+                and all(type(i) is int and 1 <= i <= len(actions)
+                        and actions[i - 1] == "key" for i in travel)
+                and travel == sorted(set(travel)) and set(tabs) <= set(travel),
+                "Missing or invalid keyboard travel positions",
+            )
+            streak = longest = 0
+            previous = -1
+            for index in travel:
+                streak = streak + 1 if index == previous + 1 else 1
+                longest = max(longest, streak)
+                previous = index
+            maximum = task.get("travelLimit", min(4, task["budget"]))
+            effort[key] = {
+                "actions": len(actions), "tabs": len(tabs), "limit": limit,
+                "longestTravel": longest, "travelLimit": maximum,
+            }
+            if longest > maximum:
+                problems.append(f"{key} used {longest} consecutive navigation keys, limit {maximum}")
             if len(tabs) > limit:
                 problems.append(f"{key} used {len(tabs)} Tabs, limit {limit}")
         effects = row.get("effects")
@@ -154,7 +179,7 @@ def evaluate(packet, data):
             )
             if task.get("contrast") and (
                 type(choice.get("answer")) is not int or choice.get("correct") is not True
-                or choice.get("layout") != "visible"
+                or choice.get("layout") != "visible" or choice.get("displayed") is not True
             ):
                 problems.append(key + " missing visible and correct comparison")
             if choice.get("beforeCommit") is not True or choice.get("layout") not in {"visible", "scroll"}:

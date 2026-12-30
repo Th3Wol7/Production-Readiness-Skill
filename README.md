@@ -2,7 +2,11 @@
 
 # Production Readiness Skill
 
+[Version 13 changes and replay results](benchmark/CLARITY.md)
+
 [![Acceptance](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml/badge.svg)](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml)
+
+Version 13 requires [display evidence for numeric comparisons](skills/production-readiness/USABILITY.md#verify-what-the-screen-says), checks consecutive keyboard navigation and adds a [rendered wording review](skills/production-readiness/UX.md#write-for-the-person-making-the-decision). Update your oracle and regenerate web evidence before verification.
 
 Web studies require a [business state observer](skills/production-readiness/USABILITY.md#observe-intended-effects) per goal and explicit intended saves. Quantitative comparisons can check the runner-up margin before committing. Update older plans and repeat the study. See the [deployed comparison and unintended change study](benchmark/EFFECTS.md).
 

@@ -7,6 +7,10 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Check what users read and what controls do
+
+For interface work apply [the wording review](UX.md#write-for-the-person-making-the-decision). Verify labels against actual effects. Test a rejected leader and its restoration. Verify the displayed pair and margin independently of the operator's answer. Rehearse opening the last result and returning to another without tabbing through filters. Use [the browser study contract](USABILITY.md) for measured evidence.
+
 ## Prevent accidental writes and make trade-offs visible
 
 For web work read [the study contract](USABILITY.md) before planning. Every goal needs an effects observer. Treat any change during browsing, comparison, cancellation or reload as a release blocker. For numeric decisions use compare and contrast together, include a question about the runner-up, and supply a trusted answer judge. Put the two leading valid candidates and their decisive differences in the same first viewport, including on a phone. Follow [the design rehearsal](UX.md#rehearse-the-decision-before-committing).

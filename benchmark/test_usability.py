@@ -36,7 +36,7 @@ with TemporaryDirectory() as tmp:
                 issues={},
                 effects=dict(source="local:book", commits=[], changes=[0], outside=0),
                 audits=3,
-                tabs=[],
+                tabs=[], travel=[],
                 first="I expect reservations under the date",
                 note="The new number was visible after reloading",
                 ease=6,
@@ -61,7 +61,7 @@ with TemporaryDirectory() as tmp:
     variant["tasks"][1].update(compare=True, contrast=True, tabLimit=0)
     usability.validate(variant, {"pointer", "keyboard", "touch"})
     compared = copy.deepcopy(report)
-    choice = dict(layout="visible", correct=True, answer=0, beforeCommit=True, audit=2, reason="I could compare both totals above the selector")
+    choice = dict(layout="visible", displayed=True, correct=True, answer=0, beforeCommit=True, audit=2, reason="I could compare both totals above the selector")
     compared["rows"][1].update(comparison=choice, audits=4)
     assert usability.evaluate(variant, compared)["keyboard"]["keyboard keyboard"]["limit"] == 0
     for change in ({"tabs": [1]}, {"tabs": [2]}, {"tabs": [1, 1]}, {"tabs": None},
@@ -75,6 +75,9 @@ with TemporaryDirectory() as tmp:
                    {"comparison": dict(choice, beforeCommit=False)},
                    {"comparison": dict(choice, correct=False)},
                    {"comparison": dict(choice, layout="scroll")},
+                   {"comparison": dict(choice, displayed=False)},
+                   {"travel": [0]},
+                   {"travel": None},
                    {"comparison": None}, {"comparison": dict(choice, audit=3)},
                    {"comparison": dict(choice, layout="separate")},
                    {"comparison": dict(choice, layout="unknown")}):
@@ -86,6 +89,20 @@ with TemporaryDirectory() as tmp:
             continue
         raise AssertionError(change)
 
+    for count in (4, 5):
+        trial = copy.deepcopy(report)
+        trial["rows"][1].update(
+            actions=["key"] * (count + 1),
+            tabs=[1, 2], travel=list(range(1, count + 1)),
+            effects=dict(source="local:book", commits=[], changes=[0] * (count + 1), outside=0),
+        )
+        try:
+            result = verify(trial)
+        except ValueError as error:
+            assert count == 5 and "consecutive navigation" in str(error)
+        else:
+            assert count == 4 and result["keyboard"]["keyboard keyboard"]["longestTravel"] == 4
+
     # Both narrow rental sessions completed but exposed different friction.
     history = Path(__file__).with_name("usability-sessions.json")
     rejected = []
@@ -94,7 +111,7 @@ with TemporaryDirectory() as tmp:
         sample = dict(
             r,
             id=task["id"],
-            tabs=[],  # Legacy records lack Tab telemetry. Replay the rating and error rules only.
+            tabs=[], travel=[],  # Legacy records lack Tab telemetry. Replay the rating and error rules only.
             effects=dict(source="local:book", commits=[], changes=[0]*len(r["actions"]), outside=0),
             checks=r["outcomes"],
             claimed=bool(r["claimed"]),
