@@ -285,6 +285,7 @@ def profiles():
 # A source signature describes a cluster of operations. Each space starts a
 # required group and slashes separate alternatives. Symptoms must match too.
 SIGNATURES = {
+    "storage.residue": [("zadd/zincrby score/rank", "key absent/reject/fail")],
     "storage.multitable": [
         (
             "update/delete returning/output from/join",
@@ -568,15 +569,6 @@ def grounded(name, intent, by_term, evidence):
     # A compound identifier and its components count as one witness.
     distinct = {w for w in refs if not any(w != v and w in v.split("_") for v in refs)}
     local = shared & set().union(*(concepts(k) for k in refs))
-    # A distinctive API plus several independent symptoms can be sufficient
-    # in a thin wrapper where only one implementation token is observable.
-    if (
-        len(local) == 1
-        and len(query - local) >= 4
-        and any(weights[t] >= 4 and len(t) >= 4 for t in local & core)
-        and len(query & cues) >= 2
-    ):
-        return 9, refs
     if not (local & (core | topic)) or len(distinct) < 2 or len(local) < 2:
         return None
 

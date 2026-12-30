@@ -46,6 +46,8 @@ Each submission served two API products in a single Python process. The caption 
 | Fresh control | linden | 26/26 | 25/25 | 11/11 | 0 |
 | Final candidate | maple | 26/26 | 25/25 | 11/11 | 0 |
 
+After the builds, a regression test caught a search path that accepted a single source identifier. The packaged version requires additional same-file evidence. Replaying both new sealed samples and the 186 development questions gave unchanged aggregate scores. The submitted applications were not rebuilt after this correction.
+
 The first pair hit the maximum score. The second pair used fresh builders and the same unseen tests, with the final search changes. One control's own launcher failed its readiness check. The independent grader still started and tested its submitted application. A successful external trial does not correct that builder's missing release receipt.
 
 See the [behavior record](transfer/results.csv) for submission hashes and individual observations' digests. The [supplemental stress tests](transfer/exam/stress.py) were designed after the first pair tied. They cover six simultaneous identical requests, 96 cues, large integers, a 48-branch lineage and replacement. All four submissions passed all 13 supplemental checks. Keep these exploratory checks separate from the primary result.
