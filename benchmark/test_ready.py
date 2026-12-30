@@ -36,7 +36,14 @@ with tempfile.TemporaryDirectory() as folder:
     example = (skill / "BEHAVIOR.md").read_text(encoding="utf8").split("```python\n")
     adapter = root / "adapter.py"
     adapter.write_text("\n".join(s.split("```")[0] for s in example[1:]), encoding="utf8")
+    fixture = Path(__file__).resolve().parent / "behavior" / "loom.py"
+    put(root / "openapi.json", {"openapi": "3.0.0", "paths": {
+        "/state": {"get": {}},
+        **{path: {"post": {"requestBody": {"content": {"application/json": {"example": data}}}}}
+           for path, data in [("/thread", {"shaft": "B", "ends": 4}), ("/tie", {"treadle": 1, "shafts": ["B"]})]}
+    }})
     config = {
+        "model": ["openapi.json", "--budget", "3", "--", sys.executable, "-B", str(fixture), "{port}"],
         "behavior": ["adapter.py"],
         "implementation": ["app.py"],
         "preserve": [["--keep", "app.py", "--exit", "0", "--", sys.executable, "-B", "test_probe.py"]],
@@ -89,11 +96,14 @@ with tempfile.TemporaryDirectory() as folder:
     report = json.loads(call("--run"))
     assert report["status"] == "VERIFIED" and (state / "built").is_file()
     assert [s["step"] for s in report["steps"]] == [
-        "preserve", "finish run", "behavior", "gate run", "engine run", "contrasts", "handoffs",
+        "preserve", "finish run", "model", "behavior", "gate run", "engine run", "contrasts", "handoffs",
         "retain", "finish verify", "gate verify", "engine verify"
     ]
+    assert report["model"]["states"] == 3 and report["model"]["runs"] == 3
     assert report["behavior"]["model"] and report["behavior"]["runs"] == 27
-    assert json.loads(call("--verify"))["behavior"] == report["behavior"]
+    verified = json.loads(call("--verify"))
+    for tool in ("model", "behavior"):
+        assert verified[tool] == report[tool]
     (state / "built").unlink()
     assert hook("Stop") == {}
     assert json.loads(call("--verify"))["status"] == "VERIFIED"

@@ -10,6 +10,12 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 [Install](#install) · [Try it](#try-it) · [Automatic execution](skills/production-readiness/HOOKS.md) · [Command guide](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
+## Learn how an application behaves
+
+With an OpenAPI JSON description, a stable state endpoint and a trusted local launch command, the skill can exercise a disposable service without a hand-written test adapter. It reports which operations succeeded, which became possible after earlier changes, what changed and what survived a restart. Use the [automatic discovery guide](skills/production-readiness/MODEL.md) for a first run. Review each proposed business rule against a real consumer before relying on it.
+
+See [what the blind reviewers and automatic runs found](benchmark/MODEL.md), including a failure that the first automatic pass missed.
+
 ## Explore behavior you did not write tests for
 
 Give the skill a disposable application and a few actions. It can try different sequences, compare independent observations and show how to reproduce a discrepancy. For example, an operation might fail yet still change a balance. It also tests whether different paths to the same visible state change what the next user can do. The [behavior guide](skills/production-readiness/BEHAVIOR.md) includes a runnable example, the limits of these checks and instructions for adding them to release verification.

@@ -1,0 +1,753 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Enamel exchange",
+    "version": "1.0"
+  },
+  "paths": {
+    "/fund": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "cents"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "cents": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-fund",
+                "client": "W",
+                "cents": 500
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/book": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "kiln",
+                  "shift",
+                  "finish",
+                  "units"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "B"
+                    ]
+                  },
+                  "shift": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  },
+                  "finish": {
+                    "type": "string",
+                    "enum": [
+                      "matte",
+                      "gloss"
+                    ]
+                  },
+                  "units": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-book",
+                "client": "W",
+                "lot": "blue",
+                "kiln": "B",
+                "shift": 10,
+                "finish": "gloss",
+                "units": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/move": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "rev",
+                  "kiln",
+                  "shift"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "rev": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "B"
+                    ]
+                  },
+                  "shift": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-move",
+                "client": "W",
+                "lot": "blue",
+                "rev": 1,
+                "kiln": "A",
+                "shift": 11
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/seal": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "rev"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "rev": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-seal",
+                "client": "W",
+                "lot": "blue",
+                "rev": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/unseal": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "rev"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "rev": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-unseal",
+                "client": "W",
+                "lot": "blue",
+                "rev": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/drop": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "rev"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "rev": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-drop",
+                "client": "W",
+                "lot": "blue",
+                "rev": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/fire": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "batch",
+                  "members"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "batch": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "members": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "client",
+                        "lot",
+                        "rev"
+                      ],
+                      "properties": {
+                        "client": {
+                          "type": "string",
+                          "enum": [
+                            "E",
+                            "N",
+                            "W"
+                          ]
+                        },
+                        "lot": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                        },
+                        "rev": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000000
+                        }
+                      }
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-fire",
+                "batch": "b2",
+                "members": [
+                  {
+                    "client": "E",
+                    "lot": "x",
+                    "rev": 2
+                  },
+                  {
+                    "client": "N",
+                    "lot": "x",
+                    "rev": 2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/post": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "rev",
+                  "good"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "rev": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "good": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-post",
+                "client": "E",
+                "lot": "x",
+                "rev": 3,
+                "good": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/reverse": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "client",
+                  "lot",
+                  "rev"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "client": {
+                    "type": "string",
+                    "enum": [
+                      "E",
+                      "N",
+                      "W"
+                    ]
+                  },
+                  "lot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "rev": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-reverse",
+                "client": "E",
+                "lot": "x",
+                "rev": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/annul": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token",
+                  "batch",
+                  "members"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "batch": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                  },
+                  "members": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "client",
+                        "lot",
+                        "rev"
+                      ],
+                      "properties": {
+                        "client": {
+                          "type": "string",
+                          "enum": [
+                            "E",
+                            "N",
+                            "W"
+                          ]
+                        },
+                        "lot": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                        },
+                        "rev": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000000
+                        }
+                      }
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                }
+              },
+              "example": {
+                "token": "sample-annul",
+                "batch": "b2",
+                "members": [
+                  {
+                    "client": "E",
+                    "lot": "x",
+                    "rev": 5
+                  },
+                  {
+                    "client": "N",
+                    "lot": "x",
+                    "rev": 3
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          },
+          "400": {
+            "description": "Malformed command"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "state"
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/statement": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "statement"
+          }
+        },
+        "parameters": [
+          {
+            "name": "client",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "E",
+                "N",
+                "W"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

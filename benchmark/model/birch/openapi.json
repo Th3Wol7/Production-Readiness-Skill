@@ -1,0 +1,696 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Reel room",
+    "version": "1.0"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Studio snapshot"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "film": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                },
+                "required": [
+                  "revision",
+                  "film",
+                  "reel",
+                  "minutes"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step01": {
+                  "value": {
+                    "revision": 0,
+                    "film": "Dawn",
+                    "reel": "D1",
+                    "minutes": 5
+                  }
+                },
+                "step02": {
+                  "value": {
+                    "revision": 1,
+                    "film": "Dawn",
+                    "reel": "D2",
+                    "minutes": 7
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/stage": {
+      "post": {
+        "operationId": "stage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  },
+                  "deck": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "reel",
+                  "deck"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step03": {
+                  "value": {
+                    "revision": 2,
+                    "reel": "D1",
+                    "deck": "wide"
+                  }
+                },
+                "step04": {
+                  "value": {
+                    "revision": 3,
+                    "reel": "D2",
+                    "deck": "wide"
+                  }
+                },
+                "step09": {
+                  "value": {
+                    "revision": 8,
+                    "reel": "D1",
+                    "deck": "wide"
+                  }
+                },
+                "step12": {
+                  "value": {
+                    "revision": 11,
+                    "reel": "D1",
+                    "deck": "wide"
+                  }
+                },
+                "step20": {
+                  "value": {
+                    "revision": 19,
+                    "reel": "D2",
+                    "deck": "compact"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/move": {
+      "post": {
+        "operationId": "move",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  },
+                  "deck": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "reel",
+                  "deck"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step05": {
+                  "value": {
+                    "revision": 4,
+                    "reel": "D1",
+                    "deck": "compact"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/pause": {
+      "post": {
+        "operationId": "pause",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "deck": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "deck"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step06": {
+                  "value": {
+                    "revision": 5,
+                    "deck": "compact"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/resume": {
+      "post": {
+        "operationId": "resume",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "deck": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "deck"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step07": {
+                  "value": {
+                    "revision": 6,
+                    "deck": "compact"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/unstage": {
+      "post": {
+        "operationId": "unstage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "reel"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step08": {
+                  "value": {
+                    "revision": 7,
+                    "reel": "D1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/capture": {
+      "post": {
+        "operationId": "capture",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "reel"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step10": {
+                  "value": {
+                    "revision": 9,
+                    "reel": "D1"
+                  }
+                },
+                "step13": {
+                  "value": {
+                    "revision": 12,
+                    "reel": "D1"
+                  }
+                },
+                "step15": {
+                  "value": {
+                    "revision": 14,
+                    "reel": "D2"
+                  }
+                },
+                "step21": {
+                  "value": {
+                    "revision": 20,
+                    "reel": "D2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/redo": {
+      "post": {
+        "operationId": "redo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "reel"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step11": {
+                  "value": {
+                    "revision": 10,
+                    "reel": "D1"
+                  }
+                },
+                "step19": {
+                  "value": {
+                    "revision": 18,
+                    "reel": "D2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/approve": {
+      "post": {
+        "operationId": "approve",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "reel"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step14": {
+                  "value": {
+                    "revision": 13,
+                    "reel": "D1"
+                  }
+                },
+                "step16": {
+                  "value": {
+                    "revision": 15,
+                    "reel": "D2"
+                  }
+                },
+                "step22": {
+                  "value": {
+                    "revision": 21,
+                    "reel": "D2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/seal": {
+      "post": {
+        "operationId": "seal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "film": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "film"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step17": {
+                  "value": {
+                    "revision": 16,
+                    "film": "Dawn"
+                  }
+                },
+                "step23": {
+                  "value": {
+                    "revision": 22,
+                    "film": "Dawn"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/reopen": {
+      "post": {
+        "operationId": "reopen",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "film": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "film"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "step18": {
+                  "value": {
+                    "revision": 17,
+                    "film": "Dawn"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated studio snapshot"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "409": {
+            "description": "Revision or workflow conflict"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    }
+  }
+}

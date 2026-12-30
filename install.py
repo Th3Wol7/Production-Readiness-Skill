@@ -30,6 +30,8 @@ FILES = (
     "scripts/impact.py",
     "scripts/ready.py",
     "scripts/behavior.py",
+    "scripts/model.py",
+    "MODEL.md",
     "BEHAVIOR.md",
     "scripts/engine.py",
     "scripts/catalog.py",
