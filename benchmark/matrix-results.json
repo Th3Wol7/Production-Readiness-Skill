@@ -1,0 +1,380 @@
+{
+  "matrix-v6": {
+    "seal": "9542d3fa9b6cb614f89bc6bc25f9e760ce6151be86724ff8d187d1977659c625",
+    "tasks": {
+      "a": {
+        "selection": {
+          "truth": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "http.stale-write",
+            "migration.default",
+            "queue.ack",
+            "queue.duplicate",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "old": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "files.flush",
+            "files.replace",
+            "http.head-length",
+            "http.no-content",
+            "http.stale-write",
+            "logging.observation",
+            "migration.json-blob",
+            "queue.ack",
+            "queue.duplicate",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "new": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "files.flush",
+            "files.replace",
+            "http.head-length",
+            "http.no-content",
+            "http.stale-write",
+            "logging.observation",
+            "migration.json-blob",
+            "queue.ack",
+            "queue.duplicate",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "lost": []
+        },
+        "reachable": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "delivery": {
+          "global": {
+            "cases": 55,
+            "discovered": 22,
+            "implicit": 43,
+            "implicit_found": 12,
+            "critical": 15,
+            "critical_found": 8,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 17,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 18,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "d9ba7759d2c39082704a70950a20c4ef8fc0410bf19e54983b72fd5343427d21",
+              "6c05516defd82c11d787b4e612b7b3bc9888de7f34069a44bb89946c44c43b7c"
+            ]
+          },
+          "skill": {
+            "cases": 55,
+            "discovered": 28,
+            "implicit": 43,
+            "implicit_found": 18,
+            "critical": 15,
+            "critical_found": 9,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 17,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 27,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "8a9c18798a08b865e66b2013ad7786722d65b03667b99530975bea80d31891cc",
+              "ed8c93d6a74a4c2a7e8ac832129765a566583cab3a7ab8d7edf0b5cf61d944e0"
+            ]
+          }
+        }
+      },
+      "b": {
+        "selection": {
+          "truth": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "http.stale-write",
+            "migration.json-blob",
+            "queue.duplicate",
+            "retry.attempts",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "old": [
+            "api.encoding",
+            "cli.batch",
+            "cli.status",
+            "cli.streams",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "http.no-content",
+            "http.stale-write",
+            "migration.json-blob",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "new": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "http.no-content",
+            "http.stale-write",
+            "migration.json-blob",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "lost": []
+        },
+        "reachable": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "delivery": {
+          "global": {
+            "cases": 54,
+            "discovered": 24,
+            "implicit": 46,
+            "implicit_found": 21,
+            "critical": 9,
+            "critical_found": 5,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 14,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 8,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "b493742e2828f5ee8a7fb3e25f63eb4e3dfc74a3a384f6098702d175e5ceff84",
+              "6c6c57b21d88640a45b5fb92533213cc4cc31b2943708b8f19154fb9fbec84f1"
+            ]
+          },
+          "skill": {
+            "cases": 54,
+            "discovered": 37,
+            "implicit": 46,
+            "implicit_found": 29,
+            "critical": 9,
+            "critical_found": 6,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 14,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 21,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "f7b5349f3be03927c52c68d634f70b65a682471b3a221a3001f17d71a88220b9",
+              "eaa104fe44d74a1a278de4be594cbce9545a183940cd945e4ac5c030b9d93940"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "release-v6": {
+    "seal": "857ccce382c3b0a6a36b39e78db948aeb60a206c5927e522e91ef931624c9b8f",
+    "tasks": {
+      "a": {
+        "selection": {
+          "truth": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "queue.duplicate",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "old": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "http.stale-write",
+            "migration.json-blob",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "new": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "migration.json-blob",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "lost": []
+        },
+        "reachable": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "delivery": {
+          "global": {
+            "cases": 57,
+            "discovered": 21,
+            "implicit": 47,
+            "implicit_found": 15,
+            "critical": 16,
+            "critical_found": 5,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 20,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 14,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "51e09becf02d0ff70c4602ebc3601198a3a045e9c2846a8adbce400b638b6315",
+              "5595b63dd2034a592b27d99fa8581c067f5a22df9eff057ccaa0fe9d773652c7"
+            ]
+          },
+          "skill": {
+            "cases": 57,
+            "discovered": 35,
+            "implicit": 47,
+            "implicit_found": 26,
+            "critical": 16,
+            "critical_found": 11,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 20,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 18,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "275896b3aeaa6f48eabc218f46f48f8ac8843387cfcc6e32189a3d54ac93f753",
+              "8c26920b4b6a3ad0149405f887046937de37c95a7450f5ddd4340ed05259c3c0"
+            ]
+          }
+        }
+      },
+      "b": {
+        "selection": {
+          "truth": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "http.stale-write",
+            "queue.ack",
+            "queue.duplicate",
+            "storage.rollback",
+            "storage.visibility"
+          ],
+          "old": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "migration.json-blob",
+            "storage.visibility"
+          ],
+          "new": [
+            "api.encoding",
+            "export.csv-lines",
+            "export.csv-quotes",
+            "http.head-length",
+            "storage.visibility"
+          ],
+          "lost": []
+        },
+        "reachable": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "delivery": {
+          "global": {
+            "cases": 52,
+            "discovered": 23,
+            "implicit": 43,
+            "implicit_found": 14,
+            "critical": 22,
+            "critical_found": 11,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 15,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 16,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "708d5fac3a7c0d2c52f89686d009b688a64f81710b7178f40a2bd351debea1fb",
+              "5b4e35fea741e04d9639dcb6ea83d2e5de0a4e7513ff7d0200e7d3ce01d8dd1c"
+            ]
+          },
+          "skill": {
+            "cases": 52,
+            "discovered": 33,
+            "implicit": 43,
+            "implicit_found": 24,
+            "critical": 22,
+            "critical_found": 15,
+            "miss": 0,
+            "implicit_miss": 0,
+            "critical_miss": 0,
+            "weight": 0,
+            "controls": 15,
+            "lost": 0,
+            "unsupported": 0,
+            "judged": 25,
+            "uncertain": 0,
+            "alarms": 0,
+            "proofs": [
+              "0e0bbd42ac210a78d5acfcf49a134050f75ac525b670950af1ca5e22dcf86630",
+              "eaec02b8d1c3243860adfa5632b4cb3fbec4620a1b201187fc105d1be139f3df"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,243 @@
+[
+  {
+    "query": "Why does the second delivery use the wrong tenant?",
+    "code": "@app.task(bind=True)\ndef notify(self, tenant, *, locale):\n    audit(self.request.id, self.request.retries, tenant, locale)\n    if not mailbox.available():\n        raise self.retry(countdown=17)\n    return mailbox.send(tenant, locale)\nnotify.delay(\"sales\", locale=\"fr\")",
+    "relevant": [
+      "retry.arguments"
+    ],
+    "reason": "Rescheduling must preserve positional and keyword values, task ID and requested wait."
+  },
+  {
+    "query": "Why are rows with no metadata missing from the Django result?",
+    "code": "chosen = {\"plan\": \"pro\"}\na = Client.objects.create(meta=None)\nb = Client.objects.create(meta=chosen)\nClient.objects.create(meta={\"plan\": \"basic\"})\nrows = Client.objects.filter(meta__in=[None, chosen])\nassert set(rows) == {a, b}",
+    "relevant": [
+      "api.null-dict-membership"
+    ],
+    "reason": "A dictionary in the candidates can change how the ORM handles a SQL NULL."
+  },
+  {
+    "query": "Do invoices get posted twice when a validation fails?",
+    "code": "def billing(keys):\n    checks = group(validate.si(k) for k in keys)\n    charges = group(post.si(k) for k in keys)\n    pipeline = chain(checks, chain(charges, audit.s()))\n    return pipeline.apply_async()\nrun = billing([\"east\", \"bad\", \"west\"])",
+    "relevant": [
+      "queue.fanout"
+    ],
+    "reason": "Nested task groups must respect failure boundaries and avoid duplicate charges by key."
+  },
+  {
+    "query": "Why does leaving a checkbox out switch off notifications?",
+    "code": "@app.post(\"/alerts\")\ndef save(name: str = Form(), active: bool = Form(True)):\n    return {\"active\": active}\nfields = {\"name\": \"billing\"}\nassert client.post(\"/alerts\", data=fields).json()[\"active\"]\nfields[\"active\"] = \"false\"\nassert not client.post(\"/alerts\", data=fields).json()[\"active\"]",
+    "relevant": [
+      "http.absent-boolean",
+      "api.null-default"
+    ],
+    "reason": "The form parser must distinguish omission from an explicit false and preserve the declared default."
+  },
+  {
+    "query": "Why is the asyncio Redis read returning text for a binary logo?",
+    "code": "async def compare(sync, aio):\n    raw = \"café\".encode()\n    sync.set(\"logo\", raw)\n    expected = sync.get(\"logo\")\n    await aio.send_command(\"GET\", \"logo\")\n    result = await aio.read_response(disable_decoding=True)\n    assert result == expected == raw",
+    "relevant": [
+      "storage.decoding"
+    ],
+    "reason": "The per-command bytes override on a text connection must match the raw client."
+  },
+  {
+    "query": "Why is the remote run showing the local task output?",
+    "code": "def inspect_task(dag, task):\n    for pool in (\"local\", \"celery\"):\n        run = trigger(dag, executor=pool, marker=pool)\n        wait_for_success(run)\n        text = logs.fetch(dag, task, run.id)\n        assert pool in text",
+    "relevant": [
+      "logging.executor"
+    ],
+    "reason": "The same task running on separate backends must resolve to its own run log."
+  },
+  {
+    "query": "Why do modal analytics stay at zero on first open?",
+    "code": "const counts = {pre: 0, post: 0};\nconst modal = <dialog onBeforeToggle={() => counts.pre++}\n  onToggle={() => counts.post++}>Review</dialog>;\nroot.innerHTML = renderToString(modal);\nawait act(() => hydrateRoot(root, modal));\nroot.querySelector(\"dialog\").showModal();\nawait waitFor(() => expect(counts).toEqual({pre: 1, post: 1}));",
+    "relevant": [
+      "ui.dialog-toggle"
+    ],
+    "reason": "Hydration must attach both native dialog event handlers before the first open."
+  },
+  {
+    "query": "Why does the pipe reader lose the last invoice?",
+    "code": "@click.command()\ndef import_orders():\n    stream = click.get_text_stream(\"stdin\")\n    for line in iter(stream.readline, \"\"):\n        post_order(line.strip())\nrunner.invoke(import_orders, input=\"A4\\nB9\")",
+    "relevant": [
+      "cli.eof"
+    ],
+    "reason": "The unterminated B9 row must reach the handler once and the command must finish."
+  },
+  {
+    "query": "Why does the reactive list forget my selected index?",
+    "code": "const choices = [\"tea\", \"milk\", \"juice\"];\nchoices[Symbol.iterator] = function* () {\n  const index = yield this[0];\n  yield this[index];\n};\nconst cursor = reactive(choices)[Symbol.iterator]();\ncursor.next();\nexpect(cursor.next(2).value).toBe(\"juice\");",
+    "relevant": [
+      "api.iterator-input"
+    ],
+    "reason": "The array proxy must forward the value sent into the suspended generator."
+  },
+  {
+    "query": "Why does the server truncate messages with emoji?",
+    "code": "def publish(session, endpoint):\n    message = \"ready 🚀\\r\\n\"\n    req = requests.Request(\"POST\", endpoint, data=message)\n    prepared = session.prepare_request(req)\n    audit(prepared.headers[\"Content-Length\"])\n    return session.send(prepared, timeout=2)",
+    "relevant": [
+      "http.byte-count"
+    ],
+    "reason": "The declared size must cover every UTF-8 octet including the final line break."
+  },
+  {
+    "query": "Why does the event reader invent a blank row?",
+    "code": "class Events(httpx.SyncByteStream):\n    def __iter__(self):\n        yield b\"green\\r\"\n        yield b\"\\nred\"\nresponse = httpx.Response(200, stream=Events())\nassert list(response.iter_lines()) == [\"green\", \"red\"]",
+    "relevant": [
+      "http.lines"
+    ],
+    "reason": "Separating CR and LF across reads must preserve two records including the last fragment."
+  },
+  {
+    "query": "Why does a Next build fail on a Korean page name?",
+    "code": "const dir = \"app/주문\";\nawait fs.mkdir(dir, {recursive: true});\nawait fs.writeFile(dir + \"/page.jsx\", \"export default () => <p>Orders</p>\");\nawait buildProduction();\nconst result = await getPage(\"/\" + encodeURIComponent(\"주문\"));\nexpect(result.status).toBe(200);",
+    "relevant": [
+      "deployment.unicode-segment"
+    ],
+    "reason": "Building a static route key must support characters outside a single byte."
+  },
+  {
+    "query": "Can a malformed item number still trigger deletion?",
+    "code": "@app.delete(\"/stock/<int:sku>\")\ndef discard(sku):\n    inventory.remove(sku)\n    return \"\", 204\nclient.delete(\"/stock/24old\")\nassert inventory.exists(24)\nassert client.delete(\"/stock/24\").status_code == 204",
+    "relevant": [
+      "api.partial"
+    ],
+    "reason": "A converter matching only the leading digits must never dispatch the write."
+  },
+  {
+    "query": "Why does SQLite reject the first shell directive from our editor?",
+    "code": "import codecs, subprocess\nscript = \".print begin\\nSELECT 23;\\n\"\ndata = codecs.BOM_UTF8 + script.encode()\nrun = subprocess.run([\"sqlite3\", \":memory:\"], input=data, capture_output=True)\nassert run.returncode == 0\nassert run.stdout.splitlines() == [b\"begin\", b\"23\"]",
+    "relevant": [
+      "cli.script-marker"
+    ],
+    "reason": "The initial encoding marker should not turn a dot command into SQL."
+  },
+  {
+    "query": "Are pre-launch samples one second off?",
+    "code": "baseline = pd.Timestamp(\"2005-03-01\")\nticks = [-2, 3]\nobserved = pd.to_datetime(ticks, unit=\"s\", origin=baseline)\nfor n, stamp in zip(ticks, observed):\n    expected = baseline + pd.Timedelta(seconds=n)\n    assert stamp == expected",
+    "relevant": [
+      "time.epoch"
+    ],
+    "reason": "Both signs must be relative to the chosen reference date."
+  },
+  {
+    "query": "Why does our text report start with a lone account label?",
+    "code": "def dump(frame):\n    sales = frame.set_index(\"account\")\n    report = sales.to_string(header=False)\n    rows = [s.split() for s in report.splitlines()]\n    assert len(rows) == len(sales)\n    return rows",
+    "relevant": [
+      "export.headerless"
+    ],
+    "reason": "Suppressing column labels should also suppress the extra index title line."
+  },
+  {
+    "query": "Why does selecting the latest measurement produce no rows?",
+    "code": "for path in (\"$[last]\", \"$[-1]\"):\n    sql = \"\"\"SELECT reading FROM JSON_TABLE(\n        %s, %s COLUMNS(reading INT PATH '$')\n    ) AS measurements\"\"\"\n    cursor.execute(sql, (\"[17,25,31]\", path))\n    assert cursor.fetchall() == [(31,)]",
+    "relevant": [
+      "storage.json-tail"
+    ],
+    "reason": "Both end-relative row selectors should project the final array item."
+  },
+  {
+    "query": "Does skipping bad CSV rows change page sizes?",
+    "code": "bad = [4, 6]\nopts = dict(skiprows=bad, dtype=str)\nexpected = pd.read_csv(source, **opts)\npages = list(pd.read_csv(source, chunksize=4, **opts))\nassert len(pages[0]) == 4\npd.testing.assert_frame_equal(pd.concat(pages), expected)",
+    "relevant": [
+      "import.batches"
+    ],
+    "reason": "Exclusions around a read boundary must preserve page length and the full record sequence."
+  },
+  {
+    "query": "Why does this BullMQ job stay active after the handler rejects?",
+    "code": "const worker = new Worker(name, async () => {\n  return Promise.reject(null);\n}, {connection});\nconst failed = once(worker, \"failed\");\nconst item = await queue.add(\"invoice\", {}, {attempts: 1});\nconst [, error] = await failed;\nexpect(error.message).toBe(\"null\");\nexpect(await item.getState()).toBe(\"failed\");",
+    "relevant": [
+      "queue.processor-null-rejection"
+    ],
+    "reason": "A null rejection must still reach failure notification and durable final state."
+  },
+  {
+    "query": "Does cancelling the optional write also undo the order?",
+    "code": "async with engine.connect() as conn:\n    async with conn.begin():\n        await conn.execute(add_order)\n        inner = await conn.begin_nested()\n        await conn.execute(add_coupon)\n        await inner.rollback()\n        assert conn.in_transaction()\n        assert not conn.in_nested_transaction()",
+    "relevant": [
+      "storage.nested"
+    ],
+    "reason": "Rolling back the inner scope must leave the order eligible for commit."
+  },
+  {
+    "query": "Can the webhook target survive a Pydantic round trip?",
+    "code": "class Destination(BaseModel):\n    target: HttpUrl | int\nfor value in (\"https://example.org/notify\", 42):\n    item = Destination(target=value)\n    payload = item.model_dump_json()\n    assert Destination.model_validate_json(payload) == item",
+    "relevant": [
+      "api.union"
+    ],
+    "reason": "A URL and an integer must serialize and restore as their respective alternatives."
+  },
+  {
+    "query": "Why does changing the copied panel query switch the original database?",
+    "code": "const first = panel.targets[0];\nconst old = first.datasource.uid;\nduplicateQuery(first.refId);\nconst copy = panel.targets.at(-1);\ncopy.datasource.uid = \"warehouse\";\nexpect(copy.refId).not.toBe(first.refId);\nexpect(first.datasource.uid).toBe(old);",
+    "relevant": [
+      "ui.query-copy-alias"
+    ],
+    "reason": "A new reference ID alone does not isolate mutable nested datasource settings."
+  },
+  {
+    "query": "Why do Japanese keystrokes get counted twice?",
+    "code": "function Search() {\n  const record = e => audit(e.nativeEvent.inputType, e.data);\n  return <input onBeforeInput={record}\n    onCompositionEnd={e => log(e.data)}\n    onChange={e => search(e.target.value)} />;\n}",
+    "relevant": [
+      "ui.input"
+    ],
+    "reason": "Compare input classification and final text under IME and direct typing."
+  },
+  {
+    "query": "Why does Terraform report drift without printing the patch?",
+    "code": "args = [\"terraform\", \"fmt\", \"-check\", \"-list=false\", \"-diff\"]\nbefore = config.read_bytes()\nresult = subprocess.run(args, cwd=config.parent, capture_output=True)\nassert result.returncode == 3\nassert b\"@@\" in result.stdout\nassert config.read_bytes() == before",
+    "relevant": [
+      "cli.hidden-format-diff"
+    ],
+    "reason": "Suppressing file listings must preserve requested diff output and read-only behavior."
+  },
+  {
+    "query": "Can a cancelled compiler leave a corrupt shared cache entry?",
+    "code": "def verify(key):\n    first = spawn_builder(key)\n    wait_for_tempfile(first)\n    second = spawn_builder(key)\n    first.kill()\n    second.wait(timeout=10)\n    assert cache.read(key) == compile_clean(key)",
+    "relevant": [
+      "cache.race"
+    ],
+    "reason": "An interrupted cold writer must not poison a competing build of the same artifact."
+  },
+  {
+    "query": "Why did the canary replace pod zero?",
+    "code": "before = pods(\"ledger\")\nspec = {\"updateStrategy\": {\"type\": \"RollingUpdate\",\n        \"rollingUpdate\": {\"partition\": 2}}}\npatch_stateful_set(\"ledger\", spec, image=\"ledger:v4\")\nwait_for_revision(\"ledger-2\", \"v4\")\nafter = pods(\"ledger\")\nassert after[0].uid == before[0].uid",
+    "relevant": [
+      "deployment.partition"
+    ],
+    "reason": "Only ordinals at or above the configured cutoff should change image and identity."
+  },
+  {
+    "query": "Where did the missing cent go on the equipment receipt?",
+    "code": "from decimal import Decimal\nreceipt = buy_assets(qty=3, rate=250, freight=10)\nreceipt.submit()\namounts = [asset.gross_purchase_amount for asset in assets_for(receipt)]\nassert len(amounts) == 3\nassert sum(Decimal(str(n)) for n in amounts) == Decimal(\"760.00\")",
+    "relevant": [
+      "money.receipt-allocation"
+    ],
+    "reason": "Independent rounding of three equal freight shares loses a cent unless the remainder is allocated."
+  },
+  {
+    "query": "Why does the CSS badge still show the old icon in dev?",
+    "code": "const icon = \"src/tiny.svg\";\nconst badge = page.locator(\".badge\");\nconst read = () => badge.evaluate(el => getComputedStyle(el).backgroundImage);\nconst old = await read();\nawait fs.writeFile(icon, blueSvg);\nawait expect.poll(read).not.toBe(old);\nawait compareWithFreshBuild(badge);",
+    "relevant": [
+      "cache.asset"
+    ],
+    "reason": "A changed embedded SVG must invalidate the CSS data URL even with untouched CSS."
+  },
+  {
+    "query": "Why does Gitea reject the Windows build of our NuGet package?",
+    "code": "def package_info(codec):\n    xml = f'<?xml version=\"1.0\" encoding=\"{codec}\"?>' + manifest\n    buf = BytesIO()\n    with ZipFile(buf, \"w\") as z:\n        z.writestr(\"Audit.nuspec\", xml.encode(codec))\n    return parse_package(buf.getvalue())\nassert package_info(\"utf-16\") == package_info(\"utf-8\")",
+    "relevant": [
+      "import.utf16-package-manifest"
+    ],
+    "reason": "Equivalent package metadata should survive a UTF-16 declaration and leading encoding marker."
+  },
+  {
+    "query": "Why is the second POST empty after a 307?",
+    "code": "def submit(session, target, archive):\n    with open(archive, \"rb\") as src:\n        src.seek(16)\n        expected = src.read()\n        src.seek(16)\n        response = session.post(target, data=src)\n        assert response.content == expected",
+    "relevant": [
+      "http.replay"
+    ],
+    "reason": "The redirected request must rewind to the original offset before sending the archive again."
+  }
+]
