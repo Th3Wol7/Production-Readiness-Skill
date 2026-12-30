@@ -17,6 +17,10 @@ Use one workflow by default. If asked for just one tool, run only that tool with
 4. Run `python -B READY --run` against the reviewed workflow. On BLOCKED diagnose, fix and repeat. On REVIEW inspect the captures, arrange the independent operator if the launcher has not already done so, then run `python -B READY --verify`. Never regenerate a session just to verify it. Rerun after source edits. Continue through all applicable stages without asking the user to operate the tools.
 5. Use the following sections for the checks that apply. Skip command repetitions already performed by READY for these exact inputs. Report untested, excluded and failed work. Only VERIFIED confirms the declared evidence. Discovery and planning are never release verdicts.
 
+## Determine what a correct result means
+
+Before reading implementation or running a business application, isolate the public handbook and API description. Follow [business semantics](SEMANTICS.md). Record predictions, derive executable accounting, lifecycle and cross-consumer rules, and freeze their sources before observing results. Compare independently calculated answers on fresh sequences. Treat generated quantities as test inputs only. Review every unmapped clause, unexercised rule and discrepancy. A matched implementation alone cannot justify the expected result.
+
 ## Discover the model before writing tests
 
 For a local stateful HTTP application with an API description, freeze predictions and use [automatic model discovery](MODEL.md) before inspecting implementation or historical suggestions. Run discovery on the supplied examples unchanged first. Save the raw report before tuning. Check which actions never succeeded, inferred contexts and differences after restart. Validate hypotheses through a separate business consumer and a passing neighbor. Record whether a report, independently written test or manual inspection first exposed each issue. Configure model in readiness.json for recurring verification. Use adapters for unsupported surfaces and remaining obligations. Never execute an unreviewed launcher or touch live data.

@@ -16,6 +16,7 @@ from itertools import combinations
 from pathlib import Path
 
 import gate
+import semantics
 from behavior import boundaries
 from handoffs import canonical
 
@@ -108,7 +109,7 @@ def inventory(spec, reader=None):
     )
 
 
-def request(port, path, body=None):
+def request(port, path, body=None, report=False):
     conn = HTTPConnection("127.0.0.1", port, timeout=5)
     try:
         if body is None:
@@ -123,6 +124,8 @@ def request(port, path, body=None):
         if body is None:
             gate.require(response.status == 200, "Observation failed")
             state = json.loads(data, object_pairs_hook=gate.unique_keys)
+            if report:
+                return state
             gate.require(
                 isinstance(state, dict) and state, "Select a business state object"
             )
@@ -294,7 +297,7 @@ def followups(actions, counter, origin, before, after):
                 )
 
 
-def learn(reader, actions, command, budget, restart):
+def learn(reader, actions, command, budget, restart, contract=None):
     names = list(actions)
     gate.require(
         reader and 2 <= len(names) <= budget <= 512,
@@ -313,6 +316,14 @@ def learn(reader, actions, command, budget, restart):
         for label, (_, data) in boundaries({name: body}, names).items():
             probes[label] = (route, data)
     pool = {**actions, **probes}
+    if contract:
+        stories, challenges = contract.schedule(pool)
+        gate.require(
+            len(stories) + len(pending) <= budget - 1,
+            "Increase budget for the policy stories",
+        )
+        pending.extend(stories)
+        rng.shuffle(challenges)
     pairs = [(a, b) for a in names for b in names]
     rng.shuffle(pairs)
     variants = list(probes)
@@ -348,6 +359,8 @@ def learn(reader, actions, command, budget, restart):
             break
         if pending:
             trace = pending.pop(0)
+        elif contract and challenges and attempt % 3 == 1:
+            trace = challenges.pop()
         elif branches and attempt % 2 == 0:
             _, prefix, base, route, data = branches.pop()
             label = f"{base} variant {len(pool)}"
@@ -396,6 +409,14 @@ def learn(reader, actions, command, budget, restart):
                     route, data = pool[name]
                     status = request(port, route, data)
                     after = request(port, reader)
+                    if contract:
+                        reports = {
+                            path: request(port, path, report=True)
+                            for path in contract.reports
+                        }
+                        contract.observe(
+                            seq, before, route, data, status, after, reports
+                        )
                     target = remember(after, seq)
                     delta = changed(before, after)
                     ok = status < 300
@@ -486,6 +507,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("spec", type=Path)
     parser.add_argument("--reader")
+    parser.add_argument("--brief", type=Path)
+    parser.add_argument("--policy", type=Path)
+    lock = parser.add_mutually_exclusive_group()
+    lock.add_argument("--freeze", type=Path)
+    lock.add_argument("--seal", type=Path)
     parser.add_argument("--budget", type=int, default=192)
     parser.add_argument("--restart", action="store_true")
     args, command = sys.argv[1:], []
@@ -503,8 +529,31 @@ def main():
         "omitted": omitted,
         "status": "DISCOVERY",
     }
+    if options.brief:
+        text = semantics.document(options.brief).decode("utf-8-sig")
+        result["obligations"] = semantics.inventory(text)
+    contract = None
+    if options.freeze or options.policy or options.seal or (command and options.brief):
+        if not options.brief or not options.policy:
+            parser.error("Supply --brief and --policy")
+        if options.freeze and not command:
+            gate.create(
+                options.freeze,
+                semantics.seal(options.spec, options.brief, options.policy),
+            )
+            result["status"] = "FROZEN"
+        elif options.seal and command:
+            contract = semantics.Contract(
+                options.spec, options.brief, options.policy, options.seal, actions
+            )
+        else:
+            parser.error("Freeze without a launcher, or run with --seal and a launcher")
     if command:
-        result.update(learn(reader, actions, command, options.budget, options.restart))
+        result.update(
+            learn(reader, actions, command, options.budget, options.restart, contract)
+        )
+        if contract:
+            contract.finish(result)
     print(json.dumps(result, allow_nan=False))
     return int(result["status"] == "BLOCKED")
 

@@ -42,8 +42,17 @@ with tempfile.TemporaryDirectory() as folder:
         **{path: {"post": {"requestBody": {"content": {"application/json": {"example": data}}}}}
            for path, data in [("/thread", {"shaft": "B", "ends": 4}), ("/tie", {"treadle": 1, "shafts": ["B"]})]}
     }})
+    (root / "brief.md").write_text("The total counts all ends across shafts.")
+    (root / "policy.py").write_text(
+        'RULES = {"ends": "The total counts all ends across shafts."}\n'
+        'def check(before, route, payload, status, after, reports):\n'
+        '    yield "ends", sum(after["ends"].values()), after["total"]\n'
+    )
+    model = ["openapi.json", "--brief", "brief.md", "--policy", "policy.py"]
+    call("model", *model, "--freeze", "contract.lock.json")
     config = {
-        "model": ["openapi.json", "--budget", "3", "--", sys.executable, "-B", str(fixture), "{port}"],
+        "model": [*model, "--seal", "contract.lock.json", "--budget", "4", "--",
+                  sys.executable, "-B", str(fixture), "{port}"],
         "behavior": ["adapter.py"],
         "implementation": ["app.py"],
         "preserve": [["--keep", "app.py", "--exit", "0", "--", sys.executable, "-B", "test_probe.py"]],
@@ -99,7 +108,8 @@ with tempfile.TemporaryDirectory() as folder:
         "preserve", "finish run", "model", "behavior", "gate run", "engine run", "contrasts", "handoffs",
         "retain", "finish verify", "gate verify", "engine verify"
     ]
-    assert report["model"]["states"] == 3 and report["model"]["runs"] == 3
+    assert report["model"]["states"] >= 3 and report["model"]["runs"] == 4
+    assert report["model"]["business"]["checks"]["ends"] >= 4
     assert report["behavior"]["model"] and report["behavior"]["runs"] == 27
     verified = json.loads(call("--verify"))
     for tool in ("model", "behavior"):

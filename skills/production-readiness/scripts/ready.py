@@ -182,6 +182,8 @@ def execute(options, report):
     release = config.get("release")
     explorers = [tool for tool in ("model", "behavior") if tool in config]
     versions = {tool: gate.digest((HERE / (tool + ".py")).read_bytes()) for tool in explorers}
+    if "model" in explorers:
+        versions["semantics"] = gate.digest((HERE / "semantics.py").read_bytes())
     before = gate.snapshot()
     if options.run:
         RECEIPT.unlink(missing_ok=True)

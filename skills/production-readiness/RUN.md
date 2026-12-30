@@ -141,6 +141,7 @@ Read `next_offsets` for the list you want to continue. If it shows `"fix_leads":
 | Historical failures and experiments | `lookup --terms "queue replay"` or `suggest --terms "queue replay"` |
 | Obligation lifecycle | `engine init`, `reconcile`, `extend`, `freeze --driver tests/probe.py`, `run --driver tests/probe.py`, `verify` |
 | Six-area gate | `gate init`, `gate freeze --decisions`, `gate run`, `gate verify` |
+| Business rules | [`model openapi.json --brief brief.md`](SEMANTICS.md) |
 | API model discovery | [`model openapi.json`](MODEL.md) |
 | Stateful operations | [`behavior tests/behavior.py`](BEHAVIOR.md) |
 | Existing data | `preserve --keep original.csv --exit 0 -- python -B tests/reimport.py` |

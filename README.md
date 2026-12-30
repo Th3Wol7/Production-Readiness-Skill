@@ -10,6 +10,10 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 [Install](#install) · [Try it](#try-it) · [Automatic execution](skills/production-readiness/HOOKS.md) · [Command guide](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
+## Check business rules independently
+
+Two screens can show the same incorrect invoice. Give the agent your operator guide and API description so it can calculate what the customer should owe, check who may reverse a payment and reconcile the remaining balance. The [business rule guide](skills/production-readiness/SEMANTICS.md) shows how to freeze expectations before testing, run them against the application and see which rules were never exercised.
+
 ## Learn how an application behaves
 
 With an OpenAPI JSON description, a stable state endpoint and a trusted local launch command, the skill can exercise a disposable service without a hand-written test adapter. It reports which operations succeeded, which became possible after earlier changes, what changed and what survived a restart. Use the [automatic discovery guide](skills/production-readiness/MODEL.md) for a first run. Review each proposed business rule against a real consumer before relying on it.

@@ -31,6 +31,8 @@ FILES = (
     "scripts/ready.py",
     "scripts/behavior.py",
     "scripts/model.py",
+    "scripts/semantics.py",
+    "SEMANTICS.md",
     "MODEL.md",
     "BEHAVIOR.md",
     "scripts/engine.py",
