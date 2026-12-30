@@ -6,9 +6,44 @@ const {randomBytes} = require('node:crypto');
 const read = file => JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
 const write = (file,value) => fs.writeFileSync(file,JSON.stringify(value,null,2));
 
+// A second origin-matched page observes local writes, including writes undone in one action.
+async function watch(page,task,oracle) {
+  if(task.effects==='oracle'){
+    if(typeof oracle?.snapshot!=='function')throw Error('Missing business state reader');
+    const read=async()=>{
+      const value=await oracle.snapshot(page,task.id);
+      if(value==null)throw Error('Empty state snapshot');
+      return structuredClone(value);
+    };
+    let previous=await read();
+    return async()=>{
+      const next=await read();
+      const count=Number(!require('node:util').isDeepStrictEqual(previous,next));
+      previous=next;
+      return count;
+    };
+  }
+  if(!task.effects?.startsWith('local:')||!task.effects.slice(6).trim())
+    throw Error('Name the watched local storage key or use oracle');
+  const peer=await page.context().newPage();
+  const origin=new URL(page.url()).origin;
+  const blank=origin+'/.readiness-observer-'+randomBytes(12).toString('hex');
+  await peer.route(blank,r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));
+  await peer.goto(blank);
+  await peer.evaluate(key=>{
+    let count=0;
+    addEventListener('storage',e=>{
+      if(e.storageArea===localStorage&&(e.key===key||e.key===null))count++;
+    });
+    window.takeChanges=()=>{const n=count;count=0;return n;};
+  },task.effects.slice(6));
+  await page.bringToFront();
+  return ()=>peer.evaluate(()=>window.takeChanges());
+}
+
 async function session(browser, url, packet, reviewer, axe, dir, oracle) {
   const rows=[];
-  let page,task,row,frozen=false,done=false,before;
+  let page,task,row,frozen=false,done=false,before,changes;
   const inside=()=>new URL(page.url()).origin===new URL(url).origin;
   const file=name=>path.join(dir,name);
   async function audit() {
@@ -32,13 +67,17 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
     frozen=false;
     row={id:task.id,mode:task.mode,errors:0,actions:[],tabs:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
     const touch=task.mode==='touch';
-    page=await browser.newPage({viewport:touch?{width:360,height:780}:{width:1280,height:800},hasTouch:touch,reducedMotion:'reduce'});
+    const context=await browser.newContext({viewport:touch?{width:360,height:780}:{width:1280,height:800},hasTouch:touch,reducedMotion:'reduce'});
+    page=await context.newPage();
     const current=row;
     page.on('dialog',async d=>{current.dialogs++;await d.dismiss();});
     page.setDefaultTimeout(2500);
     await page.addInitScript({path:axe});
     const response=await page.goto(url,{timeout:20000});
     if(!response?.ok())throw Error('Application did not start');
+    changes=await watch(page,task,oracle);
+    row.effects={source:task.effects,commits:[],changes:[],outside:0};
+    if(task.contrast&&typeof oracle?.answer!=='function')throw Error('Missing comparison judge');
     if(oracle)before=await oracle.before(page,task.id);
     await audit();
   }
@@ -51,23 +90,32 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
       return [el.tagName,el.getAttribute('aria-label'),el.labels?.[0]?.innerText,el.innerText?.slice(0,100),el.getAttribute('placeholder')].filter(Boolean).join(' ');
     });
     await page.screenshot({path:file('view.png'),animations:'disabled'});
-    return {compareNeeded:!!task.compare&&!row.comparison,goal:task.goal,mode:task.mode,left:task.budget-row.actions.length,firstNeeded:!row.first,afterReload:frozen,error,focus,tree};
+    return {answerNeeded:!!task.contrast&&!row.comparison,compareNeeded:!!task.compare&&!row.comparison,goal:task.goal,mode:task.mode,left:task.budget-row.actions.length,firstNeeded:!row.first,afterReload:frozen,error,focus,tree};
   }
   async function act(list) {
     if(!Array.isArray(list))throw Error('Use a list of actions');
     for(const cmd of list) {
       if(!Array.isArray(cmd))throw Error('Invalid action');
-      const [op,a,b,c]=cmd;
+      const commit=cmd[0]==='commit';
+      const [op,a,b,c]=commit?cmd.slice(1):cmd;
+      if(commit&&(!['role','at','text','type','select','key'].includes(op)||
+         (op==='key'&&['Tab','Shift+Tab'].includes(a))))return state('Invalid commit action');
+      if(commit&&task.compare&&!row.comparison)return state('Record comparison before committing');
       if(op==='first' && !row.first && typeof a==='string' && a.trim().length>=8) {
         row.first=a;continue;
       }
       if (!row.first)return state('Describe your first choice before acting');
       if(op==='audit'){await audit();continue;}
       if(op==='compare' && task.compare && !frozen && !row.comparison) {
-        if(!['together','separate','unknown'].includes(a)||typeof b!=='string'||b.trim().length<12)
+        if(!['visible','scroll','separate','unknown'].includes(a)||typeof b!=='string'||b.trim().length<12)
           return state('Describe where the relevant differences were visible');
         await audit();
-        row.comparison={layout:a,reason:b,audit:row.audits};
+        if(task.contrast&&c!==null&&!Number.isSafeInteger(c))return state('Supply an integer answer or null');
+        row.comparison={layout:a,reason:b,audit:row.audits,beforeCommit:!row.effects.commits.length};
+        if(task.contrast){
+          row.comparison.answer=c;
+          row.comparison.correct=c!==null&&await oracle.answer(task.id,c,before)===true;
+        }
         continue;
       }
       if(op==='reload'&&!frozen) {
@@ -81,8 +129,9 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
       if(op==='finish' && frozen && typeof a==='boolean' && Number.isInteger(b) && b>=1 && b<=7 && typeof c==='string' && c.trim().length>=8) {
         row.claimed=a;row.ease=b;row.note=c;
         row.checks=oracle?await oracle.check(page,task.id,before):{observedAfterReload:a};
+        row.effects.outside+=await changes();
         rows.push(row);
-        await page.close();
+        await page.context().close();
         if(rows.length===packet.tasks.length)done=true;
         else await start();
         return state();
@@ -93,7 +142,9 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
       const click=['role','text','at'].includes(op);
       if(!['key','type','scroll','select'].includes(op)&&!click)return state('Unsupported command');
       if(keyboard && (click||op==='select'||op==='scroll'))return state('Keyboard only');
+      row.effects.outside+=await changes();
       row.actions.push(click?'click':op);
+      if(commit)row.effects.commits.push(row.actions.length);
       try {
         if(!inside())throw Error('Outside application');
         if(click) {
@@ -116,11 +167,13 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
           await page.keyboard.insertText(a);
         } else if(op==='scroll')await page.mouse.wheel(0,a);
         else await page.getByRole('combobox',{name:a,exact:true}).selectOption({label:b});
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(150);
         row.overflow ||= await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
       } catch {
         row.errors++;
         return state('Could not perform '+op+'. Remaining actions skipped');
+      } finally {
+        row.effects.changes.push(await changes());
       }
     }
     return state();

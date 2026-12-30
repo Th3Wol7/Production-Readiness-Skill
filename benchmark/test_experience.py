@@ -83,6 +83,7 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
                 "mode": mode,
                 "id": "reserve",
                 "budget": 10,
+                "effects": "local:book",
             }
             for mode in ("pointer", "touch", "keyboard")
         ],
@@ -114,6 +115,7 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
             overflow=False,
             dialogs=0,
             issues={},
+            effects=dict(source="local:book", commits=[1], changes=[1], outside=0),
             audits=3,
             tabs=[],
             first="Choose a seat",

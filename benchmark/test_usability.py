@@ -12,7 +12,7 @@ import usability
 
 tasks = [
     dict(
-        id=k, goal="Correct the number of reserved items for Friday", mode=k, budget=14
+        id=k, goal="Correct the number of reserved items for Friday", mode=k, budget=14, effects="local:book"
     )
     for k in ["pointer", "keyboard", "touch"]
 ]
@@ -34,6 +34,7 @@ with TemporaryDirectory() as tmp:
                 overflow=False,
                 dialogs=0,
                 issues={},
+                effects=dict(source="local:book", commits=[], changes=[0], outside=0),
                 audits=3,
                 tabs=[],
                 first="I expect reservations under the date",
@@ -53,14 +54,27 @@ with TemporaryDirectory() as tmp:
         return usability.evaluate(packet, data)
 
     assert verify(report)["completed"] == 3
+    explicit = copy.deepcopy(report)
+    explicit["rows"][1]["effects"].update(commits=[1], changes=[1])
+    assert verify(explicit)["completed"] == 3
     variant = copy.deepcopy(packet)
-    variant["tasks"][1].update(compare=True, tabLimit=0)
+    variant["tasks"][1].update(compare=True, contrast=True, tabLimit=0)
     usability.validate(variant, {"pointer", "keyboard", "touch"})
     compared = copy.deepcopy(report)
-    choice = dict(layout="together", audit=2, reason="I could compare both totals above the selector")
+    choice = dict(layout="visible", correct=True, answer=0, beforeCommit=True, audit=2, reason="I could compare both totals above the selector")
     compared["rows"][1].update(comparison=choice, audits=4)
     assert usability.evaluate(variant, compared)["keyboard"]["keyboard keyboard"]["limit"] == 0
     for change in ({"tabs": [1]}, {"tabs": [2]}, {"tabs": [1, 1]}, {"tabs": None},
+                   {"effects": None},
+                   {"effects": dict(rows[1]["effects"], changes=[1])},
+                   {"effects": dict(rows[1]["effects"], commits=[1], changes=[2])},
+                   {"effects": dict(rows[1]["effects"], changes=[])},
+                   {"effects": dict(rows[1]["effects"], source="local:other")},
+                   {"effects": dict(rows[1]["effects"], changes=[2])},
+                   {"effects": dict(rows[1]["effects"], outside=1)},
+                   {"comparison": dict(choice, beforeCommit=False)},
+                   {"comparison": dict(choice, correct=False)},
+                   {"comparison": dict(choice, layout="scroll")},
                    {"comparison": None}, {"comparison": dict(choice, audit=3)},
                    {"comparison": dict(choice, layout="separate")},
                    {"comparison": dict(choice, layout="unknown")}):
@@ -76,11 +90,12 @@ with TemporaryDirectory() as tmp:
     history = Path(__file__).with_name("usability-sessions.json")
     rejected = []
     for r in json.loads(history.read_bytes()):
-        task = dict(id=r["task"], mode=r["mode"], budget=r["budget"])
+        task = dict(effects="local:book", id=r["task"], mode=r["mode"], budget=r["budget"])
         sample = dict(
             r,
             id=task["id"],
             tabs=[],  # Legacy records lack Tab telemetry. Replay the rating and error rules only.
+            effects=dict(source="local:book", commits=[], changes=[0]*len(r["actions"]), outside=0),
             checks=r["outcomes"],
             claimed=bool(r["claimed"]),
             overflow=bool(r["overflow"]),

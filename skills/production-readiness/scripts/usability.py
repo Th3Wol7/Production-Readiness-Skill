@@ -26,7 +26,13 @@ def validate(study, screens):
     )
     for task in tasks:
         require(
-            set(task) - {"compare", "tabLimit"} == {"id", "mode", "budget", "goal"}
+            set(task) - {"compare", "contrast", "tabLimit"} == {"id", "mode", "budget", "goal", "effects"}
+            and isinstance(task["effects"], str)
+            and (task["effects"] == "oracle" or (
+                task["effects"].startswith("local:") and task["effects"][6:].strip()
+            ))
+            and type(task.get("contrast", False)) is bool
+            and (not task.get("contrast") or task.get("compare") is True)
             and type(task["budget"]) is int
             and type(task.get("compare", False)) is bool
             and ("tabLimit" not in task or (
@@ -37,7 +43,7 @@ def validate(study, screens):
             and isinstance(task["goal"], str)
             and len(task["goal"].strip()) >= 18
             and 1 <= task["budget"] <= 100,
-            "Supply a goal, action budget, optional boolean compare and keyboard tabLimit",
+            "Supply goal, budget and effects (local:key or oracle). Contrast requires comparison",
         )
 
 
@@ -115,6 +121,26 @@ def evaluate(packet, data):
             effort[key] = {"actions": len(actions), "tabs": len(tabs), "limit": limit}
             if len(tabs) > limit:
                 problems.append(f"{key} used {len(tabs)} Tabs, limit {limit}")
+        effects = row.get("effects")
+        require(isinstance(effects, dict) and effects.get("source") == task["effects"],
+                "Missing or mismatched state observer")
+        commits = effects.get("commits")
+        counts = effects.get("changes")
+        outside = effects.get("outside")
+        require(
+            isinstance(counts, list) and len(counts) == len(actions)
+            and all(type(n) is int and n >= 0 for n in counts)
+            and type(outside) is int and outside >= 0
+            and isinstance(commits, list)
+            and all(type(i) is int and 1 <= i <= len(actions)
+                    and actions[i - 1] != "scroll" and i not in row.get("tabs", []) for i in commits)
+            and commits == sorted(set(commits)),
+            "Invalid business effect trace",
+        )
+        if outside or any(n and i not in commits for i, n in enumerate(counts, 1)):
+            problems.append(key + " changed data outside intended commits")
+        if any(n > 1 for n in counts):
+            problems.append(key + " multiple storage changes in one input")
         if task.get("compare"):
             choice = row.get("comparison")
             require(
@@ -126,7 +152,12 @@ def evaluate(packet, data):
                 and 2 <= choice["audit"] <= row["audits"] - 2,
                 "Missing comparison observation before reload",
             )
-            if choice.get("layout") != "together":
+            if task.get("contrast") and (
+                type(choice.get("answer")) is not int or choice.get("correct") is not True
+                or choice.get("layout") != "visible"
+            ):
+                problems.append(key + " missing visible and correct comparison")
+            if choice.get("beforeCommit") is not True or choice.get("layout") not in {"visible", "scroll"}:
                 problems.append(key + " required memory or lacked comparison evidence")
         checks = row["checks"]
         issues = row["issues"]

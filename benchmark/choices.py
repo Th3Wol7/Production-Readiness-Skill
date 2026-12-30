@@ -32,7 +32,7 @@ def wins(base, skill):
     )
 
 
-def compare(rows):
+def compare(rows, summarize=summarize, wins=wins, layouts=("together", "separate", "unknown")):
     arms = ("global", "skill")
     apps = sorted({r["app"] for r in rows})
     assert len(rows) == 32 and len(apps) == 2
@@ -56,7 +56,7 @@ def compare(rows):
                 tabs = r["tab_positions"]
                 assert len(tabs) == r["tabs"] and tabs == sorted(set(tabs))
                 assert all(0 < t <= r["attempts"] and r["actions"][t-1] == "key" for t in tabs)
-                assert r["comparison"] in {"together", "separate", "unknown"}
+                assert r["comparison"] in layouts
                 assert r["decision"] and r["audits"] >= 4 and 1 <= r["ease"] <= 7
                 assert r["outcomes"] and r["correct"] == all(r["outcomes"].values())
                 assert r["success"] == bool(r["claimed"] and r["correct"] and r["attempts"])
