@@ -60,6 +60,7 @@ async function test() {
     }
     assert.deepEqual(s.result().rows[0].effects.changes,[2,1]);
     assert.deepEqual(s.result().rows[0].travel,[1]);
+    assert.deepEqual(s.result().rows[0].travelView,[true]);
     const page=await browser.newPage({viewport:{width:320,height:650}});
     await page.goto('http://127.0.0.1:'+server.address().port);
     const pair={

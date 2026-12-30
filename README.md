@@ -2,6 +2,8 @@
 
 # Production Readiness Skill
 
+[Version 15 decision and focus checks](skills/production-readiness/UX.md#rehearse-a-constrained-choice) · [Keyboard evidence](skills/production-readiness/USABILITY.md#visible-keyboard-navigation)
+
 [Version 14 follow-up checks](skills/production-readiness/USABILITY.md#continue-after-saving) · [Review newly discovered obligations](skills/production-readiness/ENGINE.md#new-obligations-after-implementation)
 
 [Version 13 changes and replay results](benchmark/CLARITY.md)

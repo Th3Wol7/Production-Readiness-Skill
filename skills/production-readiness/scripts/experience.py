@@ -94,6 +94,30 @@ def validate(inventory, journeys, excluded):
         )
 
 
+def screenshot(folder, phase, file, width, phone):
+    path = folder / file
+    check_path(path)
+    require(
+        path.is_file() and 100 < path.stat().st_size <= 12_000_000,
+        "Invalid screenshot",
+    )
+    raw = path.read_bytes()
+    require(
+        raw.startswith(b"\x89PNG\r\n\x1a\n")
+        and struct.unpack(">II", raw[16:24]) == (width, 800 if phone else 850),
+        "Unexpected screenshot dimensions",
+    )
+    name = f"{phase}-{digest(raw)}.png"
+    target = STATE / name
+    if target.exists():
+        check_path(target)
+        require(digest(target.read_bytes()) == digest(raw), "Screenshot changed")
+    else:
+        with target.open("xb") as stream:
+            stream.write(raw)
+    return name
+
+
 def capture(folder, phase, journeys, read):
     rows = read(folder, "browser.json", None)
     pending = {(k, m) for k in screens(journeys) for m in ("desktop", "phone")}
@@ -123,31 +147,15 @@ def capture(folder, phase, journeys, read):
             ),
             "Check layout and viewport",
         )
-        file = f"{key}-{mode}.png"
-        require(row["file"] == file, "Screenshot mismatch")
-        path = folder / file
-        check_path(path)
-        require(
-            path.is_file() and 100 < path.stat().st_size <= 12_000_000,
-            "Invalid screenshot",
-        )
-        raw = path.read_bytes()
-        require(
-            raw.startswith(b"\x89PNG\r\n\x1a\n")
-            and struct.unpack(">II", raw[16:24]) == (width, 800 if phone else 850),
-            "Unexpected screenshot dimensions",
-        )
-        name = f"{phase}-{digest(raw)}.png"
-        target = STATE / name
-        if target.exists():
-            check_path(target)
-            require(digest(target.read_bytes()) == digest(raw), "Screenshot changed")
-        else:
-            with target.open("xb") as stream:
-                stream.write(raw)
+        frames = [f"{key}-{mode}-{i}.png" for i in range(len(states))]
+        require(row["frames"] == frames and row["file"] == frames[-2 if phone else -1],
+                "Missing journey frames")
+        images = [screenshot(folder, phase, file, state["width"], phone)
+                  for file, state in zip(frames, states)]
         evidence.append(
             {
-                "file": name,
+                "file": images[-2 if phone else -1],
+                "frames": images,
                 "screen": key,
                 "mode": mode,
                 "states": states,
@@ -160,16 +168,17 @@ def capture(folder, phase, journeys, read):
 
 def review(action, proof, seal, parse):
     flags = set()
+    views = set()
     for rows in proof.values():
         for item in rows:
+            views.add(item["screen"] + "/" + item["mode"])
             for state in item["states"]:
                 flags.update(state["copy"])
-            path = STATE / item["file"]
-            check_path(path)
-            require(
-                digest(path.read_bytes()) == path.stem.split("-", 1)[1],
-                "Changed screenshot",
-            )
+            for name in item["frames"]:
+                path = STATE / name
+                check_path(path)
+                require(digest(path.read_bytes()) == path.stem.split("-", 1)[1],
+                        "Changed screenshot")
     if action == "run":
         TEMPLATE.unlink(missing_ok=True)
         create(
@@ -177,11 +186,19 @@ def review(action, proof, seal, parse):
             {
                 "report": seal, "pass": False, "findings": dict.fromkeys(REVIEW, ""),
                 "copy_review": dict.fromkeys(sorted(flags), ""),
+                "frame_review": dict.fromkeys(sorted(views), ""),
             },
         )
         return "UNVERIFIED until images reviewed and verify passes"
     check_path(TEMPLATE)
     data = parse(TEMPLATE.read_bytes())
+    frames = data.get("frame_review")
+    require(
+        isinstance(frames, dict) and set(frames) == views
+        and all(isinstance(value, str) and len(value.strip()) >= 40 for value in frames.values())
+        and len(set(frames.values())) == len(views),
+        "Inspect entry, decision and result frames separately on desktop and phone",
+    )
     notes = data["findings"]
     resolutions = data.get("copy_review")
     require(

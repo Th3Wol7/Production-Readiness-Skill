@@ -78,3 +78,7 @@ Start with `node RUNNER act INVITATION`. Inspect view.png next to the invitation
 For consecutive operations add `"followupLimit": 3` to a task with a larger budget. Choose a different limit before freezing if the work requires more input. Mark each intended save with commit. The operator runner accepts the slash key for search. The gate requires at least two real changes, one per declared save, and bounds every interval from one commit through the next. On keyboard paths the active element must remain visible after each save. Verify logical focus order and correct intermediate state in the application probe too.
 
 Supply `oracle.receipt(page,id,before)` returning three distinct visible facts under target, choice and status. Each uses the same selector and exact text shape as display. Derive their expected values independently. The runner checks the initial viewport on reload. A generic count or stale notification is insufficient. Use a single authoritative saved result, with a clear path back to the changed item.
+
+## Visible keyboard navigation
+
+Replay keyboard studies after updating. Each navigation input has a corresponding travelView boolean. Obscured, clipped or lost focus blocks the route. For composite widgets the check uses the active descendant when specified. This measures the target, not nearby information. Test the surrounding facts separately using the browser decision rehearsal in UX.md. Count full routes with revised criteria, including the effort to return to the prior option.

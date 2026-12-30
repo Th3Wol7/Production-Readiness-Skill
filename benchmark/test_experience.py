@@ -131,6 +131,11 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
     run("verify", ok=False)
     record["copy_review"]["vague"] = "Synthetic submit control for the review test"
     review.write_text(json.dumps(record))
+    run("verify", ok=False)
+    assert set(record["frame_review"]) == {"reserve/desktop", "reserve/phone"}
+    for key in record["frame_review"]:
+        record["frame_review"][key] = "Entry exposes booking and saved seat status is visible on " + key
+    review.write_text(json.dumps(record))
     assert run("verify")["upgrade_tested"] is False
     del record["findings"]["alternatives"]
     review.write_text(json.dumps(record))

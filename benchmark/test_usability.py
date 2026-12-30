@@ -105,11 +105,20 @@ with TemporaryDirectory() as tmp:
         else:
             assert receipt and focus and gap <= 2
 
+    for visibility in (None, [], [False], [1]):
+        trial = copy.deepcopy(report)
+        trial["rows"][1].update(tabs=[1], travel=[1], travelView=visibility)
+        try:
+            verify(trial)
+        except ValueError:
+            continue
+        raise AssertionError("Accepted missing or obscured keyboard focus")
+
     for count in (4, 5):
         trial = copy.deepcopy(report)
         trial["rows"][1].update(
             actions=["key"] * (count + 1),
-            tabs=[1, 2], travel=list(range(1, count + 1)),
+            tabs=[1, 2], travel=list(range(1, count + 1)), travelView=[True] * count,
             effects=dict(source="local:book", commits=[], changes=[0] * (count + 1), outside=0),
         )
         try:

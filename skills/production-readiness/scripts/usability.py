@@ -135,6 +135,14 @@ def evaluate(packet, data):
                 and travel == sorted(set(travel)) and set(tabs) <= set(travel),
                 "Missing or invalid keyboard travel positions",
             )
+            if travel:
+                visible = row.get("travelView")
+                require(isinstance(visible, list) and len(visible) == len(travel)
+                        and all(type(v) is bool for v in visible),
+                        "Missing keyboard visibility evidence")
+                for index, seen in zip(travel, visible):
+                    if not seen:
+                        problems.append(f"{key} navigation input {index} lost or obscured focus")
             streak = longest = 0
             previous = -1
             for index in travel:

@@ -97,7 +97,7 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
   async function start() {
     task=packet.tasks[rows.length];
     frozen=false;
-    row={id:task.id,mode:task.mode,errors:0,actions:[],tabs:[],travel:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
+    row={id:task.id,mode:task.mode,errors:0,actions:[],tabs:[],travel:[],travelView:[],audits:0,issues:{},targets:{},dialogs:0,overflow:false};
     const touch=task.mode==='touch';
     const context=await browser.newContext({viewport:touch?{width:360,height:780}:{width:1280,height:800},hasTouch:touch,reducedMotion:'reduce'});
     page=await context.newPage();
@@ -219,6 +219,18 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
         return state('Could not perform '+op+'. Remaining actions skipped');
       } finally {
         row.effects.changes.push(await changes());
+        if(keyboard&&row.travel.at(-1)===row.actions.length){
+          row.travelView.push(await page.evaluate(key=>{
+            const el=document.activeElement;
+            if(!el||el===document.body)return ['PageDown','PageUp','Home','End'].includes(key);
+            const target=el.getAttribute('aria-activedescendant');
+            const item=target?document.getElementById(target):el;
+            if(!item?.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;
+            const r=item.getBoundingClientRect();
+            return r.width>0&&r.height>0&&r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
+              [.12,.5,.88].every(y=>item.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height*y)));
+          },a));
+        }
         if(commit&&row.continuity&&keyboard){
           row.continuity.focus.push(await page.evaluate(()=>{
             const el=document.activeElement;

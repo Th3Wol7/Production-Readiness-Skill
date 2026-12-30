@@ -7,6 +7,16 @@ description: Use when building, extending, repairing, deploying or assessing an 
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
 
+## Make the hard path easy to see and operate
+
+For a working collection, start with a named, searchable worklist beside a stable decision area on desktop. On a phone open the selected record as its own view with a clear return. Reserve dialogs for brief, bounded decisions. Compare a second layout against this one with the longest realistic labels. Use the one that makes the right choice easier to find, compare and finish. Apply the [decision rehearsal](UX.md#rehearse-a-constrained-choice) before building out the rest.
+
+Give the eye a consistent path. Align comparable numbers and units under brief headings. Keep the current selection distinct from a recommendation. Show the two leading options, active constraints, difference and action together. Put itemized calculations and exceptions behind accessible details. Avoid repeated panels, sentences of metrics, clipped controls and toolbars competing with content. Use deliberate type scale, spacing and one clear emphasis. Read the narrow screenshot without the accessibility tree. If the reviewer must remember a number, guess which filter applies or scroll past controls to see the decision, redesign it.
+
+Test the changed-mind path from a cold start. Make search first, Enter open the match, and the most useful constraints easy to change directly. Keep sort and constraints beside the decision. A single predictable key should move from filters to the best action, with a way back. Avoid serial Tab stops through lists, secondary actions and filters. Support End, Home and arrows where semantically appropriate. Keep a visible shortcut hint, respect text entry and never bind a navigation shortcut to a save. Count all inputs. Rehearse a new constraint, rejected leader, distant result and second save. Aim for at most 16 inputs and four consecutive navigation keys on routine keyboard routes. Preserve confirmations for consequential acts.
+
+Keep the focused action AND its identifying facts clear of sticky headers and container edges. Scroll the entire relevant row into its own scrollport when needed, with headroom for fixed chrome. Verify using the supplied browser helper's capture({focus, facts}) at the choice before acting. Repeat at the last result and after reranking. Inspect every frame, fix the weakest view and rerun.
+
 ## Continue from the saved result
 
 Design around the next decision before building. Sketch two substantially different flows with real data. Compare first action prominence, in-view choices, reading order, narrow layout, and how to finish the next operation. Discard any version that hides the next step or makes users reconstruct context. Give the main task visual priority over utilities. Inspect entry, decision, first save and return at both widths. Record the winning trade-off in the visual review.

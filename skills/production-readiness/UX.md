@@ -144,3 +144,17 @@ After run, inspect the screenshots listed under browser in .readiness/observatio
 ## Judge the return path
 
 Review four moments at desktop and phone sizes. At entry identify the action a newcomer would pick first. At the decision compare the options and consequences together. After saving locate focus and the next useful control. At reload read back the named record, actual decision and current status before interacting. Inspect the worst case with a long title and an item that leaves the current filter. Record the specific competing element you demoted or removed under hierarchy. Under continuity record the active element after each change, follow-up input count and visible return evidence. Compare the rejected alternative on these same criteria. Fix awkward re-entry, hidden actions, clipped content and unnecessary scrolling before approval.
+
+## Rehearse a constrained choice
+
+Use two plausible alternatives and one near miss. Test both a side-by-side list and a focused detail view with the same content before committing. Compare the number of actions to reach a non-default decision and how much the user must remember. Check the entry hierarchy, alignment of units, discoverability of limits, effect of the next action and visibility of the return state. Judge the least successful view. A strong desktop result cannot excuse a weak phone view.
+
+In the live flow record the first decision, the furthest option and the return to a revised choice before committing. For example, after navigating by key, use
+
+```js
+await capture({focus:'#offer-9 button.choose', facts:['#offer-9 .name','#offer-9 .total']});
+```
+
+Use unique selectors for the focused control and small, readable fact elements. For touch omit focus. Reuse the same assertions outside the flow with `await inspect.frame(page, {focus, facts})`. These checks never scroll. Use a small visible result locator. The helper no longer scrolls to the outcome. Keep the real check in the journey probe and include an unfavorable control.
+
+The browser proof lists frames in order for each screen and mode. Entry and outcome are automatic, along with a final 320 pixel phone check. Call capture at each intermediate decision. In frame_review record each view's first action, what changed between frames, what was hardest to scan and how you verified improvement. Use concrete labels and distances. Compare alternatives on the same dimensions. The verifier checks evidence presence and integrity. Judgment still requires inspecting the images.

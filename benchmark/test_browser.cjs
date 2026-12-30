@@ -29,6 +29,16 @@ async function test() {
     await assert.rejects(inspect.navigation(read, () => page.keyboard.press('Enter')),
       /Navigation changed business state/);
     await assert.rejects(inspect.navigation(() => undefined, () => {}), /snapshot/);
+    await page.setContent('<button>Choose</button><p id="facts">Cost 12</p>');
+    await page.keyboard.press('Tab');
+    const decision={focus:'button',facts:['#facts']};
+    await inspect.frame(page,decision);
+    await page.locator('#facts').evaluate(el=>el.style.marginTop='120vh');
+    await assert.rejects(inspect.frame(page,decision),/obscured/);
+    assert.equal(await page.evaluate(()=>scrollY),0);
+    await page.locator('#facts').evaluate(el=>el.style.marginTop='0px');
+    await page.addStyleTag({content:'body:before{content:"";position:fixed;inset:0 0 auto;height:16px;background:white;z-index:1}'});
+    await assert.rejects(inspect.frame(page,decision),/obscured/);
     await page.close();
     const run = () => inspect(browser,url,{book:async (page,mode) => {
       if (mode==='phone') await page.getByRole('button').tap();
@@ -41,6 +51,8 @@ async function test() {
     await run();
     const rows=JSON.parse(fs.readFileSync(path.join(folder,'browser.json')));
     assert.equal(rows.length,2);
+    assert.deepEqual(rows.map(r=>r.frames.length),[2,3]);
+    for(const row of rows)for(const f of row.frames)assert(fs.existsSync(path.join(folder,f)));
     assert.deepEqual(rows[0].states[0].copy,['chat','dash','filler','symbol']);
     for (const row of rows) assert.ok(fs.statSync(path.join(folder,row.file)).size>100);
     for (defect of ["alert('bad')","document.body.style.width='1800px'"]) await assert.rejects(run());
