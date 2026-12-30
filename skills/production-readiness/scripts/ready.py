@@ -190,7 +190,7 @@ def execute(options, report):
     if "model" in explorers or "intent" in explorers:
         versions["semantics"] = gate.digest((HERE / "semantics.py").read_bytes())
     if "intent" in explorers:
-        for helper in ("behavior", "handoffs"):
+        for helper in ("behavior", "handoffs", "scenarios"):
             versions[helper] = gate.digest((HERE / (helper + ".py")).read_bytes())
     before = gate.snapshot()
     if options.run:

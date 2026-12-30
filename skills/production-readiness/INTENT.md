@@ -7,6 +7,31 @@ Use this when different reasonable implementations would return different busine
 3. Supply independently justified examples as anchors. For equivalent operations, predict a normalized relation and check both legs against meaningful known values. Avoid vacuous equality of empty outputs. An anchor can be an example derived from a quoted rule. The quote must support the derivation. A matching excerpt proves provenance only. If the evidence supports several answers, retain those alternatives. A target's output cannot resolve the ambiguity.
 4. Freeze the proposed models before calling the target. Look at the remaining interpretations and gaps. When several interpretations remain, evidence_needed shows the candidate that distinguishes the most pairs. Seek an independent ruling on that input. Resolve gaps only with additional independent evidence, preserving earlier locks. Run on disposable resources and report which conclusions depend on inference. Replay each apparent defect twice with a nearby passing example and reconcile against a separate authority. Keep missing evidence, adapter errors and confirmed defects separate.
 
+## Generate interpretations and scenarios automatically
+
+Start with independent input and expected output pairs. Use an example from a customer, a downstream requirement or a hand calculation from an exact quote. Save its provenance. With the command example below, replace the entire RULES assignment with this shorter version. Adjust observe as shown below.
+
+    RULES = {"price": {"anchors": [
+        (3, 30, "terms.txt", "three seats costs 30 credits")
+    ], "budget": 12}}
+
+In this version observe receives an integer directly, so replace str(case["seats"]) with str(case). The generator infers both a proportional charge and one charge per booking. It creates fresh quantities and selects cases where prices diverge. Confirm the quantity domain includes zero before running. If empty bookings are forbidden, supply manual rules for the actual domain.
+
+Use one rule per business decision with up to 32 representative anchors. Generation supports up to 64 candidate interpretations. Narrow the scope or use manual rules if the inferred set exceeds this limit. No models or cases are needed for these input and output types.
+
+| Independent example | Generated alternatives and tests |
+| --- | --- |
+| Integer to integer | Whole-unit rates, fees inferred from pairs and one charge per booking. Tests neighbors, zero, repetition and scale. |
+| Integer to boolean | Inclusive thresholds around observed boundaries. Include adjacent allowed and refused examples. |
+| Text to integer | Character count, byte count or trimmed length. Includes whitespace and multibyte combinations. |
+| Text to text | Preserve, trim, collapse spaces, normalize newlines or infer scalar types. Include examples such as quoted numbers, significant spaces and line endings. |
+| List to list or integer | Ordering, duplicates, missing values, counts and integer totals. Include reversals, repeated elements and ordering ties in the evidence. |
+| {"text": "aba", "needle": "a"} to list of zero-based offsets or count | Literal search with character or byte offsets, overlap, first match, line or occurrence count and case handling. Try repeated, adjacent and multibyte matches. |
+
+Generate and inspect the lock before any target execution. Use the public task and help as anchors, keep adapters thin and invoke real operations. For example, to test a formatter give it each generated value and read back the consumer's parsed value. For a query, insert the generated records and observe the real aggregate. Supply literal needles as data. Never interpolate generated strings into shell commands, query syntax or code.
+
+The generated count in each decision is the number of fresh candidates before selection. The default budget is 24 per rule. Selection retains available controls, challenges and unresolved cases, then prioritizes fresh disagreements between pairs of models. The budget limits selected probes. Coverage remains conditional on the examples, supported domain and selected probes. Do not execute inputs outside the business domain. Use manual rules for unsupported shapes, nonintegral rates, complex lifecycles or custom constraints. Keep old seals and distinguish later probes from blind discoveries.
+
 ## Minimal working example
 
 Suppose terms.txt contains "A booking of three seats costs 30 credits." The operator wants to know whether a second seat incurs another charge. Compare proportional and fixed booking prices. Save as decision.py next to terms.txt and the real quote.py command, which prints an integer for a seat count.
@@ -44,4 +69,4 @@ For recurring checks add `"intent": ["decision.py", "--seal", "decisions.lock.js
 
 The runner supplies grid for Cartesian combinations. Cases may instead be an explicit list of JSON values. Each function receives one case. Each anchor consists of the case, expected JSON value, source path and literal excerpt. Use stable units and JSON types. Distinguish missing fields from zero. A changed source, adapter or prediction invalidates the lock.
 
-A control is a new case where all models agree. A challenge is a new case where evidence eliminates a competing answer. The engine tests consensus cases only and blocks on disagreement among survivors, contradictory evidence, missing control or challenge, observation errors or mismatches. Limits are 32 decisions, 2 to 12 models per decision, 256 candidates per decision and 512 fresh probes overall. Results apply only to the alternatives and inputs supplied. Explore other potential failures independently. A successful run cannot prove that the set of interpretations is complete.
+A control is a new case where all models agree. A challenge is a new case where evidence eliminates a competing answer. The engine tests consensus cases only and blocks on disagreement among survivors, contradictory evidence, missing control or challenge, observation errors or mismatches. Limits are 32 decisions, 2 to 12 manually supplied models per decision, 256 candidates per decision and 512 fresh probes overall. Results apply only to the alternatives and inputs supplied. Explore other potential failures independently. A successful run cannot prove that the set of interpretations is complete.

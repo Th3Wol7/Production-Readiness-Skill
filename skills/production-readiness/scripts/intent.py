@@ -9,6 +9,7 @@ from math import prod
 from pathlib import Path
 
 import gate
+import scenarios
 from behavior import check_adapter, copy_json
 from handoffs import canonical
 from semantics import document
@@ -26,14 +27,22 @@ def predict(models, case):
 
 
 def infer(name, rule, sources):
-    models = rule["models"]
+    automatic = "models" not in rule
+    if automatic:
+        gate.require(
+            set(rule) <= {"anchors", "budget"},
+            "Automatic rules accept anchors and budget only",
+        )
+        models, cases = scenarios.generate(rule["anchors"])
+    else:
+        models, cases = rule["models"], rule["cases"]
     gate.require(
         isinstance(models, dict)
-        and 2 <= len(models) <= 12
+        and 2 <= len(models) <= (64 if automatic else 12)
         and all(
             isinstance(k, str) and k.strip() and callable(v) for k, v in models.items()
         ),
-        "Supply two or more named alternatives",
+        "Supply distinct supported alternatives or use explicit manual rules",
     )
     survivors = list(models)
     evidence = []
@@ -52,7 +61,6 @@ def infer(name, rule, sources):
         evidence.append([case, expected, source, quote, guesses])
         seen.add(canonical(case))
     gate.require(evidence, "Cite at least one independent example")
-    cases = rule["cases"]
     gate.require(
         isinstance(cases, list) and 1 <= len(cases) <= 256,
         "Supply a bounded challenge list",
@@ -73,6 +81,9 @@ def infer(name, rule, sources):
             else "control"
         )
         rows.append({"case": case, "predictions": guesses, "kind": kind})
+    candidates = len(rows)
+    if automatic:
+        rows = scenarios.select(rows, survivors, rule.get("budget", 24))
     gaps = []
     if not survivors:
         gaps.append("No interpretation fits the evidence")
@@ -90,6 +101,7 @@ def infer(name, rule, sources):
 
     question = max(unresolved, key=splits)["case"] if unresolved else None
     return {
+        **({"generated": candidates} if automatic else {}),
         "evidence_needed": question,
         "rule": name,
         "anchors": evidence,

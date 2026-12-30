@@ -10,7 +10,7 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 [Install](#install) · [Try it](#try-it) · [Automatic execution](skills/production-readiness/HOOKS.md) · [Command guide](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
-When a specification leaves a decision open, ask the agent to **infer and test the business rule**. It compares plausible interpretations against independent examples and tries new cases where those interpretations disagree. Unresolved decisions stay visible. See [intent discovery](skills/production-readiness/INTENT.md) for a working example.
+**Available on the main branch.** Automatic scenario generation is pending a bundled release. When a specification leaves a decision open, ask the agent to **infer and test the business rule**. For common decisions such as thresholds, charges, search, ordering and data conversion, it generates competing interpretations directly from independent examples. It selects fresh inputs that distinguish those interpretations and runs them through a reviewed application adapter. Unresolved decisions stay visible. See [intent discovery](skills/production-readiness/INTENT.md) for a working example.
 
 ## Check business rules independently
 
