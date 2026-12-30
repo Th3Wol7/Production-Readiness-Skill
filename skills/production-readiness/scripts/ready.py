@@ -62,6 +62,7 @@ def settings():
             gate.require(arguments(value), f"{name} needs an argument list")
     if "model" in data:
         args = data["model"]
+        gate.require("--shape" not in args, "A shape preview cannot verify behavior")
         gate.require("--" in args and "{port}" in args[args.index("--")+1:],
                      "Supply the reviewed model launch command")
         spec = Path(args[0])

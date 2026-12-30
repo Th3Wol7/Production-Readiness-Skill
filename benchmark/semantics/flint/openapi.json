@@ -1,0 +1,765 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Ice core spectroscopy cooperative",
+    "version": "1.0"
+  },
+  "paths": {
+    "/request": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "station": {
+                    "type": "string",
+                    "enum": [
+                      "echo",
+                      "arc",
+                      "drift"
+                    ]
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 47
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "weights": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9
+                    }
+                  }
+                },
+                "required": [
+                  "run",
+                  "station",
+                  "start",
+                  "length",
+                  "weights"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "D4",
+                "station": "echo",
+                "start": 12,
+                "length": 4,
+                "weights": {
+                  "fen": 2,
+                  "reef": 1
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/move": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "station": {
+                    "type": "string",
+                    "enum": [
+                      "echo",
+                      "arc",
+                      "drift"
+                    ]
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 47
+                  }
+                },
+                "required": [
+                  "run",
+                  "station",
+                  "start"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "D4",
+                "station": "arc",
+                "start": 14
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/extend": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                },
+                "required": [
+                  "run",
+                  "length"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "D4",
+                "length": 6
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/share": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "weights": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9
+                    }
+                  }
+                },
+                "required": [
+                  "run",
+                  "weights"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "D4",
+                "weights": {
+                  "fen": 1,
+                  "vale": 1
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/transfer": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "donor": {
+                    "type": "string",
+                    "enum": [
+                      "fen",
+                      "reef",
+                      "vale"
+                    ]
+                  },
+                  "recipient": {
+                    "type": "string",
+                    "enum": [
+                      "fen",
+                      "reef",
+                      "vale"
+                    ]
+                  },
+                  "units": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                },
+                "required": [
+                  "grant",
+                  "donor",
+                  "recipient",
+                  "units"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "grant": "G2",
+                "donor": "reef",
+                "recipient": "fen",
+                "units": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/outage": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ticket": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "station": {
+                    "type": "string",
+                    "enum": [
+                      "echo",
+                      "arc",
+                      "drift"
+                    ]
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 47
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 48
+                  }
+                },
+                "required": [
+                  "ticket",
+                  "station",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "ticket": "M2",
+                "station": "arc",
+                "start": 7,
+                "end": 9
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/restore": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ticket": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  }
+                },
+                "required": [
+                  "ticket"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "ticket": "M2"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/withdraw": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  }
+                },
+                "required": [
+                  "run"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "W3"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/pause": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lab": {
+                    "type": "string",
+                    "enum": [
+                      "fen",
+                      "reef",
+                      "vale"
+                    ]
+                  }
+                },
+                "required": [
+                  "lab"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "lab": "reef"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/resume": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lab": {
+                    "type": "string",
+                    "enum": [
+                      "fen",
+                      "reef",
+                      "vale"
+                    ]
+                  }
+                },
+                "required": [
+                  "lab"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "lab": "reef"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/cancel": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  }
+                },
+                "required": [
+                  "run"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "A1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/record": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "used": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                },
+                "required": [
+                  "run",
+                  "used"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "C0",
+                "used": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/publish": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  },
+                  "accession": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9-]{0,23}$"
+                  }
+                },
+                "required": [
+                  "run",
+                  "accession"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "run": "C0",
+                "accession": "SPECTRA-27"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/advance": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 48
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "slot": 48
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/close": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cycle": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999999
+                  }
+                },
+                "required": [
+                  "cycle"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "cycle": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed. Returns current state."
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict with current allocation"
+          }
+        }
+      }
+    },
+    "/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "state"
+          }
+        }
+      }
+    },
+    "/balances": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "balances"
+          }
+        }
+      }
+    },
+    "/schedule": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "schedule"
+          }
+        }
+      }
+    },
+    "/publications": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "publications"
+          }
+        }
+      }
+    }
+  }
+}

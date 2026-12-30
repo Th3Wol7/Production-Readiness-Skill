@@ -12,7 +12,7 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 ## Check business rules independently
 
-Two screens can show the same incorrect invoice. Give the agent your operator guide and API description so it can calculate what the customer should owe, check who may reverse a payment and reconcile the remaining balance. The [business rule guide](skills/production-readiness/SEMANTICS.md) shows how to freeze expectations before testing, run them against the application and see which rules were never exercised.
+Two screens can show the same incorrect invoice. Give the agent your operator guide and API description so it can calculate what the customer should owe, check who may reverse a payment and reconcile the remaining balance. The [business rule guide](skills/production-readiness/SEMANTICS.md) shows how to freeze expectations before testing, run them against the application and see which rules were never exercised. See the [blind comparison and replay instructions](benchmark/SEMANTICS.md) for the measured limits.
 
 ## Learn how an application behaves
 

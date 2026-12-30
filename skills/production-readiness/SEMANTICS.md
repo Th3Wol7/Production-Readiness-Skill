@@ -10,6 +10,12 @@ Use this with [model discovery](MODEL.md) when a service can give a consistent b
        python -B READY model openapi.json --brief brief.md
 
    Review the line-numbered candidates and proposed actions. Tags are search aids. The scan can miss clauses, especially implicit obligations. Account for every unconditional promise, exception, unit, interval endpoint, role and irreversible effect. For conditional actions write down both an allowed and a refused case. If evidence is ambiguous, record the competing interpretations and omit a verdict.
+   If response schemas are missing, freeze predictions and arithmetic on paper first. A separate operator can then preview the initial register with no POSTs. Repeat with --reader /accounts or another declared GET for each relevant report.
+
+       python -B READY model openapi.json --shape -- python -B "{root}/app.py" "{port}"
+
+   Only use a trusted local launcher and disposable synthetic records. The preview omits scalar values but retains object keys, which can identify records. It samples the first three list items, first forty keys and eight levels. Never infer rules from this sample. Use it to bind observations, distinguish a list of names from a ledger and identify missing fields. An absent field cannot stand for zero or a refused action. Raise a lookup error if an essential observation is missing. Respect stricter blind protocols that prohibit all access.
+
 3. Translate each defensible obligation into a check. The agent writes a small project policy. The tool does not translate arbitrary prose into authoritative logic. Derive the answer from original inputs, the state before the action or a separate ledger. Never calculate an expected amount from the application's reported total. Check intermediate states and the dependent party's view. For partitioned quantities compare the total with the sum of disjoint components. For prices, use exact units and apply rounding at the specified stage. For corrections, reconcile both original and reversing entries. Historical data suggests what to challenge and cannot define your contract.
 4. Review the policy, then freeze the exact files. Use relative paths within reviewed source. Use a new seal for a changed contract and retain the previous evidence. A seal detects drift and does not authenticate the author.
 

@@ -1,0 +1,689 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kiln desk",
+    "version": "1.0"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "state"
+          }
+        }
+      }
+    },
+    "/accounts": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "accounts"
+          }
+        }
+      }
+    },
+    "/loads": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "loads"
+          }
+        }
+      }
+    },
+    "/journal": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "journal"
+          }
+        }
+      }
+    },
+    "/enroll": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "studio"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "studio": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  }
+                }
+              },
+              "example": {
+                "ref": "P10",
+                "studio": "Fern"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/schedule": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "kiln",
+                  "capacity",
+                  "base",
+                  "bulk"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "bulk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              },
+              "example": {
+                "ref": "P11",
+                "kiln": "Pine",
+                "capacity": 15,
+                "base": 230,
+                "bulk": 180
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/reserve": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "ticket",
+                  "studio",
+                  "kiln",
+                  "tiles"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "ticket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "studio": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "tiles": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  }
+                }
+              },
+              "example": {
+                "ref": "P12",
+                "ticket": "R8",
+                "studio": "Ash",
+                "kiln": "Oak",
+                "tiles": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/tariff": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "kiln",
+                  "base",
+                  "bulk"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "bulk": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              },
+              "example": {
+                "ref": "P13",
+                "kiln": "Oak",
+                "base": 300,
+                "bulk": 240
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/resize": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "ticket",
+                  "tiles"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "ticket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "tiles": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  }
+                }
+              },
+              "example": {
+                "ref": "P14",
+                "ticket": "R1",
+                "tiles": 7
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/move": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "ticket",
+                  "kiln"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "ticket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  }
+                }
+              },
+              "example": {
+                "ref": "P15",
+                "ticket": "R2",
+                "kiln": "Elm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/cancel": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "ticket"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "ticket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  }
+                }
+              },
+              "example": {
+                "ref": "P16",
+                "ticket": "R3"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/fire": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "kiln"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "kiln": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  }
+                }
+              },
+              "example": {
+                "ref": "P17",
+                "kiln": "Oak"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/deposit": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "studio",
+                  "cents"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "studio": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "cents": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  }
+                }
+              },
+              "example": {
+                "ref": "P18",
+                "studio": "Ash",
+                "cents": 500
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/settle": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "studio",
+                  "tickets",
+                  "cash",
+                  "credit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "studio": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "tickets": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                    }
+                  },
+                  "cash": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  },
+                  "credit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  }
+                }
+              },
+              "example": {
+                "ref": "P19",
+                "studio": "Ash",
+                "tickets": [
+                  "F1",
+                  "F2"
+                ],
+                "cash": 500,
+                "credit": 300
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/reverse": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "entry"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "entry": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  }
+                }
+              },
+              "example": {
+                "ref": "P20",
+                "entry": "P3"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/refund": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "studio",
+                  "cents"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "studio": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "cents": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  }
+                }
+              },
+              "example": {
+                "ref": "P21",
+                "studio": "Ash",
+                "cents": 200
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    },
+    "/close": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "period"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9-]{0,23}$"
+                  },
+                  "period": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  }
+                }
+              },
+              "example": {
+                "ref": "P22",
+                "period": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Posted receipt"
+          },
+          "400": {
+            "description": "Invalid request or business conflict"
+          }
+        }
+      }
+    }
+  }
+}

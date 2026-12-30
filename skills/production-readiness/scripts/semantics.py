@@ -10,6 +10,17 @@ from behavior import check_adapter, copy_json
 from handoffs import canonical
 
 
+def shape(value, depth=0):
+    """Bound initial structure and omit scalar values."""
+    if depth >= 8:
+        return "..."
+    if isinstance(value, dict):
+        return {k: shape(value[k], depth + 1) for k in list(value)[:40]}
+    if isinstance(value, list):
+        return [shape(v, depth + 1) for v in value[:3]]
+    return type(value).__name__
+
+
 def document(path):
     gate.require(
         path.is_file()
@@ -191,14 +202,7 @@ class Contract:
         args = copy_json([before, route, body, status, after, reports])
         try:
             checks = list(self.check(*args))
-        except (
-            LookupError,
-            TypeError,
-            ValueError,
-            ArithmeticError,
-            AttributeError,
-            AssertionError,
-        ) as error:
+        except Exception as error:  # noqa: BLE001 - isolate user checks and block the verdict
             # A broken oracle is missing evidence, never a product discrepancy.
             self.invalid.setdefault(route, {"trace": seq, "type": type(error).__name__})
             return

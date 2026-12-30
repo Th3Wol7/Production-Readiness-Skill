@@ -98,6 +98,12 @@ with tempfile.TemporaryDirectory() as tmp:
         "{port}",
     ]
     assert run(*opts, "--freeze", "lock.json")["status"] == "FROZEN"
+    preview = run("--shape", *launch[launch.index("--") :])
+    assert preview == {
+        "reader": "/state",
+        "shape": {"available": "int"},
+        "status": "PREVIEW",
+    }
     ok = run(*launch)
     assert ok["status"] == "PASSED" and ok["business"]["unmapped_lines"] == [3]
     assert all(
@@ -120,11 +126,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert blocked["business"]["unexercised"] == ["capacity", "quantity"]
     app.write_text(service)
     (root / "policy.py").write_text(
-        example + "\ndef check(*args): raise KeyError('shape')\n"
+        example + "\ndef check(*args): raise UnboundLocalError('shape')\n"
     )
     run(*opts, "--freeze", "missing.json")
     launch[3] = "missing.json"
     missing = run(*launch, code=1)
-    assert missing["business"]["policy_errors"]["/ship"]["type"] == "KeyError"
+    assert missing["business"]["policy_errors"]["/ship"]["type"] == "UnboundLocalError"
     assert not missing["business"]["discrepancies"]
 print("Verified independent arithmetic, report agreement, missing coverage and drift")

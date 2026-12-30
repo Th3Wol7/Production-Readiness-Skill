@@ -142,7 +142,7 @@ def request(port, path, body=None, report=False):
 
 
 @contextmanager
-def deploy(command, folder, reader):
+def deploy(command, folder, reader, report=False):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -169,7 +169,7 @@ def deploy(command, folder, reader):
             except (ConnectionRefusedError, TimeoutError):
                 gate.require(time.monotonic() < deadline, "Service startup timeout")
                 time.sleep(0.01)
-        yield port, request(port, reader)
+        yield port, request(port, reader, report=report)
     finally:
         if process.poll() is None:
             process.terminate()
@@ -508,6 +508,7 @@ def main():
     parser.add_argument("spec", type=Path)
     parser.add_argument("--reader")
     parser.add_argument("--brief", type=Path)
+    parser.add_argument("--shape", action="store_true")
     parser.add_argument("--policy", type=Path)
     lock = parser.add_mutually_exclusive_group()
     lock.add_argument("--freeze", type=Path)
@@ -532,6 +533,29 @@ def main():
     if options.brief:
         text = semantics.document(options.brief).decode("utf-8-sig")
         result["obligations"] = semantics.inventory(text)
+    if options.shape:
+        if (
+            not reader
+            or "{port}" not in command
+            or options.policy
+            or options.freeze
+            or options.seal
+        ):
+            parser.error("Shape preview needs a reader and launcher without a policy")
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            deploy(command, folder, reader, report=True) as (_, state),
+        ):
+            print(
+                json.dumps(
+                    {
+                        "status": "PREVIEW",
+                        "reader": reader,
+                        "shape": semantics.shape(state),
+                    }
+                )
+            )
+        return 0
     contract = None
     if options.freeze or options.policy or options.seal or (command and options.brief):
         if not options.brief or not options.policy:
