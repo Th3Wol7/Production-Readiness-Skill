@@ -19,7 +19,7 @@ import impact
 import sweep
 
 HERE = Path(__file__).resolve().parent
-TOOLS = ("model", "behavior", "sweep", "discover", "handoffs", "contrasts", "retain", "preserve",
+TOOLS = ("model", "behavior", "intent", "sweep", "discover", "handoffs", "contrasts", "retain", "preserve",
          "gate", "engine", "finish", "browser", "usability")
 ACTIONS = ("impact", "lookup", "suggest", "catalog", "scan", "init", "reconcile",
            "extend", "freeze", "run", "verify")
@@ -52,7 +52,7 @@ def arguments(values):
 
 def settings():
     data = read(CONFIG) if CONFIG.exists() or CONFIG.is_symlink() else {}
-    gate.require(isinstance(data, dict) and set(data) <= {*EXTRAS, "model", "behavior", "release", "implementation", "study"},
+    gate.require(isinstance(data, dict) and set(data) <= {*EXTRAS, "model", "behavior", "intent", "release", "implementation", "study"},
                  "Unknown readiness.json option")
     for name, value in data.items():
         if name in EXTRAS:
@@ -69,6 +69,10 @@ def settings():
         gate.require(spec.is_file() and not spec.is_absolute() and ".." not in spec.parts
                      and not gate.IGNORED.intersection(spec.parts) and gate.STATE not in spec.parents,
                      "Keep the API description in reviewed project source")
+    if "intent" in data:
+        args = data["intent"]
+        gate.require(len(args) == 3 and args[1] == "--seal", "Supply an adapter and --seal file")
+        behavior.check_adapter(args[0])
     if "behavior" in data:
         gate.require(len(data["behavior"]) == 1, "Supply one reviewed behavior adapter")
         behavior.check_adapter(data["behavior"][0])
@@ -114,7 +118,7 @@ def inspect(options, config, report):
     report["web_signals"] = [k for k in surfaces if k.startswith("surface:")]
     report["model_sources"] = sorted(p.name for p in root.glob("*openapi*.json") if p.is_file())
     report["configured"] = sorted(config)
-    report["not_configured"] = [key for key in (*EXTRAS, "model", "behavior", "release", "study") if key not in config]
+    report["not_configured"] = [key for key in (*EXTRAS, "model", "behavior", "intent", "release", "study") if key not in config]
     report["contracts"] = [name for name, p in (("engine", engine.PLAN), ("gate", gate.PLAN))
                            if p.exists()]
     if engine.PLAN.exists():
@@ -181,10 +185,13 @@ def execute(options, report):
         gate.require(gate.LOCK.exists(), "Freeze the release contract first")
 
     release = config.get("release")
-    explorers = [tool for tool in ("model", "behavior") if tool in config]
+    explorers = [tool for tool in ("model", "behavior", "intent") if tool in config]
     versions = {tool: gate.digest((HERE / (tool + ".py")).read_bytes()) for tool in explorers}
-    if "model" in explorers:
+    if "model" in explorers or "intent" in explorers:
         versions["semantics"] = gate.digest((HERE / "semantics.py").read_bytes())
+    if "intent" in explorers:
+        for helper in ("behavior", "handoffs"):
+            versions[helper] = gate.digest((HERE / (helper + ".py")).read_bytes())
     before = gate.snapshot()
     if options.run:
         RECEIPT.unlink(missing_ok=True)

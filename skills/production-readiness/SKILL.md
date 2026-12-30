@@ -19,6 +19,8 @@ Use one workflow by default. If asked for just one tool, run only that tool with
 
 ## Determine what a correct result means
 
+Where instructions leave room for different decisions, apply [intent discovery](INTENT.md) before reading the target implementation. Infer alternatives from independent examples, required downstream use and mathematical constraints. Freeze competing predictions and use the intent tool with real observations. Include a passing neighbor and test combinations across boundaries, transformations, identities and repeated operations. Track unresolved meanings separately. Do not learn expectations from the observed answer.
+
 Before reading implementation or running a business application, isolate the public handbook and API description. Follow [business semantics](SEMANTICS.md). Record predictions, derive executable accounting, lifecycle and cross-consumer rules, and freeze their sources before observing results. Compare independently calculated answers on fresh sequences. Treat generated quantities as test inputs only. Review every unmapped clause, unexercised rule and discrepancy. A matched implementation alone cannot justify the expected result.
 
 ## Discover the model before writing tests

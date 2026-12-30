@@ -50,7 +50,13 @@ with tempfile.TemporaryDirectory() as folder:
     )
     model = ["openapi.json", "--brief", "brief.md", "--policy", "policy.py"]
     call("model", *model, "--freeze", "contract.lock.json")
+    decision = (skill / "INTENT.md").read_text(encoding="utf8").split("```python\n")[1].split("```")[0]
+    (root / "decision.py").write_text(decision)
+    (root / "terms.txt").write_text("A booking of three seats costs 30 credits.")
+    (root / "quote.py").write_text("import sys\nprint(int(sys.argv[1])*10)")
+    call("intent", "decision.py", "--freeze", "decisions.lock.json")
     config = {
+        "intent": ["decision.py", "--seal", "decisions.lock.json"],
         "model": [*model, "--seal", "contract.lock.json", "--budget", "4", "--",
                   sys.executable, "-B", str(fixture), "{port}"],
         "behavior": ["adapter.py"],
@@ -105,14 +111,15 @@ with tempfile.TemporaryDirectory() as folder:
     report = json.loads(call("--run"))
     assert report["status"] == "VERIFIED" and (state / "built").is_file()
     assert [s["step"] for s in report["steps"]] == [
-        "preserve", "finish run", "model", "behavior", "gate run", "engine run", "contrasts", "handoffs",
+        "preserve", "finish run", "model", "behavior", "intent", "gate run", "engine run", "contrasts", "handoffs",
         "retain", "finish verify", "gate verify", "engine verify"
     ]
     assert report["model"]["states"] >= 3 and report["model"]["runs"] == 4
     assert report["model"]["business"]["checks"]["ends"] >= 4
     assert report["behavior"]["model"] and report["behavior"]["runs"] == 27
     verified = json.loads(call("--verify"))
-    for tool in ("model", "behavior"):
+    assert report["intent"]["runs"] == 3
+    for tool in ("model", "behavior", "intent"):
         assert verified[tool] == report[tool]
     (state / "built").unlink()
     assert hook("Stop") == {}

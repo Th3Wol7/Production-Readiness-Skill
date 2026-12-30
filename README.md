@@ -10,6 +10,8 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 [Install](#install) · [Try it](#try-it) · [Automatic execution](skills/production-readiness/HOOKS.md) · [Command guide](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
+When a specification leaves a decision open, ask the agent to **infer and test the business rule**. It compares plausible interpretations against independent examples and tries new cases where those interpretations disagree. Unresolved decisions stay visible. See [intent discovery](skills/production-readiness/INTENT.md) for a working example.
+
 ## Check business rules independently
 
 Two screens can show the same incorrect invoice. Give the agent your operator guide and API description so it can calculate what the customer should owe, check who may reverse a payment and reconcile the remaining balance. The [business rule guide](skills/production-readiness/SEMANTICS.md) shows how to freeze expectations before testing, run them against the application and see which rules were never exercised. See the [blind comparison and replay instructions](benchmark/SEMANTICS.md) for the measured limits.

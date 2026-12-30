@@ -100,6 +100,7 @@ Create `readiness.json` at the application root only when extra checks apply. Ad
 | --- | --- |
 | `implementation` | Producer paths for discovery. Use paths inside the project. |
 | `model` | [Learn transitions from OpenAPI](MODEL.md) with a reviewed disposable service. |
+| `intent` | [Compare independent predictions](INTENT.md) with a reviewed adapter and --seal file. |
 | `behavior` | One [reviewed action adapter](BEHAVIOR.md) for isolated stateful exploration. |
 | `preserve` | Commands to run on disposable fixtures before the build. Check that protected files survive. |
 | `release` | The build command. Keep generated files outside the source snapshot. |
@@ -141,6 +142,7 @@ Read `next_offsets` for the list you want to continue. If it shows `"fix_leads":
 | Historical failures and experiments | `lookup --terms "queue replay"` or `suggest --terms "queue replay"` |
 | Obligation lifecycle | `engine init`, `reconcile`, `extend`, `freeze --driver tests/probe.py`, `run --driver tests/probe.py`, `verify` |
 | Six-area gate | `gate init`, `gate freeze --decisions`, `gate run`, `gate verify` |
+| Incomplete requirements | [`intent decision.py --freeze decisions.lock.json`](INTENT.md) |
 | Business rules | [`model openapi.json --brief brief.md`](SEMANTICS.md) |
 | API model discovery | [`model openapi.json`](MODEL.md) |
 | Stateful operations | [`behavior tests/behavior.py`](BEHAVIOR.md) |

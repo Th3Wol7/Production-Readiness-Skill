@@ -32,6 +32,8 @@ FILES = (
     "scripts/behavior.py",
     "scripts/model.py",
     "scripts/semantics.py",
+    "scripts/intent.py",
+    "INTENT.md",
     "SEMANTICS.md",
     "MODEL.md",
     "BEHAVIOR.md",
