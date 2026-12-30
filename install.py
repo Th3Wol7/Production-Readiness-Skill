@@ -34,6 +34,8 @@ FILES = (
     "scripts/semantics.py",
     "scripts/intent.py",
     "scripts/scenarios.py",
+    "scripts/operations.py",
+    "OPERATIONS.md",
     "INTENT.md",
     "SEMANTICS.md",
     "MODEL.md",

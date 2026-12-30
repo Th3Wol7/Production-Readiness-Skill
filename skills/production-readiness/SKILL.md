@@ -17,6 +17,10 @@ Use one workflow by default. If asked for just one tool, run only that tool with
 4. Run `python -B READY --run` against the reviewed workflow. On BLOCKED diagnose, fix and repeat. On REVIEW inspect the captures, arrange the independent operator if the launcher has not already done so, then run `python -B READY --verify`. Never regenerate a session just to verify it. Rerun after source edits. Continue through all applicable stages without asking the user to operate the tools.
 5. Use the following sections for the checks that apply. Skip command repetitions already performed by READY for these exact inputs. Report untested, excluded and failed work. Only VERIFIED confirms the declared evidence. Discovery and planning are never release verdicts.
 
+## Discover operations before selecting cases
+
+Before running a target, use [operation discovery](OPERATIONS.md) on public briefs, help text and API descriptions where available. Run READY operations on those inputs for each application. Review the ranked operations and options. Bind real outcomes, freeze and run the generated probes before adding manual tests. Include at least one relevant configuration interaction where available. Reconcile unbound work and remaining combinations. Keep independent predictions and discovery logs.
+
 ## Determine what a correct result means
 
 Where instructions leave room for different decisions, apply [intent discovery](INTENT.md) before reading the target implementation. Infer alternatives from independent examples, required downstream use and mathematical constraints. Start with anchors alone for supported input shapes. Generate and inspect alternative models and prioritized probes with the intent tool before exercising any target. Freeze predictions and run the generated probes against the real application, then cover unsupported workflows independently. Include a passing neighbor and test combinations across boundaries, transformations, identities and repeated operations. Track unresolved meanings separately. Do not learn expectations from the observed answer.

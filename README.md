@@ -10,7 +10,9 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 [Install](#install) · [Try it](#try-it) · [Automatic execution](skills/production-readiness/HOOKS.md) · [Command guide](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
-**Available on the main branch.** Automatic scenario generation is pending a bundled release. When a specification leaves a decision open, ask the agent to **infer and test the business rule**. For common decisions such as thresholds, charges, search, ordering and data conversion, it generates competing interpretations directly from independent examples. It selects fresh inputs that distinguish those interpretations and runs them through a reviewed application adapter. Unresolved decisions stay visible. See [intent discovery](skills/production-readiness/INTENT.md) for a working example and [the blind trial](benchmark/INTENT-GENERATION.md) for measured limitations.
+**Available on the main branch.** Ask the agent to [discover which workflows and settings to test](skills/production-readiness/OPERATIONS.md). It reads operator tasks, command help and API descriptions, ranks related options, and tests combinations on real operations through a reviewed adapter. The report shows which operations remain unbound.
+
+Automatic scenario generation is pending a bundled release. When a specification leaves a decision open, ask the agent to **infer and test the business rule**. For common decisions such as thresholds, charges, search, ordering and data conversion, it generates competing interpretations directly from independent examples. It selects fresh inputs that distinguish those interpretations and runs them through a reviewed application adapter. Unresolved decisions stay visible. See [intent discovery](skills/production-readiness/INTENT.md) for a working example and [the blind trial](benchmark/INTENT-GENERATION.md) for measured limitations.
 
 ## Check business rules independently
 

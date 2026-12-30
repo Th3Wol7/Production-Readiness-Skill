@@ -55,7 +55,13 @@ with tempfile.TemporaryDirectory() as folder:
     (root / "terms.txt").write_text("A booking of three seats costs 30 credits.")
     (root / "quote.py").write_text("import sys\nprint(int(sys.argv[1])*10)")
     call("intent", "decision.py", "--freeze", "decisions.lock.json")
+    operations = (skill / "OPERATIONS.md").read_text(encoding="utf8").split("```python\n")[1].split("```")[0]
+    (root / "sort.md").write_text("Sort records for export")
+    (root / "sort_rows.py").write_text("import json,sys\nprint(json.dumps(sorted(json.load(sys.stdin))))")
+    (root / "checks.py").write_text(operations.replace("brief.md:1","sort.md:1"))
+    call("operations","sort.md","--adapter","checks.py","--freeze","sort.lock.json")
     config = {
+        "operations": ["sort.md","--adapter","checks.py","--seal","sort.lock.json"],
         "intent": ["decision.py", "--seal", "decisions.lock.json"],
         "model": [*model, "--seal", "contract.lock.json", "--budget", "4", "--",
                   sys.executable, "-B", str(fixture), "{port}"],
@@ -111,7 +117,7 @@ with tempfile.TemporaryDirectory() as folder:
     report = json.loads(call("--run"))
     assert report["status"] == "VERIFIED" and (state / "built").is_file()
     assert [s["step"] for s in report["steps"]] == [
-        "preserve", "finish run", "model", "behavior", "intent", "gate run", "engine run", "contrasts", "handoffs",
+        "preserve", "finish run", "model", "behavior", "intent", "operations", "gate run", "engine run", "contrasts", "handoffs",
         "retain", "finish verify", "gate verify", "engine verify"
     ]
     assert report["model"]["states"] >= 3 and report["model"]["runs"] == 4
@@ -119,7 +125,8 @@ with tempfile.TemporaryDirectory() as folder:
     assert report["behavior"]["model"] and report["behavior"]["runs"] == 27
     verified = json.loads(call("--verify"))
     assert report["intent"]["runs"] == 3
-    for tool in ("model", "behavior", "intent"):
+    assert report["operations"]["runs"] >= 5
+    for tool in ("model", "behavior", "intent", "operations"):
         assert verified[tool] == report[tool]
     (state / "built").unlink()
     assert hook("Stop") == {}
