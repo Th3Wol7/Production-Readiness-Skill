@@ -1,0 +1,101 @@
+// The caller supplies a browser from the project's own Playwright installation.
+const fs = require('node:fs');
+const path = require('node:path');
+
+function layout() {
+  const visible = [...document.querySelectorAll('body *')].filter(el =>
+    el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  const controls = visible.filter(el => el.matches(
+    'input:not([type=hidden]),select,textarea,button,a[href],[role=button]'));
+  const text = document.body.innerText;
+  return {
+    width: innerWidth,
+    horizontalRegions: visible.filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2 &&
+      ['scroll','auto'].includes(getComputedStyle(el).overflowX)).length,
+    crowded: controls.filter(el => {
+      if (!el.matches('input:not([type=checkbox],[type=radio]),select,textarea')) return false;
+      const parent=el.closest('form,dialog,fieldset,[role=dialog],main');
+      if (!parent) return false;
+      const box=el.getBoundingClientRect(), frame=parent.getBoundingClientRect();
+      return Math.min(box.left-frame.left,frame.right-box.right)<8;
+    }).length,
+    overflow: Math.max(document.documentElement.scrollWidth,document.body.scrollWidth) > innerWidth+1,
+    clipped: visible.filter(el => el.clientWidth && el.innerText &&
+      ['hidden','clip'].includes(getComputedStyle(el).overflowX) &&
+      el.scrollWidth > el.clientWidth+2).length,
+    small: controls.filter(el => {
+      const box = el.getBoundingClientRect();
+      return Math.min(box.width,box.height)<24;
+    }).length,
+    unnamed: controls.filter(el => !el.innerText?.trim() && !el.labels?.length &&
+      !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') &&
+      !el.title && !el.querySelector('img[alt]') && !el.matches('input[type=submit],input[type=button]')).length,
+    symbols: controls.filter(el => /[\p{Extended_Pictographic}←→↑↓]|->|<-|=>/u.test(el.innerText)).length,
+    longDashes: (text.match(/[—–]|--/g)||[]).length,
+    actions: controls.filter(el=>el.matches('button,[role=button]')).length
+  };
+}
+
+module.exports = async function inspect(browser,url,flows) {
+  const folder=process.env.READINESS_EVIDENCE;
+  const rows=[];
+  if (!folder || !Object.keys(flows).length) throw Error('Missing evidence folder or journeys');
+  for (const [screen,perform] of Object.entries(flows)) {
+    if (!/^[a-z][a-z0-9-]{0,54}$/.test(screen)) throw Error('Invalid journey key');
+    for (const mode of ['desktop','phone']) {
+      const phone=mode==='phone';
+      const viewport=phone ? {width:360,height:800} : {width:1366,height:850};
+      const page=await browser.newPage({viewport,hasTouch:phone,reducedMotion:'reduce'});
+      page.setDefaultTimeout(6500);
+      const errors=[];
+      const events=new Set();
+      const states=[];
+      page.on('pageerror',error=>errors.push(error.name));
+      page.on('dialog',async dialog=>{errors.push(dialog.type());await dialog.dismiss();});
+      try {
+        await page.exposeFunction('__recordInteraction',type=>events.add(type));
+        await page.addInitScript(()=>{
+          for (const type of ['click','keydown','touchstart','input']) {
+            addEventListener(type,event=>{
+              if (!event.isTrusted) return;
+              if (type==='keydown' && !['Tab','Enter',' ','Escape','ArrowDown','ArrowUp'].includes(event.key)) return;
+              window.__recordInteraction(type==='keydown'?event.key:type);
+            },true);
+          }
+        });
+        const capture=async () => {
+          await page.evaluate(()=>document.fonts.ready);
+          const state=await page.evaluate(layout);
+          if (state.overflow) errors.push('page overflows');
+          states.push(state);
+        };
+        const response=await page.goto(url,{waitUntil:'domcontentloaded'});
+        if (!response?.ok()) throw Error('Cannot open application');
+        await capture();
+        const outcome=await perform(page,mode,capture);
+        await outcome.waitFor({state:'visible'});
+        await outcome.scrollIntoViewIfNeeded();
+        if (!(await outcome.evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+          return hit && el.contains(hit) && getComputedStyle(el).opacity!=='0';
+        }))) errors.push('outcome obscured');
+        await capture();
+        const file=screen+'-'+mode+'.png';
+        await page.screenshot({path:path.join(folder,file),animations:'disabled'});
+        if (phone) {
+          await page.setViewportSize({width:320,height:800});
+          await capture();
+        }
+        if (phone ? !events.has('touchstart') : !events.has('Tab') || !(events.has('Enter')||events.has(' '))) {
+          errors.push(phone?'exercise touch':'exercise Tab and keyboard activation');
+        }
+        if (errors.length) throw Error(screen+' '+mode+' '+errors.join(', '));
+        rows.push({screen,mode,file,states,events:[...events]});
+      } finally {
+        await page.close();
+      }
+    }
+  }
+  fs.writeFileSync(path.join(folder,'browser.json'),JSON.stringify(rows));
+};

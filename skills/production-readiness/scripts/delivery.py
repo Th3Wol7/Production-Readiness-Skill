@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import catalog
+import experience
 import history
 import impact
 from gate import STATE, check_path, digest
@@ -27,13 +28,14 @@ BOUNDARIES = {
 }
 
 
-def inventory(task, rows):
+def inventory(task, rows, web=False, fresh=False):
     root = Path.cwd()
     anchors = {
         f"request:{i}": [f"task:{i}"]
         for i, s in enumerate(task.splitlines(), 1)
         if s.strip()
     }
+    experience.scan(anchors, "task", task)
     for path in [
         *root.glob("*.md"),
         *((root / "docs").rglob("*.md") if not (root / "docs").is_symlink() else []),
@@ -45,12 +47,14 @@ def inventory(task, rows):
             anchors["document:" + rel] = [rel]
             continue
         lines = path.read_text(encoding="utf8", errors="replace").splitlines()
+        experience.scan(anchors, rel, "\n".join(lines))
         for i, line in enumerate(lines, 1):
             if i == 1 or re.match(r"^#{1,4} ", line):
                 anchors[f"document:{rel}:{i}"] = [f"{rel}:{i}"]
             for route in ROUTE.findall(line):
                 anchors.setdefault("route:" + route, []).append(f"{rel}:{i}")
     for rel, text in impact.sources(root):
+        experience.scan(anchors, rel, text)
         for i, line in enumerate(text.splitlines(), 1):
             ref = f"{rel}:{i}"
             for route in ROUTE.findall(line):
@@ -65,6 +69,13 @@ def inventory(task, rows):
         anchors["experiment:" + row["id"]] = row["evidence"]
     return {
         "anchors": anchors,
+        "web": web or any(k.startswith("surface:") for k in anchors),
+        "fresh_only": fresh,
+        "contrasts": {
+            k: v[1]
+            for k, v in experience.CONTRASTS.items()
+            if any(a.startswith(f"contrast:{k}:") for a in anchors)
+        },
         "experiments": experiments,
         "obligations": rows,
         "impact": impact.analyze(root, task)[0],
@@ -80,7 +91,16 @@ def validate(plan, expected, parse):
     check_path(DISCOVERY)
     raw = DISCOVERY.read_bytes()
     require(plan["discovery"] == digest(raw) and "request" in plan, "Changed discovery")
-    anchors = set(parse(raw)["anchors"])
+    discovered = parse(raw)
+    anchors = set(discovered["anchors"])
+    if not discovered.get("web"):
+        for rel, text in impact.sources(Path.cwd()):
+            found = {}
+            experience.scan(found, rel, text)
+            require(
+                not any(k.startswith("surface:") for k in found),
+                "New web interface. Review the delivery plan with --web",
+            )
     excluded = plan["outside"]
     require(
         isinstance(excluded, dict)
@@ -94,6 +114,7 @@ def validate(plan, expected, parse):
     linked = set()
     journeys = plan["journeys"]
     require(isinstance(journeys, dict) and journeys, "Map user journeys")
+    experience.validate(discovered, journeys, excluded)
     primary = set()
     for name, row in journeys.items():
         keys = row["covers"]
@@ -139,11 +160,13 @@ def launcher(path):
     return {"path": str(path.resolve()), "digest": digest(path.read_bytes())}
 
 
-def deploy(path, driver, expected, journeys, read, compare):
+def deploy(path, driver, expected, journeys, read, compare, fresh_only=False):
+    browser = {}
+    web = experience.screens(journeys)
     receipts = {}
     instances = set()
     missed = {}
-    for phase in ("fresh", "upgrade"):
+    for phase in ("fresh",) if fresh_only else ("fresh", "upgrade"):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
             subprocess.run(
@@ -155,7 +178,12 @@ def deploy(path, driver, expected, journeys, read, compare):
                     *(["--upgrade"] if receipts else []),
                 ],
                 env=dict(
-                    os.environ, READINESS_PHASE=phase, READINESS_EVIDENCE=str(folder)
+                    os.environ,
+                    READINESS_PHASE=phase,
+                    READINESS_EVIDENCE=str(folder),
+                    READINESS_BROWSER=str(
+                        Path(__file__).with_name("browser.cjs").resolve()
+                    ),
                 ),
                 stdin=subprocess.DEVNULL,
                 stdout=sys.stderr,
@@ -188,6 +216,8 @@ def deploy(path, driver, expected, journeys, read, compare):
                 )
             else:
                 require(previous is None, "Expected clean deployment")
+            if web:
+                browser[phase] = experience.capture(folder, phase, journeys, read)
             receipts[phase] = receipt
             missed[phase] = compare(folder, expected, read(folder, "actual.json", None))
     failed = set().union(*missed.values())
@@ -198,6 +228,8 @@ def deploy(path, driver, expected, journeys, read, compare):
     }
     return {
         "deployments": receipts,
+        "browser": browser,
+        "upgrade_tested": not fresh_only,
         "missed": missed,
         "incomplete": incomplete,
         "complete": len(journeys) - len(incomplete),

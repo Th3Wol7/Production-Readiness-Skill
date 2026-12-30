@@ -11,7 +11,14 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "skill", type=Path, nargs="?", default=here.parent / "skills/production-readiness"
 )
-parser.add_argument(
+sets = parser.add_mutually_exclusive_group()
+sets.add_argument(
+    "--experience", action="store_true", help="Replay browser trial retrieval cases"
+)
+sets.add_argument(
+    "--confirmation", action="store_true", help="Replay independent confirmation cases"
+)
+sets.add_argument(
     "--completion", action="store_true", help="Replay the 44 delivery trial queries"
 )
 parser.add_argument(
@@ -23,6 +30,10 @@ import catalog
 import history
 
 fixture = "completion-search.json" if args.completion else "search-cases.json"
+if args.experience:
+    fixture = "experience-search.json"
+elif args.confirmation:
+    fixture = "confirmation-search.json"
 cases = json.loads((here / fixture).read_bytes())
 hits = suggestions = labels = 0
 with tempfile.TemporaryDirectory() as tmp:
@@ -51,5 +62,9 @@ print(f"Relevant selections {hits}/{suggestions}, recovered labels {hits}/{label
 
 if args.check:
     targets, minimum, precision = (41, 20, 80) if args.completion else (31, 21, 95)
+    if args.experience:
+        targets, minimum, precision = 44, 39, 100
+    if args.confirmation:
+        targets, minimum, precision = (50, 24, 88)
     if labels != targets or hits < minimum or 100 * hits < precision * suggestions:
         sys.exit("Search regression")

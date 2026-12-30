@@ -1,830 +1,830 @@
 {
   "api.annotation": [
-    "validate_call annotated field validate_default ge le",
-    "argument limits ignored invalid default accepted public function"
+    "validate_call annotated field validate_default ge le validate_arguments validator signature bind constraint minimum maximum",
+    "argument limits ignored invalid default accepted public function out of bounds input passes validation without complaint"
   ],
   "api.case": [
-    "iexact casefold lower groupname filterby collate",
-    "case sensitive names mixed together wrong group returned"
+    "iexact casefold lower groupname filterby collate strcasecmp ilike username team slug equalsignorecase exact",
+    "case sensitive names mixed together wrong group returned uppercase search finds another team with lowercase spelling"
   ],
   "api.concurrent-line-repricing": [
-    "select_for_update atomic lockorder orderline recalculateprices bulk_update",
-    "simultaneous price edits freeze checkout transaction deadlock aborted update"
+    "select_for_update atomic lockorder orderline recalculateprices bulk_update checkoutline pricesnapshot transaction productvariant recalculate lock_rows sortbyid",
+    "simultaneous price edits freeze checkout transaction deadlock aborted update cart hangs when two shoppers change quantities together"
   ],
   "api.empty-supplementary-groups": [
-    "setgroups getgrouplist supplementarygroups usermod appendgroups groupmembership",
-    "clearing all additional groups leaves old permissions intact"
+    "setgroups getgrouplist supplementarygroups usermod appendgroups groupmembership groups gid removegroups useradd groupadd append purge",
+    "clearing all additional groups leaves old permissions intact user retains access after removing every secondary membership"
   ],
   "api.histogram-bucket-reset": [
-    "resets detectreset skipbuckets histogramstats timestampfunc bucketcounters",
-    "counter resets undercounted nested timestamp query missing bucket data"
+    "resets detectreset skipbuckets histogramstats timestampfunc bucketcounters histogramquantile counterreset hints spans positivebuckets negativebuckets promql",
+    "counter resets undercounted nested timestamp query missing bucket data metric restart count drops inside time series expression"
   ],
   "api.iterator-input": [
-    "symboliterator arrayinstrumentations wrappednext iteratorprototype apply arguments yield",
-    "generator receives undefined sent values lost during iteration"
+    "symboliterator arrayinstrumentations wrappednext iteratorprototype apply arguments yield symbol.iterator next return throw reactive values entries",
+    "generator receives undefined sent values lost during iteration sending data into paused generator yields nothing back"
   ],
   "api.null-default": [
-    "model_dump exclude_unset exclude_none default_factory nullable required_fields",
-    "omitted parameters become null empty lists objects replaced"
+    "model_dump exclude_unset exclude_none default_factory nullable required_fields model_fields_set notset undefined params schema deserialize getdefault",
+    "omitted parameters become null empty lists objects replaced blank configuration erases preset arrays when keys absent"
   ],
   "api.null-dict-membership": [
-    "jsonfield isnull process_rhs rhs orderedset discard data__in",
-    "missing rows mixed objects filter excludes empty values nulls"
+    "jsonfield isnull process_rhs rhs orderedset discard data__in inlookup as_sql batch_process_rhs none hashable queryset exclude filter values_list objects choices lookup queryset",
+    "missing rows mixed objects filter excludes empty values nulls database search skips records matching either blank or document"
   ],
   "api.partial": [
-    "fullmatch path_regex route_regex match_partial path_params matchroute",
-    "longer address incorrectly accepted wrong handler changes data"
+    "fullmatch path_regex route_regex match_partial path_params matchroute rule mapadapter converter strict_slashes endpoint bind_to_environ dispatch",
+    "longer address incorrectly accepted wrong handler changes data short path matches extra suffix and invokes unintended view"
   ],
   "api.references": [
-    "ref_template definitions model_json_schema schema_ref get_defs resolve_ref",
-    "repeated nested types produce broken references missing definitions"
+    "ref_template definitions model_json_schema schema_ref get_defs resolve_ref jsonschema refschema get_json_ref encode_ref recursive basemodel model_rebuild",
+    "repeated nested types produce broken references missing definitions generated docs point to nonexistent child model paths"
   ],
   "api.replaced-map-provider": [
-    "mapproperty putall provider getorelse calculatevalue entries",
-    "replaced key still triggers old computation unexpected exception"
+    "mapproperty putall provider getorelse calculatevalue entries providers convention getordefault setvalue lazy supplier callable",
+    "replaced key still triggers old computation unexpected exception overwriting map entry evaluates discarded supplier on read"
   ],
   "api.root-wildcard": [
-    "validationdata initializeandgather explodewildcardrules arraydot rules requiredwith",
-    "spurious required errors populated list extra numeric indexes"
+    "validationdata initializeandgather explodewildcardrules arraydot rules requiredwith validator wildcardmessages explodeexplicitrule validationruleparser validated arrdot implicitattributes",
+    "spurious required errors populated list extra numeric indexes array validation invents missing positions for top level items"
   ],
   "api.scim-complex-children": [
-    "subattributes multivalued complexattribute schematype getschema attributetype",
-    "discovery missing nested email fields multiple values incomplete schema"
+    "subattributes multivalued complexattribute schematype getschema attributetype scimattribute schemas attributes userresource resourceType nested attributeschema",
+    "discovery missing nested email fields multiple values incomplete schema directory clients cannot discover children of repeating attributes"
   ],
   "api.search-trailing-backslash": [
-    "to_tsquery plainto_tsquery escapetsquery searchvector searchquery prefixmatch",
-    "typing final backslash breaks product lookup server error"
+    "to_tsquery plainto_tsquery escapetsquery searchvector searchquery prefixmatch tsvector rawsql websearch_to_tsquery lexeme escape querystring catalog",
+    "typing final backslash breaks product lookup server error catalog search crashes ending with a single slash"
   ],
   "api.size": [
-    "max_content_length requestentitytoolarge body_limit readinto content_length limitedstream",
-    "oversized upload resets connection partial file server stops responding"
+    "max_content_length requestentitytoolarge body_limit readinto content_length limitedstream max_form_memory_size requeststream wsgi_input get_input_stream readall abort 413",
+    "oversized upload resets connection partial file server stops responding large post disconnects midway instead of returning size warning"
   ],
   "api.snapshot-error-encoding": [
-    "fetchsnapshotresponse snapshotid errorcode memoryrecords recordset writebytes",
-    "error reply crashes serialization missing binary payload snapshot download"
+    "fetchsnapshotresponse snapshotid errorcode memoryrecords recordset writebytes fetchsnapshotresponsedata partitionSnapshot records sizeinbytes sendresponse exception serialize",
+    "error reply crashes serialization missing binary payload snapshot download replica cannot read failed transfer frame with absent records"
   ],
   "api.union": [
-    "anyof oneof httpurl typeadapter model_dump_json serialize_as_any",
-    "alternative value serialized incorrectly link rejected after decoding"
+    "anyof oneof httpurl typeadapter model_dump_json serialize_as_any unionmode discriminator parse_obj_as urlpattern encode_json validate_python smart_union",
+    "alternative value serialized incorrectly link rejected after decoding web address changes type on round trip through model"
   ],
   "api.unnamed-getter": [
-    "getmethod getname decapitalize startswith propertyname invoke substring",
-    "bare getter accepted empty key invalid property mapping"
+    "getmethod getname decapitalize startswith propertyname invoke substring introspector propertydescriptor beanutils isgetter methodname returntype reflection",
+    "bare getter accepted empty key invalid property mapping method named get alone exposes nameless configuration entry"
   ],
   "api.untapped-core-reference": [
-    "livecheck formularef formulary coretap fromapi resolveformula",
-    "version lookup fails referenced package missing local catalog"
+    "livecheck formularef formulary coretap fromapi resolveformula tap fetchformula resolvealias formulae cask tapname autobump",
+    "version lookup fails referenced package missing local catalog checking updates requires installing an unrelated repository locally"
   ],
   "api.zero-server-id": [
-    "serverid gethostname getserverid snowflakeid isset intval",
-    "configured zero ignored machine name changes generated identifiers"
+    "serverid gethostname getserverid snowflakeid isset intval nodeid instanceid machineid hostname empty getconfigvalue generateid",
+    "configured zero ignored machine name changes generated identifiers explicit node number changes across hosts despite identical configuration"
   ],
   "cache.asset": [
-    "hotupdate invalidate inlineasset watchfile modulegraph datauri",
-    "edited embedded image stays stale until full rebuild"
+    "hotupdate invalidate inlineasset watchfile modulegraph datauri handlehotupdate asseturl loadmodule addwatchfile importmeta assetsinlinelimit transform",
+    "edited embedded image stays stale until full rebuild changing small icon requires restarting development server"
   ],
   "cache.derived": [
-    "is_unique is_monotonic_increasing duplicated hasnans indexengine nat",
-    "duplicate values missed after checking order leading missing date"
+    "is_unique is_monotonic_increasing duplicated hasnans indexengine nat has_duplicates monotonic unique duplicatedmask datetimeindex sortvalues missingmask",
+    "duplicate values missed after checking order leading missing date checking sorted timestamps first changes later uniqueness result"
   ],
   "cache.null-subquery": [
-    "item_in_subselect value_cached null_value execprepared subselect isempty",
-    "reused statement stale unknown result empty inner query"
+    "item_in_subselect value_cached null_value execprepared subselect isempty inoptimizer nullinside exists cachedvalue prepare execute correlated",
+    "reused statement stale unknown result empty inner query second execution returns previous answer when nested select clears"
   ],
   "cache.numeric-keys": [
-    "many wherein getmany array_flip array_diff array_keys cachekeys",
-    "wrong cached value leading zeros scientific notation collisions"
+    "many wherein getmany array_flip array_diff array_keys cachekeys array_combine getmultiple normalizekey stringcast arraymerge putmany arrayvalues",
+    "wrong cached value leading zeros scientific notation collisions distinct numeric looking identifiers return each others data"
   ],
   "cache.parallel": [
-    "rwlock refreshcache snapshot cachekeys threading items copy",
-    "concurrent reads see partial lists missing entries during refresh"
+    "rwlock refreshcache snapshot cachekeys threading items copy listcache readlock writelock syncmap deepCopy range storelist",
+    "concurrent reads see partial lists missing entries during refresh listing resources while updating produces inconsistent snapshots"
   ],
   "cache.race": [
-    "filelock atomic_write tempfile replace cache_path acquire",
-    "simultaneous builds interrupted writer leaves corrupt cached file"
+    "filelock atomic_write tempfile replace cache_path acquire rename fsync writetext lockfile mkstemp pathlib openexclusive",
+    "simultaneous builds interrupted writer leaves corrupt cached file two writers leave unreadable content after one process exits"
   ],
   "cache.topology": [
-    "refresh_table nodes_manager slots_cache get_node_from_slot moved redirect",
-    "writes still routed old server after key moved"
+    "refresh_table nodes_manager slots_cache get_node_from_slot moved redirect clusterdown reinitialize_counter slotsmanager ask redirectionerror keyslot initialize",
+    "writes still routed old server after key moved requests keep hitting former primary after shard migration"
   ],
   "cache.transfer-metadata": [
-    "httpresource transferstate getheaders statuscode responseheaders initialvalue",
-    "first load cached data missing response status headers"
+    "httpresource transferstate getheaders statuscode responseheaders initialvalue transfercache httptransfercache httpresponse statusText hydrate cachedresponse httpeventtype",
+    "first load cached data missing response status headers prerendered page loses response information until browser fetch"
   ],
   "cache.url": [
-    "requirecache modulecache fileurltopath pathtofileurl jsonmodule cachekey",
-    "same file loaded twice similar paths return wrong contents"
+    "requirecache modulecache fileurltopath pathtofileurl jsonmodule cachekey resolvefilename importmodule createRequire importmeta realpath resolveurl modulemap url filename json cache import file resolved path",
+    "same file loaded twice similar paths return wrong contents import and require disagree about identical module identity"
   ],
   "cache.watch-missing-selector": [
-    "fieldselector selectionpredicate matchvalue requiresexactmatch indexfields getwatchers",
-    "unfiltered watch crashes missing field filter indexed subscription"
+    "fieldselector selectionpredicate matchvalue requiresexactmatch indexfields getwatchers watchcache indexer triggerfunc watchlist labels everything predicate",
+    "unfiltered watch crashes missing field filter indexed subscription watching all objects panics when no selector supplied"
   ],
   "cli.aggregator-only-build": [
-    "aggregatormojo buildplan executionplan moduleplan reactorprojects parallelbuilder",
-    "parallel build crashes single aggregate goal multiple modules"
+    "aggregatormojo buildplan executionplan moduleplan reactorprojects parallelbuilder aggregator projectsegment lifecyclemodulebuilder multithreadedbuilder degreeofconcurrency buildlist executionroot",
+    "parallel build crashes single aggregate goal multiple modules multimodule command fails with threads enabled and no perproject tasks"
   ],
   "cli.blank-default": [
-    "show_default default_value get_help_record metavar default_map",
-    "help hides empty string omitted option differs unset"
+    "show_default default_value get_help_record metavar default_map get_default option paramtype formatter write_dl make_metavar prompt",
+    "help hides empty string omitted option differs unset help cannot distinguish blank preset from no preset"
   ],
   "cli.detached-shallow-tag": [
-    "revparse symbolicref shallow depth remotehead fetchrefspec tagref",
-    "named tag checkout fails missing default branch detached clone"
+    "revparse symbolicref shallow depth remotehead fetchrefspec tagref singlerevision refspec gitfetch gitclone revlist lsremote checkout",
+    "named tag checkout fails missing default branch detached clone fetching release by name requires unrelated main branch"
   ],
   "cli.eof": [
-    "readline readlines eoferror isatty splitlines rstrip",
-    "last line missing repeated hangs without final newline"
+    "readline readlines eoferror isatty splitlines rstrip stdin get_text_stream iterinput inputstream readchar linebuffer prompt source line endswith sys stdin newline",
+    "last line missing repeated hangs without final newline piped input stalls or drops unterminated final record"
   ],
   "cli.errors": [
-    "echo err print_usage exit_code stderr usageerror",
-    "invalid options pollute output pipe succeeds despite errors"
+    "echo err print_usage exit_code stderr usageerror badparameter abort get_binary_stream show_usage clickexception fail exit",
+    "invalid options pollute output pipe succeeds despite errors diagnostic text breaks downstream parser and returns success"
   ],
   "cli.hidden-format-diff": [
-    "checkmode listfiles writediff showdiff printdiff listflag",
-    "check shows no changes patch suppressed when filenames hidden"
+    "checkmode listfiles writediff showdiff printdiff listflag fmtflag diffwrite listwrite writeflag formatfile checkflag unifieddiff",
+    "check shows no changes patch suppressed when filenames hidden format check hides differences with file listing disabled"
   ],
   "cli.legacy-runner": [
-    "packagemanager getnpxcommand semver major execpath spawnsync",
-    "upgrade fails unknown command classic package manager unsupported runner"
+    "packagemanager getnpxcommand semver major execpath spawnsync yarnversion yarnclassic npmexec runcommand getpkgmanager spawn execute",
+    "upgrade fails unknown command classic package manager unsupported runner migration tool invokes unavailable package executor on older installations"
   ],
   "cli.migration-flag-defaults": [
-    "parseflags viewtype migrateargs viewhuman flagset parseargs",
-    "unknown option crashes migration instead of displaying usage error"
+    "parseflags viewtype migrateargs viewhuman flagset parseargs parsemigrate flagparse diagnostics migrateflags viewjson arguments usage",
+    "unknown option crashes migration instead of displaying usage error typo in migration command produces panic before help"
   ],
   "cli.multiline-conditional": [
-    "conditionalexpr templateexpr functioncallexpr openparen closeparen formatsource",
-    "formatter breaks multiline ternary interpolation final function call syntax"
+    "conditionalexpr templateexpr functioncallexpr openparen closeparen formatsource hclsyntax conditional templatewrapexpr tokens newline formatbody parenthesize",
+    "formatter breaks multiline ternary interpolation final function call syntax formatted configuration no longer parses around line breaks"
   ],
   "cli.piped-download-json": [
-    "isatty progressbar stdout stderr concurrentdownloads downloadqueue",
-    "piped json unreadable progress messages mixed into metadata"
+    "isatty progressbar stdout stderr concurrentdownloads downloadqueue jsonout quiet concurrentfetch downloadall reportprogress pipe tty",
+    "piped json unreadable progress messages mixed into metadata redirected download output contains human readable progress bars"
   ],
   "cli.plugin-directory-list": [
-    "plugindirs pluginsdir searchpaths splitlist installplugin pluginpath httpinstaller",
-    "downloaded extension installed wrong folder configured directories ignored"
+    "plugindirs pluginsdir searchpaths splitlist installplugin pluginpath httpinstaller helmplugins filepathlistseparator destination installpath plugindirectory expandenv pluginroot",
+    "downloaded extension installed wrong folder configured directories ignored plugin lands under combined path and cannot be found"
   ],
   "cli.raw-wal-default-type": [
-    "entrynormal entrytype gettype dumpwal rawentry hardstate",
-    "log inspection crashes ordinary entry unspecified record type"
+    "entrynormal entrytype gettype dumpwal rawentry hardstate walpb raftpb readall entrydata unmarshal printentry enum",
+    "log inspection crashes ordinary entry unspecified record type dumping ordinary consensus records panics on omitted kind"
   ],
   "cli.redirect": [
-    "devnull fileno isatty redirect_stdout get_terminal_size dup2",
-    "command crashes sending output null device redirected file"
+    "devnull fileno isatty redirect_stdout get_terminal_size dup2 getchar pager terminalwidth echo_via_pager stream write flush",
+    "command crashes sending output null device redirected file redirect to file fails with inappropriate ioctl error"
   ],
   "cli.remote-stop": [
-    "exitcode systemexit workershutdown workerterminate shutdowncommand returncode",
-    "remote stop reported as crash supervisor restarts worker"
+    "exitcode systemexit workershutdown workerterminate shutdowncommand returncode broadcast controlshutdown workerexit warmshutdown ex_ok main terminate",
+    "remote stop reported as crash supervisor restarts worker operator shutdown returns nonzero status and triggers relaunch"
   ],
   "cli.script-marker": [
-    "utf8bom skipbom dotcommand getline readfile process_input",
-    "first script directive unrecognized syntax error invisible leading bytes"
+    "utf8bom skipbom dotcommand getline readfile process_input bom stripmarker sqlinput readlines fopen utf8 decode",
+    "first script directive unrecognized syntax error invisible leading bytes first line fails only in scripts saved with signature"
   ],
   "cli.spaces": [
-    "argv shlex split commandline list2cmdline shell subprocess",
-    "quoted editor path broken filenames split at spaces"
+    "argv shlex split commandline list2cmdline shell subprocess editor kubeeditor kubectledit execcommand pathext args quote",
+    "quoted editor path broken filenames split at spaces launching external program fails for folder containing blanks"
   ],
   "cli.status-json-trailer": [
-    "jsonoutput echo dumps workerstatus inspect ping stdout",
-    "invalid json extra summary line breaks parsing worker count"
+    "jsonoutput echo dumps workerstatus inspect ping stdout jsonify statuscmd inspectcommand nodenames replies formatjson printsummary",
+    "invalid json extra summary line breaks parsing worker count worker status ends with stray text after closing brace"
   ],
   "deployment.address": [
-    "podcidr nodecidrmasksize allocatecidrs releasecidr deletiontimestamp finalizers",
-    "new node receives address range still used by departing host"
+    "podcidr nodecidrmasksize allocatecidrs releasecidr deletiontimestamp finalizers cidrset allocatenext release nodeipam rangecidr reconcile deleting",
+    "new node receives address range still used by departing host cluster assigns overlapping network blocks while node drains"
   ],
   "deployment.environment": [
-    "dotenv expandvars env_file interpolate processenv loadenv",
-    "variable references resolve empty depending on declaration order"
+    "dotenv expandvars env_file interpolate processenv loadenv envprefix dotenvexpand getenv configenv parseenv localenv mode",
+    "variable references resolve empty depending on declaration order moving a variable lower breaks earlier substitutions"
   ],
   "deployment.eviction": [
-    "statefulset persistentvolumeclaim ordinal eviction replicas podname",
-    "lost replica never replaced wrong identity missing stored data"
+    "statefulset persistentvolumeclaim ordinal eviction replicas podname pvc retentionpolicy claimtemplate podmanagementpolicy recreate volumeclaim deletepod",
+    "lost replica never replaced wrong identity missing stored data evicted instance stays offline or mounts another disk"
   ],
   "deployment.kubelet-patch-removal": [
-    "healthzport healthzbindaddress mergepatch unmarshal decodeinto kubeletconfiguration",
-    "deleted health probe settings retained after applying configuration"
+    "healthzport healthzbindaddress mergepatch unmarshal decodeinto kubeletconfiguration strategicmergepatch configfile dropin configyaml patchbytes removefield resetdefaults",
+    "deleted health probe settings retained after applying configuration null override fails to disable existing health listener"
   ],
   "deployment.local-replace-path": [
-    "relpath gomod replacedirective outputpath modulepath isabs",
-    "generated module fails build nested local dependency missing relative prefix"
+    "relpath gomod replacedirective outputpath modulepath isabs gomodfile addreplace filepathclean localpath modulefile writegomod relative",
+    "generated module fails build nested local dependency missing relative prefix generated project cannot find sibling folder when built"
   ],
   "deployment.manifest": [
-    "manifest generatebundle watchchange emittedfiles buildend deletebundle",
-    "deleted assets remain listed broken links incremental rebuild"
+    "manifest generatebundle watchchange emittedfiles buildend deletebundle buildstart closebundle writebundle rollup outputfile unlink getmoduleids",
+    "deleted assets remain listed broken links incremental rebuild incremental asset list references files removed from disk"
   ],
   "deployment.mixed": [
-    "cluster_members list_nodes protocol_version rolling_upgrade node_status cluster_state",
-    "mixed versions disagree membership administration fails during upgrade"
+    "cluster_members list_nodes protocol_version rolling_upgrade node_status cluster_state clusterinfo gossip nodemap role clusterlinks clustermyid handshake",
+    "mixed versions disagree membership administration fails during upgrade older nodes disappear from management commands during rollout"
   ],
   "deployment.order": [
-    "initcontainers restartpolicy started startupprobe containerstatuses initcontainerstatuses",
-    "main process starts before dependencies ready after restart"
+    "initcontainers restartpolicy started startupprobe containerstatuses initcontainerstatuses sidecar restartalways initstatus initialized sandboxchanged startcontainer poststart",
+    "main process starts before dependencies ready after restart application launches while helper containers are still starting"
   ],
   "deployment.partition": [
-    "rollingupdate partition updaterevision currentrevision controllerrevision ordinal",
-    "protected instances upgraded wrong image revision below cutoff"
+    "rollingupdate partition updaterevision currentrevision controllerrevision ordinal rollingupdatepartition revisionhash getpodrevision startordinal maxunavailable setrevision patchpod",
+    "protected instances upgraded wrong image revision below cutoff staged rollout unexpectedly touches instances outside target range"
   ],
   "deployment.proxy-reexport": [
-    "exportdefault reexport getpagestaticinfo isproxy defaultexport middleware",
-    "build rejects forwarded handler valid module export missing"
+    "exportdefault reexport getpagestaticinfo isproxy defaultexport middleware proxyfile exportall declaration parseModule pageextensions getmiddlewareconfig exportnameddeclaration",
+    "build rejects forwarded handler valid module export missing compilation says proxy function absent when imported from elsewhere"
   ],
   "deployment.readiness": [
-    "externaltrafficpolicy endpointslice readinessprobe healthchecknodeport localendpoints readyaddresses",
-    "traffic reaches unhealthy host local requests fail despite healthy peers"
+    "externaltrafficpolicy endpointslice readinessprobe healthchecknodeport localendpoints readyaddresses servicetrafficpolicy terminating serving endpointconditions loadbalancer healthcheck readyendpoints",
+    "traffic reaches unhealthy host local requests fail despite healthy peers external connections randomly drop on nodes without active pods"
   ],
   "deployment.remove": [
-    "remove_node forget_cluster_node decommission refresh_nodes cluster_slots get_node",
-    "removed server still receives requests reads time out"
+    "remove_node forget_cluster_node decommission refresh_nodes cluster_slots get_node clusterdelnode clusterforget nodetable removehost failover membership pool",
+    "removed server still receives requests reads time out departed machine remains in routing list after removal"
   ],
   "deployment.rollback-hook-status": [
-    "pendingrollback runhooks postrollback prerollback setstatus releaserevision",
-    "failed rollback stuck pending subsequent upgrades blocked"
+    "pendingrollback runhooks postrollback prerollback setstatus releaserevision statusfailed statuspendingrollback rollbackrelease exechook recordrelease cleanup updatehistory",
+    "failed rollback stuck pending subsequent upgrades blocked broken lifecycle script leaves release permanently busy"
   ],
   "deployment.unicode-segment": [
-    "btoa textencoder base64url encodeuricomponent segmentkey charcodeat",
-    "build crashes accented paths emoji nonlatin page names"
+    "btoa textencoder base64url encodeuricomponent segmentkey charcodeat segmentpath routerstate encodebase64 bufferfrom utf8encoder routekey prerender",
+    "build crashes accented paths emoji nonlatin page names static generation fails for international characters in urls"
   ],
   "export.duration": [
-    "to_json timedelta64 date_unit isoformat total_seconds dumps",
-    "duration precision lost growing memory repeated date exports"
+    "to_json timedelta64 date_unit isoformat total_seconds dumps timedelta orient date_format jsonwriter nanoseconds durationiso default_handler",
+    "duration precision lost growing memory repeated date exports serializing elapsed times repeatedly consumes more memory"
   ],
   "export.format": [
-    "float_format formatters na_rep decimal format_array extensionarray",
-    "nullable numbers ignore decimal separator rounding missing markers"
+    "float_format formatters na_rep decimal format_array extensionarray to_csv extensiondtype floatingarray renderfloat floatarrayformatter formatvalue missingvalue",
+    "nullable numbers ignore decimal separator rounding missing markers spreadsheet output uses dots despite comma locale settings"
   ],
   "export.group-order": [
-    "groupby categoricaldtype ordered observed categories sort_index",
-    "custom order lost after grouping unused categories reordered"
+    "groupby categoricaldtype ordered observed categories sort_index categoricalindex sortfalse agg reindex grouper as_index dropna",
+    "custom order lost after grouping unused categories reordered summary rows appear alphabetically despite explicit business sequence"
   ],
   "export.headerless": [
-    "to_string index_names header format_col index_label writeheader",
-    "unexpected index name printed first row extra columns"
+    "to_string index_names header format_col index_label writeheader to_csv showindex indexname to_html dataframeformatter columns axisnames",
+    "unexpected index name printed first row extra columns export without headings still begins with label text"
   ],
   "export.queue-sizer-text": [
-    "marshaltext marshaljson sizertype queuesize requestsizer encodingtextmarshaler",
-    "exported queue sizing mode empty braces missing units"
+    "marshaltext marshaljson sizertype queuesize requestsizer encodingtextmarshaler sendingqueue queuesizer sizer unmarshaler textencoding configmarshal bytesizer",
+    "exported queue sizing mode empty braces missing units configuration displays object where queue measurement name belongs"
   ],
   "files.binary-prefix-assignment": [
-    "relocate buildpath prefixpaths binaryfile embeddedpath installprefix",
-    "embedded shell variable retains old build directory after relocation"
+    "relocate buildpath prefixpaths binaryfile embeddedpath installprefix prefixreplace relocatefiles shebang cellar bottlepath writebinary installname",
+    "embedded shell variable retains old build directory after relocation installed executable points back to temporary compilation folder"
   ],
   "files.consumer-pom-grandparent": [
-    "relativepath parentpom modelresolver readparent consumerpom projectfile",
-    "installation fails resolving grandparent via local parent file"
+    "relativepath parentpom modelresolver readparent consumerpom projectfile pomreader parentmodel artifactresolver buildconsumer parentpath modelbuilder repository",
+    "installation fails resolving grandparent via local parent file publishing nested project cannot find ancestor descriptor"
   ],
   "files.fragment": [
-    "fileurltopath pathtofileurl as_uri searchparams fragment href",
-    "file link loses query anchor opens wrong resource"
+    "fileurltopath pathtofileurl as_uri searchparams fragment href newurl urlsearchparams hash pathname decodeuri cleanurl resolveid",
+    "file link loses query anchor opens wrong resource opening local asset strips everything following question mark"
   ],
   "files.long": [
-    "realpath abspath resolve namespacedpath pathmax canonicalize",
-    "deep folders fail opening long filenames asynchronous path resolution"
+    "realpath abspath resolve namespacedpath pathmax canonicalize realpathnative lstat readlink fsPromises normalizepath win32 uncpath",
+    "deep folders fail opening long filenames asynchronous path resolution opening deeply nested directory fails only with async calls"
   ],
   "files.rounded-size-unit": [
-    "humanizebytes format_size kib mib unitindex unitscale precision",
-    "rounded file size stays in smaller unit near boundary"
+    "humanizebytes format_size kib mib unitindex unitscale precision filesize humanreadable bytesize roundto formatbytes suffix exponent",
+    "rounded file size stays in smaller unit near boundary display shows 1024 kilobytes instead of one megabyte"
   ],
   "http.absent-boolean": [
-    "formdata getlist checkbox defaultvalue getvalue missingfield bool",
-    "unchecked omitted field overrides enabled default unexpected false"
+    "formdata getlist checkbox defaultvalue getvalue missingfield bool formfields requestform extractformbody fieldinfo getdefault checkrequired parsebool",
+    "unchecked omitted field overrides enabled default unexpected false submitting form without toggle silently turns setting off"
   ],
   "http.byte-count": [
-    "content_length encode utf8 writeheaders body_bytes sendall",
-    "emoji truncates reply incorrect byte count final newline missing"
+    "content_length encode utf8 writeheaders body_bytes sendall super_len prepare_body calculate_length bytelen sendbody strencode encodedbody",
+    "emoji truncates reply incorrect byte count final newline missing nonascii text cut short when sending accented characters"
   ],
   "http.carddav-etag-report": [
-    "getetag addressdata addressbookquery addressbookmultiget propfind multistatus",
-    "contacts sync fails requesting only tags without card details"
+    "getetag addressdata addressbookquery addressbookmultiget propfind multistatus davreport queryproperties getpropertiesforpath etagonly vcard contacturi reportbody",
+    "contacts sync fails requesting only tags without card details address book cannot refresh lightweight change list"
   ],
   "http.chunked": [
-    "putrequest skip_host putheader encode_chunked transfer_encoding send_request",
-    "duplicate host header chunked upload rejected wrong destination"
+    "putrequest skip_host putheader encode_chunked transfer_encoding send_request prepare_headers sendheaders chunkedbody putchunk httphost connectionpool requesturi",
+    "duplicate host header chunked upload rejected wrong destination server rejects streaming request because hostname appears twice"
   ],
   "http.close": [
-    "aclose aiter_raw release_conn max_connections pooltimeout response_closed",
-    "stopping download early exhausts pool next request hangs"
+    "aclose aiter_raw release_conn max_connections pooltimeout response_closed streamcontext iterraw poollimits responseclose releaseconnection connectionpool readtimeout pool_block pool_maxsize iter_content stream drain_conn adapter",
+    "stopping download early exhausts pool next request hangs cancelling transfer leaves every connection slot occupied"
   ],
   "http.headers": [
-    "getlist get_all multi_items raw_headers add_header set_cookie",
-    "multiple cookies merged overwritten repeated header values disappear"
+    "getlist get_all multi_items raw_headers add_header set_cookie multidict getlistitems getheaders headersitems rawitems appendheader getcookies",
+    "multiple cookies merged overwritten repeated header values disappear only one cookie survives when server sends several"
   ],
   "http.lines": [
-    "iter_lines aiter_lines splitlines line_decoder pending_chunk keepends",
-    "extra blank lines split carriage return final text missing"
+    "iter_lines aiter_lines splitlines line_decoder pending_chunk keepends itertext decodelines incrementaldecoder newline crlf readline streamlines",
+    "extra blank lines split carriage return final text missing streaming text adds empty records across buffer boundaries split record message stream newline line boundary delimiter"
   ],
   "http.loop": [
-    "follow_redirects max_redirects toomanyredirects history location redirect_count",
-    "circular redirects never stop client unusable after loop"
+    "follow_redirects max_redirects toomanyredirects history location redirect_count resolve_redirects redirect_cache nextrequest rebuild_method allow_redirects redirect_target urljoin",
+    "circular redirects never stop client unusable after loop repeating location chain freezes session beyond configured limit"
   ],
   "http.multipart": [
-    "multipartstream get_content_length render_headers render_data boundary filefield",
-    "unicode file upload wrong length corrupted form fields"
+    "multipartstream get_content_length render_headers render_data boundary filefield multipartencoder filetuple disposition filename contenttype fieldname formfiles",
+    "unicode file upload wrong length corrupted form fields attachment with accented name arrives incomplete at server"
   ],
   "http.replay": [
-    "rewind_body seek tell unrewindablebodyerror redirect_request body_position",
-    "redirected file arrives empty truncated upload silently repeated"
+    "rewind_body seek tell unrewindablebodyerror redirect_request body_position allow_redirects contentstream bodypos preparedrequest seekable rewindable streambody follow_redirects redirects post redirect_mode preserve_method",
+    "redirected file arrives empty truncated upload silently repeated second destination receives no data after forwarding request preserve request method after forwarding second send stream"
   ],
   "http.reset-length": [
-    "status_code reset_content content_length raw_headers response_body headers",
-    "empty reply advertises bytes client hangs waiting body"
+    "status_code reset_content content_length raw_headers response_body headers http205 status205 responseclass is_body_allowed_for_status_code init_headers emptyresponse resetcontent",
+    "empty reply advertises bytes client hangs waiting body browser waits for nonexistent payload after successful reset"
   ],
   "http.sector-body-close": [
-    "sectoridentifieruri getsectoridentifier responsebody defer close readall httpclient",
-    "connections exhausted repeated document downloads leaking open response streams"
+    "sectoridentifieruri getsectoridentifier responsebody defer close readall httpclient sectoridentifier redirecturis oidc registration getjson fetchdocument transport",
+    "connections exhausted repeated document downloads leaking open response streams identity provider runs out of connections fetching client lists"
   ],
   "http.shutdown": [
-    "shutdown end destroy onclose halfopen socketclosed",
-    "simultaneous disconnect hangs duplicate close events leaked sockets"
+    "shutdown end destroy onclose halfopen socketclosed allowhalfopen socketend serverclose closeallconnections finish readableended writableended",
+    "simultaneous disconnect hangs duplicate close events leaked sockets both sides closing together leaves process unable to exit"
   ],
   "http.upload": [
-    "syncbytestream asyncbytestream iter_bytes aiter_bytes iter_raw encode_content",
-    "streamed upload stalls truncated records missing chunk bytes"
+    "syncbytestream asyncbytestream iter_bytes aiter_bytes iter_raw encode_content requeststream streamcontent asynciterator byteiterator chunkencoder sendstream writechunk",
+    "streamed upload stalls truncated records missing chunk bytes sending generated data drops pieces between network writes"
   ],
   "import.batches": [
-    "chunksize skiprows get_chunk textfilereader iterator concat",
-    "skipped rows reappear batch boundaries missing records uneven chunks"
+    "chunksize skiprows get_chunk textfilereader iterator concat nrows skipfooter parsechunk rowoffset csviterator readrows getchunk",
+    "skipped rows reappear batch boundaries missing records uneven chunks ignored input lines return when file read in pieces"
   ],
   "import.csv-rescan": [
-    "csvfilter csvnext csvrewind seekset firstfield csvreader",
-    "repeated join scans corrupt first column invisible prefix"
+    "csvfilter csvnext csvrewind seekset firstfield csvreader virtualtable xfilter xnext xrewind csvreadfield bom csvopen",
+    "repeated join scans corrupt first column invisible prefix second pass through delimited file changes initial field"
   ],
   "import.date-columns": [
-    "parse_dates date_parser date_format read_csv converters dayfirst",
-    "custom date mapping fails multiple columns blanks invalid dates"
+    "parse_dates date_parser date_format read_csv converters dayfirst datecols combinecolumns parsedatetime infer_datetime_format keep_date_col header na_values",
+    "custom date mapping fails multiple columns blanks invalid dates loading separate day and time fields rejects incomplete records"
   ],
   "import.domestic-exempt-invoice": [
-    "natura reversecharge taxids invoicecountry fiscalposition exemptcode",
-    "local supplier exempt lines incorrectly taxed imported invoice"
+    "natura reversecharge taxids invoicecountry fiscalposition exemptcode invoiceimport vatcode taxexemption suppliercountry taxmapping fatturapa taxcategory",
+    "local supplier exempt lines incorrectly taxed imported invoice domestic bill adds sales tax to exempt purchases"
   ],
   "import.large-number": [
-    "read_csv int64 uint64 dtype float_precision converters",
-    "large identifiers rounded adjacent numbers become identical digits"
+    "read_csv int64 uint64 dtype float_precision converters low_memory stringdtype readtable parseinteger castnumeric inferdtype bigint",
+    "large identifiers rounded adjacent numbers become identical digits long account numbers lose final digits on load"
   ],
   "import.prefix": [
-    "json_normalize sep record_prefix meta_prefix nested_to_record flatten_dict",
-    "similar names collide flattened keys overwritten separator disappears"
+    "json_normalize sep record_prefix meta_prefix nested_to_record flatten_dict record_path meta max_level nestedkeys keypath flattenjson joinpath",
+    "similar names collide flattened keys overwritten separator disappears unpacking nested documents merges distinct paths into one column"
   ],
   "import.repeated": [
-    "isetitem iloc duplicated dtypes columns setitem",
-    "same named columns replaced wrong order data types changed"
+    "isetitem iloc duplicated dtypes columns setitem allow_duplicates columnindex insert loc reindex assigncolumn getloc",
+    "same named columns replaced wrong order data types changed setting one repeated header unexpectedly alters its neighbor"
   ],
   "import.table-null": [
-    "read_json orient tableschema read_json_table_schema dtype_backend isna",
-    "missing values become zero column types change during import"
+    "read_json orient tableschema read_json_table_schema dtype_backend isna build_table_schema nullableinteger convert_dtypes orienttable schemafields readtable extensiondtype",
+    "missing values become zero column types change during import round trip turns blank integer cells into zeros"
   ],
   "import.unknown-audio-profile": [
-    "aacprofile codecprofile ffprobe streamprofile parseint audiostream",
-    "unknown audio track profile wrong type metadata import fails"
+    "aacprofile codecprofile ffprobe streamprofile parseint audiostream streamcodec getprofile mediainfo audiochannels extractmetadata profileid codecname",
+    "unknown audio track profile wrong type metadata import fails library scan aborts on video with unfamiliar sound format"
   ],
   "import.utf16-package-manifest": [
-    "nuspec xmlreader utf16 littleendian byteordermark readmanifest",
-    "package details unreadable wide character manifest invalid encoding"
+    "nuspec xmlreader utf16 littleendian byteordermark readmanifest zipentry xmldecoder readall manifestreader decodebom unicodeencoding packagefile",
+    "package details unreadable wide character manifest invalid encoding installer cannot read metadata from archive saved as unicode"
   ],
   "import.width": [
-    "read_csv dictreader fieldnames on_bad_lines index_col names",
-    "short first row rejected missing columns inconsistent padding"
+    "read_csv dictreader fieldnames on_bad_lines index_col names delimiter csvparser usecols skip_blank_lines header rowlength expectedfields",
+    "short first row rejected missing columns inconsistent padding loader rejects sparse opening record despite explicit headings"
   ],
   "logging.command-suggestion-case": [
-    "capitalize renderproblem solutions commandname validationmessage uppercasefirst",
-    "suggested command starts uppercase copy paste fails case sensitive"
+    "capitalize renderproblem solutions commandname validationmessage uppercasefirst suggestion taskname commandline recommendation displayname titlecase helptext",
+    "suggested command starts uppercase copy paste fails case sensitive pasted fix fails because initial letter changed capitalization"
   ],
   "logging.executor": [
-    "executor_config task_instance run_id try_number log_filepath read_log_stream",
-    "missing execution logs wrong worker output secondary runner"
+    "executor_config task_instance run_id try_number log_filepath read_log_stream executorname logreader taskhandler logfile logurl taskloghandler executorloader",
+    "missing execution logs wrong worker output secondary runner run output unavailable for tasks using alternate executor"
   ],
   "logging.json": [
-    "event_log requestdata jsonfield auditlog metadata redact",
-    "nested request details flattened missing numbers private fields visible"
+    "event_log requestdata jsonfield auditlog metadata redact jsonformatter requestbody serializeevent eventextra maskedfields jsonencoder objecthook",
+    "nested request details flattened missing numbers private fields visible activity record loses structure and exposes hidden input"
   ],
   "logging.level": [
-    "setlevel getlogger handler loglevel basicconfig effectivelevel",
-    "debug messages still visible configured threshold ignored after restart"
+    "setlevel getlogger handler loglevel basicconfig effectivelevel logrus zerolog minlevel loggerconfig parseseverity configurelogging logfilter",
+    "debug messages still visible configured threshold ignored after restart verbose output persists even after selecting warnings only"
   ],
   "logging.multiline": [
-    "multiline traceback splitlines formatexception logrecord filterrecords",
-    "filtered errors lose stack frames unrelated lines attached"
+    "multiline traceback splitlines formatexception logrecord filterrecords stacklines continuation recordstart parserecord exceptiontext filterlogs grouprecords",
+    "filtered errors lose stack frames unrelated lines attached searching logs chops exceptions into unrelated fragments"
   ],
   "logging.payload": [
-    "jsondecodeerror response_text raise_for_status exc_info logexception redact",
-    "response contents exposed in logs invalid json error"
+    "jsondecodeerror response_text raise_for_status exc_info logexception redact responsetext excmessage decodejson badresponse repr exceptionmessage sanitize",
+    "response contents exposed in logs invalid json error sensitive reply printed when parsing malformed server data"
   ],
   "logging.plain-ansi-render": [
-    "stripansi renderplain ansirenderer nocolor stylemarkup colorenabled",
-    "raw formatting tags visible terminal colors turned off"
+    "stripansi renderplain ansirenderer nocolor stylemarkup colorenabled jansi ansistrip messagebuilder styledmessage colorpolicy rendertext terminalstyle",
+    "raw formatting tags visible terminal colors turned off console shows literal markup when color disabled"
   ],
   "logging.pooled-fanout-release": [
-    "syncpool put release logsconsumer consumelogs clonebatch refcount",
-    "later destinations receive empty corrupted log batches reused memory"
+    "syncpool put release logsconsumer consumelogs clonebatch refcount syncpoolget returntopool pdata mutatesdata fanoutconsumer copyto logrecords",
+    "later destinations receive empty corrupted log batches reused memory second exporter sees blank events after first finishes"
   ],
   "logging.trace": [
-    "traceid spanid resourcespans attributes searchtraces spanids",
-    "overlapping resource filters duplicate traces omit matching spans"
+    "traceid spanid resourcespans attributes searchtraces spanids resourceattributes spanattributes traceql tracebyid spanset searchtags tracefilter",
+    "overlapping resource filters duplicate traces omit matching spans filtering by service repeats results and drops child operations"
   ],
   "logging.trace-exact-fit": [
-    "maxlength remaining stacktrace truncate append ellipsis printstacktrace",
-    "shortened exception trace fits limit final characters missing"
+    "maxlength remaining stacktrace truncate append ellipsis printstacktrace maxlen throwableconverter stackframes stringbuilder appendline charcount truncateat",
+    "shortened exception trace fits limit final characters missing last line clipped despite sufficient character allowance"
   ],
   "migration.constraints": [
-    "autogenerate naming_convention rename_constraint compare_metadata uniqueconstraint create_unique_constraint",
-    "renamed constraint keeps appearing pending repeated migrations"
+    "autogenerate naming_convention rename_constraint compare_metadata uniqueconstraint create_unique_constraint batch_alter_table alter_constraint drop_constraint get_unique_constraints inspectschema compare_indexes revision",
+    "renamed constraint keeps appearing pending repeated migrations schema diff proposes identical rename on every run"
   ],
   "migration.deferred-field-index": [
-    "deferred_sql db_index unique_together remove_constraint create_model add_index",
-    "missing secondary index composite constraint dropped slow queries"
+    "deferred_sql db_index unique_together remove_constraint create_model add_index schemaeditor alter_unique_together addfield removeindex deferredsql createindexsql index_together",
+    "missing secondary index composite constraint dropped slow queries freshly created table lacks lookup index after uniqueness change"
   ],
   "migration.legacy": [
-    "schemaversion migrate upgrade savedquery deserialize defaultvalue",
-    "older saved queries fail opening missing optional settings"
+    "schemaversion migrate upgrade savedquery deserialize defaultvalue dashboardmodel schemaupgrade panelmigration querymodel savedmodel migratepanel targetversion",
+    "older saved queries fail opening missing optional settings opening old dashboard breaks when newer options absent"
   ],
   "migration.shared-domain-exclusion": [
-    "excludeddomains organizationid domainname adddomain findbydomain insertdomain",
-    "upgrade fails shared excluded domain unique constraint duplicate entry"
+    "excludeddomains organizationid domainname adddomain findbydomain insertdomain domainexclusion realmname organizationdomain domainconstraint domainid migrationstep uniquekey",
+    "upgrade fails shared excluded domain unique constraint duplicate entry multiple organizations sharing blocked hostname prevent database upgrade"
   ],
   "migration.stats-parentheses": [
-    "pg_get_statisticsobjdef create_statistics altercolumn typecast deparse_expression get_rule_expr",
-    "column conversion fails generated sql missing parentheses expression grouping"
+    "pg_get_statisticsobjdef create_statistics altercolumn typecast deparse_expression get_rule_expr statsext pg_statistic_ext altertable statisticsobject exprlist reconstructsql getstatisticsdef",
+    "column conversion fails generated sql missing parentheses expression grouping changing field type breaks recreation of calculated statistics"
   ],
   "migration.style-collision": [
-    "ngstyle stylemap stylebinding boundattribute templatevisitor mergestyles",
-    "inline styling lost converted template adjacent bindings overwritten"
+    "ngstyle stylemap stylebinding boundattribute templatevisitor mergestyles boundstyle hostbinding styleattribute attrstyle styleprop transformtemplate migratebindings",
+    "inline styling lost converted template adjacent bindings overwritten component loses existing colors while converting dynamic styles"
   ],
   "money.foreign-deposit-quantity": [
-    "isdownpayment qtyinvoiced qtytoinvoice amountinvoiced currencyrate discountamount",
-    "fully deducted deposit still shows quantity after exchange change"
+    "isdownpayment qtyinvoiced qtytoinvoice amountinvoiced currencyrate discountamount downpaymentline exchangerate invoicelines amountresidual qtydelivered saleorderline currencyconvert",
+    "fully deducted deposit still shows quantity after exchange change prepayment appears outstanding after currency conversion despite full deduction"
   ],
   "money.numeric-text": [
-    "mean numeric_only to_numeric skipna amount sum",
-    "numeric strings concatenated instead averaged incorrect totals missing values"
+    "mean numeric_only to_numeric skipna amount sum objectdtype convert_numeric numericstrings groupmean reduce nanmean astype",
+    "numeric strings concatenated instead averaged incorrect totals missing values average joins digits together for amounts stored as text"
   ],
   "money.pricelist-unit-match": [
-    "uomid productuom pricelistitem fixedprice getproductprice packagingid",
-    "single item charged full pack price at checkout"
+    "uomid productuom pricelistitem fixedprice getproductprice packagingid productpackaging baseunit unitprice pricelist quantitybreak unitofmeasure productprice",
+    "single item charged full pack price at checkout buying one piece costs as much as entire box"
   ],
   "money.receipt-allocation": [
-    "assetqty valuationrate grosspurchaseamount netamount precision allocateassets",
-    "split purchase three assets total one cent short"
+    "assetqty valuationrate grosspurchaseamount netamount precision allocateassets assetvalue purchasereceipt fixedasset distributedamount roundingdifference assetcost roundprecision",
+    "split purchase three assets total one cent short individual equipment costs fail to add up to bill"
   ],
   "money.undiscounted-shipping-tax": [
-    "undiscountedtotal shippingprice shippingtax grossamount netprice completecheckout",
-    "before discount order total missing delivery tax checkout mismatch"
+    "undiscountedtotal shippingprice shippingtax grossamount netprice completecheckout shippinggross deliveryprice shippingmethod taxrate grossprice undiscountedprice ordertotal",
+    "before discount order total missing delivery tax checkout mismatch original price excludes taxes on freight after placing order"
   ],
   "money.voucher-rounding-lines": [
-    "roundoffaccount debit credit balancevoucher roundingadjustment ledgerentries",
-    "multiple rounding entries leave journal out of balance"
+    "roundoffaccount debit credit balancevoucher roundingadjustment ledgerentries roundoff glentries postingamount roundoffdifference journalentry accountingledger balanceamount",
+    "multiple rounding entries leave journal out of balance repeated adjustments leave debit and credit totals unequal"
   ],
   "pagination.archive-early-completion": [
-    "nextpagetoken queryvisibility hasmore islastpage pageoffset matchingrecords",
-    "full page hides remaining filtered matches missing continuation token"
+    "nextpagetoken queryvisibility hasmore islastpage pageoffset matchingrecords visibilityquery archival listclosedworkflows continuationtoken getnextpage pagefull maxpagesize",
+    "full page hides remaining filtered matches missing continuation token archived results stop exactly at first page limit"
   ],
   "pagination.cluster": [
-    "scan_iter cursor get_primaries target_nodes scan match",
-    "missing keys repeated results resuming across multiple shards"
+    "scan_iter cursor get_primaries target_nodes scan match scaniter scanmatch scanresult nodecursor cluster_nodes shardcursor scanbatch",
+    "missing keys repeated results resuming across multiple shards walking distributed keyspace skips entries on other nodes"
   ],
   "pagination.shared-range-key": [
-    "keysonly rangerequest rangestart append nextkey rangeend pagesize",
-    "parallel scans corrupt shared keys page boundary duplicates gaps"
+    "keysonly rangerequest rangestart append nextkey rangeend pagesize getrange withrange keyprefix startkey clonebytes rangeoptions withlimit",
+    "parallel scans corrupt shared keys page boundary duplicates gaps simultaneous readers alter each others continuation position"
   ],
   "pagination.total": [
-    "totalcount pagecount pagesize deleteitem invalidatequeries lastpage",
-    "deleted item still counted empty final page wrong total"
+    "totalcount pagecount pagesize deleteitem invalidatequeries lastpage rowcount pageindex removemutation last_page numberofpages offset limit count total page pages size remove delete offset",
+    "deleted item still counted empty final page wrong total removing final record leaves extra blank navigation link"
   ],
   "pagination.visibility-range-syntax": [
-    "searchafter rangequery fromvalue includelower gte lte nextpagetoken",
-    "first page works next page rejected obsolete search parameters"
+    "searchafter rangequery fromvalue includelower gte lte nextpagetoken search_after querydsl rangefilter buildquery listworkflowexecutions sortfields continuation",
+    "first page works next page rejected obsolete search parameters scrolling past initial workflow results raises invalid range error"
   ],
   "queue.broker": [
-    "ensure_connection on_disconnect basic_consume drain_events reconnect consume",
-    "worker stops receiving new messages after broker restart"
+    "ensure_connection on_disconnect basic_consume drain_events reconnect consume connectionrevived onconnectionerror restartconsumer heartbeat retryconnection channelerror basicqos",
+    "worker stops receiving new messages after broker restart restarted message service leaves connected workers sitting idle"
   ],
   "queue.debounce-clock": [
-    "maxwait startedat expiresat ttl setex acquirelock delay dispatchafter",
-    "continuous updates postpone execution forever delayed job never runs"
+    "maxwait startedat expiresat ttl setex acquirelock delay dispatchafter debounceuntil uniqueid dispatchtime lockexpiry currenttime dispatchschedule timedelta",
+    "continuous updates postpone execution forever delayed job never runs frequent changes keep pushing work past maximum wait"
   ],
   "queue.dependencies": [
-    "map_index trigger_rule upstream_task_ids task_group mappedtaskinstance upstream_states",
-    "dependent task starts early unrelated inputs block finished group"
+    "map_index trigger_rule upstream_task_ids task_group mappedtaskinstance upstream_states mappedoperator expand triggerdep downstreamtaskids taskinstance statecount upstreamfailed job jobs ready finished dependencies complete group all",
+    "dependent task starts early unrelated inputs block finished group one mapped task waits for siblings from different inputs"
   ],
   "queue.duplicate-push-comment": [
-    "pushqueue commitcomment pullrequestid commitsha createcomment pushworker",
-    "same commit discussion appears twice opening request immediately after push"
+    "pushqueue commitcomment pullrequestid commitsha createcomment pushworker newpullrequest commitid issuecomment pushupdates branchname headsha syncpullrequest",
+    "same commit discussion appears twice opening request immediately after push opening review right away posts identical commit note twice"
   ],
   "queue.fanout": [
-    "chain chord group apply_async link_error signatures group_id",
-    "nested batches skip steps duplicate callbacks after partial failure"
+    "chain chord group apply_async link_error signatures group_id canvas chord_unlock chains chords groupresult subtask on_error",
+    "nested batches skip steps duplicate callbacks after partial failure workflow branches finish without triggering expected next stage"
   ],
   "queue.overlapping-disruption-budgets": [
-    "poddisruptionbudget disruptionsallowed disruptedpods victimpods preemptor pdbs",
-    "overlapping limits allow too many evictions unavailable replicas"
+    "poddisruptionbudget disruptionsallowed disruptedpods victimpods preemptor pdbs budgetselector preemption getvictims checkpdb podselector unavailablecount nodepreemption",
+    "overlapping limits allow too many evictions unavailable replicas scheduler removes excess pods covered by several availability policies"
   ],
   "queue.partition-end-metadata": [
-    "endoffsets taskmetadata recordoffset highwatermark consumeroffsets lag",
-    "partition end understated last message off by one backlog"
+    "endoffsets taskmetadata recordoffset highwatermark consumeroffsets lag endoffset currentoffset position taskid partitioninfo logendoffset consumerlag",
+    "partition end understated last message off by one backlog consumer appears caught up with one record remaining"
   ],
   "queue.processor-null-rejection": [
-    "failedreason movetofailed processjob handlefailed reject stacktrace",
-    "job throws null worker crashes missing failure record"
+    "failedreason movetofailed processjob handlefailed reject stacktrace failedjob onfailed errorstack workererror handlefailure rejectreason movetofinished catch fail job failure message exception",
+    "job throws null worker crashes missing failure record empty rejection reason takes down entire queue worker"
   ],
   "queue.reconnect-result-window": [
-    "resubscribe reconnectonerror pubsub subscribe pendingresults mget gettaskmeta",
-    "finished task never returns after connection interruption missed notification"
+    "resubscribe reconnectonerror pubsub subscribe pendingresults mget gettaskmeta resultconsumer onreconnect asyncresult pending_results getmany resultbackend waitforresult",
+    "finished task never returns after connection interruption missed notification completed job waits forever if network briefly drops"
   ],
   "queue.recovery": [
-    "last_heartbeat orphaned_tasks adopt_tasks scheduler_job owner_id reset_orphaned",
-    "abandoned work stuck after restart active jobs reclaimed"
+    "last_heartbeat orphaned_tasks adopt_tasks scheduler_job owner_id reset_orphaned heartbeat_timeout schedulerid jobstate findorphaned resetstate zombie queuedat",
+    "abandoned work stuck after restart active jobs reclaimed scheduler reboot strands pending work or steals running tasks"
   ],
   "queue.shutdown": [
-    "drain_events graceful_shutdown active_requests reserved_requests join cancel_pending",
-    "accepted work disappears jobs duplicated restart during processing"
+    "drain_events graceful_shutdown active_requests reserved_requests join cancel_pending warmshutdown stopworker pooljoin cancelconsumer activejobs pendingtasks workerstop",
+    "accepted work disappears jobs duplicated restart during processing orderly exit drops queued tasks or runs them again"
   ],
   "queue.stop": [
-    "acks_late task_acks_late sigquit cold_shutdown terminate_job reject requeue",
-    "forced stop hangs unfinished jobs lost delivered twice"
+    "acks_late task_acks_late sigquit cold_shutdown terminate_job reject requeue task_reject_on_worker_lost cancelrequests on_cold_shutdown terminatepool signalhandler hardstop acknowledge",
+    "forced stop hangs unfinished jobs lost delivered twice interrupting busy worker loses unacknowledged deliveries on restart"
   ],
   "queue.subscribe": [
-    "resubscribe on_connect get_message listen channels psubscribe",
-    "missed notifications duplicate messages after reconnecting subscriber"
+    "resubscribe on_connect get_message listen channels psubscribe pubsubworker run_in_thread channelhandler subscribechannels reconnectlistener patternsubscribe onmessage",
+    "missed notifications duplicate messages after reconnecting subscriber subscription goes silent after network returns or receives repeats"
   ],
   "queue.wait-setup-failure": [
-    "waituntilfinished waituntilready isfinished queueevents removelistener reject",
-    "completion promise hangs startup error initial lookup fails"
+    "waituntilfinished waituntilready isfinished queueevents removelistener reject waitforjob registerlistener jobfinished removealllisteners rejectpromise getstate ready",
+    "completion promise hangs startup error initial lookup fails waiting for job result never rejects when setup breaks"
   ],
   "queue.writer": [
-    "writer_lock drain wait_closed send_packed_command disconnect writelines",
-    "interrupted send blocks subsequent requests connection never unlocks"
+    "writer_lock drain wait_closed send_packed_command disconnect writelines asyncio writerwrite sendcommand writelock sock_sendall cancellation sendall",
+    "interrupted send blocks subsequent requests connection never unlocks cancelled network write leaves every later command blocked"
   ],
   "retry.arguments": [
-    "apply_async retry_kwargs signature_from_request request_id eta args kwargs",
-    "rescheduled task loses custom arguments wrong delay attempt identity"
+    "apply_async retry_kwargs signature_from_request request_id eta args kwargs taskretry requestretries taskid countdown retrydelay signature callbackargs",
+    "rescheduled task loses custom arguments wrong delay attempt identity second attempt forgets options and runs at unexpected time"
   ],
   "retry.consumer-zero-backoff": [
-    "retrybackoffms pollforfetches awaitnotempty timeremaining polltimeout fetchbuffer",
-    "idle polling high cpu busy loop zero delay"
+    "retrybackoffms pollforfetches awaitnotempty timeremaining polltimeout fetchbuffer fetchdelay polltimer consumerpoll waitforfetch fetchtimeout remainingms networkpoll",
+    "idle polling high cpu busy loop zero delay empty topic burns processor when retries have no pause"
   ],
   "retry.startup": [
-    "broker_connection_retry_on_startup broker_connection_retry ensure_connection max_retries connect_timeout retry_policy",
-    "startup retry ignored connection loss follows wrong retry setting"
+    "broker_connection_retry_on_startup broker_connection_retry ensure_connection max_retries connect_timeout retry_policy connectbroker startupretry connectionretry brokerurl firstconnection retryoverTime retryconnect",
+    "startup retry ignored connection loss follows wrong retry setting worker gives up immediately on launch despite retries enabled"
   ],
   "retry.statistics": [
-    "retry_count task_retries attempts_total success_count failure_count task_state",
-    "recovered jobs counted twice incorrect failure totals batch statistics"
+    "retry_count task_retries attempts_total success_count failure_count task_state taskinstance statscollector finalstate taskcount attempts failedtasks tasksummary",
+    "recovered jobs counted twice incorrect failure totals batch statistics successful retry inflates failed count in run summary"
   ],
   "storage.blank-replica": [
-    "replicaset connectionstring queryparams hastext appendqueryparameter getreplicasetname",
-    "empty options trailing question mark malformed connection string"
+    "replicaset connectionstring queryparams hastext appendqueryparameter getreplicasetname replicasetname urioptions mongouri connectionuri querystring getdatabase appendoptions",
+    "empty options trailing question mark malformed connection string blank replica setting adds stray punctuation to database address"
   ],
   "storage.chained-rewrite": [
-    "ts_rewrite tsquery qtreplace qtsort findsubquery conjunction",
-    "second replacement ignored combined search terms unexpectedly remain"
+    "ts_rewrite tsquery qtreplace qtsort findsubquery conjunction tsquerytree rewritequery matchsubquery qtfindsubquery plainto_tsquery textsearch replacequery",
+    "second replacement ignored combined search terms unexpectedly remain later rewrite rule fails after earlier substitution joins terms"
   ],
   "storage.cluster-index-ahead": [
-    "forcenewcluster lastindex consistentindex hardstate commitindex walentries",
-    "recovery fails committed position exceeds available history after rebuild"
+    "forcenewcluster lastindex consistentindex hardstate commitindex walentries snapshotindex raftlog restartnode walreadall appliedindex committo restoresnapshot",
+    "recovery fails committed position exceeds available history after rebuild rebuilt cluster refuses startup because saved log ends early"
   ],
   "storage.computed": [
-    "returning column_property scalar_subquery insert correlate select_from",
-    "new record computed field missing differs after reload"
+    "returning column_property scalar_subquery insert correlate select_from computedproperty server_default eager_defaults generatedcolumn selectinload sessionflush expression",
+    "new record computed field missing differs after reload calculated attribute blank until fetching newly created object again"
   ],
   "storage.decoding": [
-    "disable_decoding decode_responses read_response decode encoder unpack_response",
-    "raw bytes unexpectedly converted text unicode changes asynchronous reads"
+    "disable_decoding decode_responses read_response decode encoder unpack_response getresponse parserclass readresponse rawresponse binarymode decodebytes protocolparser",
+    "raw bytes unexpectedly converted text unicode changes asynchronous reads async client returns strings where application requested binary data"
   ],
   "storage.enrollment-without-preferences": [
-    "userpreferences totpconfig preferredfactor leftjoin userdetails otpsecret",
-    "configured authenticator missing account lookup without saved settings"
+    "userpreferences totpconfig preferredfactor leftjoin userdetails otpsecret getpreferences authenticatordata loaduser secondfactor hasdevice totpenabled mfaenabled",
+    "configured authenticator missing account lookup without saved settings enrolled user appears to have no verification method"
   ],
   "storage.filtered": [
-    "synchronize_session returning fetch where primary_key execution_options",
-    "filtered update changes unrelated cached records missing identifier projection"
+    "synchronize_session returning fetch where primary_key execution_options updatewhere evaluate sessionexecute fetchstrategy updatevalues matchedrows mapper",
+    "filtered update changes unrelated cached records missing identifier projection bulk edit changes in memory objects outside selection"
   ],
   "storage.join": [
-    "merge left_on right_on outerjoin multiindex validate",
-    "duplicate matches lost leading zeros removed unmatched rows missing"
+    "merge left_on right_on outerjoin multiindex validate leftjoin rightjoin joinindex mergekeys how indicator suffixes",
+    "duplicate matches lost leading zeros removed unmatched rows missing combining tables drops unmatched records or changes identifier spelling"
   ],
   "storage.json-tail": [
-    "json_table jsonpath lastindex arrayindex rowpath getarrayelement",
-    "last element missing empty rows counting backwards nonempty list"
+    "json_table jsonpath lastindex arrayindex rowpath getarrayelement jsonextract pathleg arraylast jsonlength jsonvalue ordinal jsonarray",
+    "last element missing empty rows counting backwards nonempty list selecting final array member from end returns nothing"
   ],
   "storage.late-info-selection": [
-    "secondaryquerier selecthints seriesset infofunc labelvalues iterator",
-    "metadata lookup crashes after advancing remote query results"
+    "secondaryquerier selecthints seriesset infofunc labelvalues iterator infoselect querierselect fetchseries newquerier selectseries labels matchers",
+    "metadata lookup crashes after advancing remote query results adding labels crashes remote read after first series consumed"
   ],
   "storage.missing-release-update": [
-    "rowsaffected updaterelease errreleasenotfound execcontext releaseversion updatecount",
-    "saving nonexistent revision reports success no rows changed"
+    "rowsaffected updaterelease errreleasenotfound execcontext releaseversion updatecount sqlresult sqlstorage releasekey releasehistory execupdate recordrelease affectedrows",
+    "saving nonexistent revision reports success no rows changed editing missing release silently succeeds without persisting anything"
   ],
   "storage.mixed-sample-seek": [
-    "seek atfloathist athistogram valfloat valhistogram nextsample",
-    "mixed metric types skipped next sample same timestamp"
+    "seek atfloathist athistogram valfloat valhistogram nextsample seriesiterator seektime sampletype histogramiterator floatsample attimestamp advance",
+    "mixed metric types skipped next sample same timestamp switching between numbers and distributions skips a datapoint"
   ],
   "storage.multitable": [
-    "returning update_from join add_columns mapped_column column_descriptions",
-    "updated related fields missing secondary table labels incorrect"
+    "returning update_from join add_columns mapped_column column_descriptions updatetable tablealias extra_froms return_defaults entity_description resultkeys resultcolumns",
+    "updated related fields missing secondary table labels incorrect editing joined records returns incomplete or mislabeled fields"
   ],
   "storage.nested": [
-    "begin_nested get_nested_transaction get_transaction in_nested_transaction savepoint rollback",
-    "inner rollback loses outer transaction handle disappears after cleanup"
+    "begin_nested get_nested_transaction get_transaction in_nested_transaction savepoint rollback nestedtransaction sessiontransaction connectionbegin rollbacksavepoint releasesavepoint outertransaction is_active",
+    "inner rollback loses outer transaction handle disappears after cleanup cancelling child changes makes parent work inaccessible"
   ],
   "storage.ocr-unacknowledged-reset": [
-    "syncsession ackpending lastack resetcheckpoint ocrdata sentrecords",
-    "cleared text still visible devices pending confirmation stale sync"
+    "syncsession ackpending lastack resetcheckpoint ocrdata sentrecords ocrresult assetocr resetsync synctoken acknowledge syncstate clearocr",
+    "cleared text still visible devices pending confirmation stale sync removed image words return on phone before sync finishes"
   ],
   "storage.partial-disjunction": [
-    "rbuvacuum partialindex whereclause resumekey indexwhere lastrowid",
-    "resumed cleanup repeats rows duplicate key violation alternative conditions"
+    "rbuvacuum partialindex whereclause resumekey indexwhere lastrowid rbu_state rbu_step createindex predicate resumeoffset rbuindex indexsql",
+    "resumed cleanup repeats rows duplicate key violation alternative conditions restarting database maintenance hits uniqueness errors with OR predicates"
   ],
   "storage.refresh": [
-    "populate_existing execution_options returning identity_map synchronize_session bulk_update_mappings",
-    "saved changes invisible cached object shows previous values"
+    "populate_existing execution_options returning identity_map synchronize_session bulk_update_mappings expire_on_commit refreshobject sessionget sessionrefresh dirtyobjects fetchone loadonly",
+    "saved changes invisible cached object shows previous values reading immediately after edit shows outdated details until restart"
   ],
   "storage.residue": [
-    "rm_zsetadd rm_zsetincrby rm_streamadd zcard xlen exists",
-    "failed first write leaves phantom empty collection behind"
+    "rm_zsetadd rm_zsetincrby rm_streamadd zcard xlen exists zadd zincrby xadd keyexists streamlength addmember createkey",
+    "failed first write leaves phantom empty collection behind rejected insertion creates visible key containing no members"
   ],
   "storage.reuse": [
-    "version_id_col revision_id delete history transaction_id entity_id",
-    "recreated item inherits stale history older edit overwrites replacement"
+    "version_id_col revision_id delete history transaction_id entity_id versioncounter rowversion entityversion recreaterecord optimisticlock deleteobject insertobject",
+    "recreated item inherits stale history older edit overwrites replacement new entity with recycled identifier receives previous audit trail"
   ],
   "storage.scalar": [
-    "scalar_one scalar_one_or_none scalars asyncresult noresultfound multipleresultsfound",
-    "empty query confused with null multiple rows silently accepted"
+    "scalar_one scalar_one_or_none scalars asyncresult noresultfound multipleresultsfound one_or_none first fetchscalar unique resultone fetchmany scalarresult",
+    "empty query confused with null multiple rows silently accepted cannot distinguish absent record from single blank field"
   ],
   "storage.subscription-template": [
-    "pg_subscription subdbid createdb templateid pg_depend subscriptionrel",
-    "copy leaves orphan replication objects disabled subscriptions missing"
+    "pg_subscription subdbid createdb templateid pg_depend subscriptionrel copydatabase logicalreplication subscriptionid pg_shdepend datistemplate dropdatabase createdatabase",
+    "copy leaves orphan replication objects disabled subscriptions missing cloning database with replication settings leaves dangling references"
   ],
   "storage.upsert": [
-    "on_duplicate_key_update from_select insert inserted values select_from",
-    "combined insert updates fail duplicate keys new rows missing"
+    "on_duplicate_key_update from_select insert inserted values select_from onconflict insertfromselect excluded duplicatekey insertselect conflictupdate onduplicate",
+    "combined insert updates fail duplicate keys new rows missing copying records into existing table fails on matching identifiers"
   ],
   "time.aware": [
-    "tz_localize tz_convert tzinfo utcoffset to_datetime utc",
-    "mixed local zoned dates inconsistent same instant treated differently"
+    "tz_localize tz_convert tzinfo utcoffset to_datetime utc datetimetzdtype localize astimezone normalize tzaware naive datetimeindex",
+    "mixed local zoned dates inconsistent same instant treated differently equivalent timestamps compare unequal across different zones"
   ],
   "time.completion-event-timestamp": [
-    "finishedon completedat movetocompleted emit getjob processjob",
-    "completion callback missing finish time saved job shows timestamp"
+    "finishedon completedat movetocompleted emit getjob processjob finishedat jobdata completionevent oncompleted returnvalue processor completedtime",
+    "completion callback missing finish time saved job shows timestamp event reports no end date until task fetched again"
   ],
   "time.epoch": [
-    "origin epoch unit to_datetime timestamp timedelta",
-    "custom starting date shifts negative ticks wrong direction"
+    "origin epoch unit to_datetime timestamp timedelta fromtimestamp unixepoch dateorigin milliseconds offsetdays base_time relativedelta",
+    "custom starting date shifts negative ticks wrong direction values before custom reference point move forward in time"
   ],
   "time.extreme": [
-    "timestamp minvalue maxvalue outofboundsdatetime nanos round_nsint64",
-    "rounding extreme date wraps centuries opposite end overflow"
+    "timestamp minvalue maxvalue outofboundsdatetime nanos round_nsint64 timestampmax timestampmin ceil floor nsvalue datetimebounds int64max",
+    "rounding extreme date wraps centuries opposite end overflow nearest hour sends far future timestamp into distant past"
   ],
   "time.floating-event-range": [
-    "dtstart dtend firstoccurence lastoccurence floatingtime tzid firstoccurrence lastoccurrence",
-    "appointments missing local calendar day far from universal time"
+    "dtstart dtend firstoccurence lastoccurence floatingtime tzid firstoccurrence lastoccurrence vcalendar vevent timerange calendardata localtimezone getevents expandrecurrence",
+    "appointments missing local calendar day far from universal time all day meeting vanishes near international date line"
   ],
   "time.invalid-offset": [
-    "to_datetime utc_offset tzoffset strptime coerce nat",
-    "bad timezone accepted valid dates disappear mixed offsets"
+    "to_datetime utc_offset tzoffset strptime coerce nat dateutil parseoffset tzparse isoparse errors timezoneinfo utcoffset",
+    "bad timezone accepted valid dates disappear mixed offsets malformed zone passes parser while neighboring valid timestamps vanish"
   ],
   "time.leap-pivot": [
-    "timesince monthrange isleap timedelta pivot_date month_days",
-    "extra day wrong duration january march shorter february anniversary"
+    "timesince monthrange isleap timedelta pivot_date month_days dateuntil relativedelta addmonths datediff daysinmonth leapyear humanizedelta",
+    "extra day wrong duration january march shorter february anniversary elapsed months off by a day across leap year"
   ],
   "time.negative-range": [
-    "time_to_longlong timecmp packedtime microseconds second_part rangestart",
-    "midnight missing indexed results fractional negative seconds zero"
+    "time_to_longlong timecmp packedtime microseconds second_part rangestart timerange timetype timepack keyrange fractionalprecision lowerbound packedvalue",
+    "midnight missing indexed results fractional negative seconds zero indexed time filter skips exact midnight after negative fractions"
   ],
   "time.open-range": [
-    "date_range holidays start_date end_date inclusive intervalindex",
-    "open ended calendar missing boundary wrong empty result type"
+    "date_range holidays start_date end_date inclusive intervalindex holidaycalendar custombusinessday between daterange startbound endbound emptyindex",
+    "open ended calendar missing boundary wrong empty result type calendar with only one endpoint drops expected dates"
   ],
   "time.overlap": [
-    "overlaps intervalindex closed_left closed_right left_bound right_bound",
-    "same start missed touching endpoints incorrectly counted overlapping"
+    "overlaps intervalindex closed_left closed_right left_bound right_bound intervalarray closedboth contains intersection intervaltree leftedge rightedge",
+    "same start missed touching endpoints incorrectly counted overlapping ranges with identical beginnings appear disjoint in comparison"
   ],
   "time.partial": [
-    "strptime fromisoformat parse_time microsecond timespec resolution",
-    "time without date loses fractional seconds wrong precision"
+    "strptime fromisoformat parse_time microsecond timespec resolution timefromstring parse_datetime fractionalpart nanosecond timeformat parsedtime clocktime",
+    "time without date loses fractional seconds wrong precision standalone clock value discards digits following decimal point"
   ],
   "time.poll-request-budget": [
-    "waitforpending gettaskmeta monotonic elapsed deadline timeout interval",
-    "slow requests exceed timeout result retrieval takes too long"
+    "waitforpending gettaskmeta monotonic elapsed deadline timeout interval wait_for_pending resultget getresult timeleft remainingtime retryinterval backendrequest",
+    "slow requests exceed timeout result retrieval takes too long waiting on job takes longer than configured limit"
   ],
   "time.resolution": [
-    "as_unit shift datetime64 timedelta64 resolution astype",
-    "date shifts change precision round trip loses original instant"
+    "as_unit shift datetime64 timedelta64 resolution astype datetimearray timedeltaarray freq dateoffset shiftperiods datetimeunit castunit",
+    "date shifts change precision round trip loses original instant adding periods silently converts timestamp units and changes values"
   ],
   "time.schedule-duplicate-calendar": [
-    "structuredcalendar schedulespec canonicalize cronexpressions updateschedule calendarspec",
-    "saving repeatedly adds duplicate dates growing schedule rules"
+    "structuredcalendar schedulespec canonicalize cronexpressions updateschedule calendarspec describeschedule specupdate normalizedspec cronstring calendarlist scheduleaction scheduleservice",
+    "saving repeatedly adds duplicate dates growing schedule rules editing recurring job multiplies identical calendar entries every save"
   ],
   "time.short-depreciation-period": [
-    "usefullife depreciationschedule postingdate availableforuse periodend addmonths",
-    "short repair extension shifts final expense beyond retirement date"
+    "usefullife depreciationschedule postingdate availableforuse periodend addmonths assetrepair depreciationend totaldepreciations remaininglife bookvalue prorata depreciate",
+    "short repair extension shifts final expense beyond retirement date final installment lands too late after minor lifetime increase"
   ],
   "time.zero": [
-    "round floor ceil nanos to_offset tick",
-    "zero interval creates incorrect rounded date division error"
+    "round floor ceil nanos to_offset tick roundfreq frequency stride step nanosperunit roundtime zerofreq resolution step round freq timestamp timedelta unit duration",
+    "zero interval creates incorrect rounded date division error rounding with no time step crashes arithmetic"
   ],
   "ui.abandoned-count": [
-    "starttransition basestate memoizedstate updatequeue lastrenderedstate dispatchsetstate",
-    "counter jumps phantom increment cancelled pending update leaks"
+    "starttransition basestate memoizedstate updatequeue lastrenderedstate dispatchsetstate reducer eagerstate updateReducer renderlanes enqueueupdate pendingqueue aborttransition",
+    "counter jumps phantom increment cancelled pending update leaks cancelled action adds extra click to displayed total"
   ],
   "ui.clear": [
-    "patchvalue dirtyfields onsubmit unsetfield formdata resetfield",
-    "cleared optional value returns after saving reloading form"
+    "patchvalue dirtyfields onsubmit unsetfield formdata resetfield formstate resetform defaultvalues updatepayload emptystring initialvalues submitform",
+    "cleared optional value returns after saving reloading form erased input comes back when reopening saved settings"
   ],
   "ui.dialog-toggle": [
-    "ontoggle onbeforetoggle listentononnativeevent showmodal hydratedialog hydrateinstance",
-    "opening closing popup callbacks silent after initial page load"
+    "ontoggle onbeforetoggle listentononnativeevent showmodal hydratedialog hydrateinstance beforetoggle toggleevent onclose dialogref openattribute popover addlistener",
+    "opening closing popup callbacks silent after initial page load dialog opens normally but event handler never runs"
   ],
   "ui.dispose": [
-    "dispose subscribe unsubscribe complete events navigatebyurl",
-    "old navigation listener remains active event stream never ends"
+    "dispose subscribe unsubscribe complete events navigatebyurl routerevents destroyref ngondestroy routerdispose takeuntil finalize subscription",
+    "old navigation listener remains active event stream never ends destroyed router keeps notifying subscribers after teardown"
   ],
   "ui.failed-submit-focus": [
-    "setfocus passwordref autofocus issubmitting setdisabled onsubmit",
-    "wrong cursor location failed login cannot immediately retype password"
+    "setfocus passwordref autofocus issubmitting setdisabled onsubmit passwordinput focusinput loginform submiterror invalidcredentials inputref requestanimationframe",
+    "wrong cursor location failed login cannot immediately retype password after rejection typing requires clicking the secret field again"
   ],
   "ui.head-suspension": [
-    "hydrationparentfiber nexthydratableinstance pophydrationstate suspense hydratehead getnexthydratablesibling",
-    "body disappears mismatched markup lazy title loading server rendering"
+    "hydrationparentfiber nexthydratableinstance pophydrationstate suspense hydratehead getnexthydratablesibling documenthead hydrateRoot hydrationerror suspendresource metadata documentbody fallback",
+    "body disappears mismatched markup lazy title loading server rendering blank page when browser attaches while metadata still loading"
   ],
   "ui.history": [
-    "try_number attempt_id historylist runhistory retrycount detailview",
-    "retried operation missing duplicate attempts inconsistent detail back navigation"
+    "try_number attempt_id historylist runhistory retrycount detailview attemptnumber taskhistory runlist selectedrun browserhistory retries logview history attempt attempts retry runs task log status",
+    "retried operation missing duplicate attempts inconsistent detail back navigation past tries disappear or repeat when returning to timeline"
   ],
   "ui.input": [
-    "onbeforeinput compositionstart compositionend inputtype iscomposing nativeevent",
-    "keyboard composition duplicates characters missing text incorrect input events"
+    "onbeforeinput compositionstart compositionend inputtype iscomposing nativeevent textinput keypress compositionupdate inserttext inputevent dataTransfer ime input composition append listener value composing",
+    "keyboard composition duplicates characters missing text incorrect input events typing accented letters inserts two copies or drops keystrokes"
   ],
   "ui.json-cell-integer": [
-    "jsonparse jsonstringify max_safe_integer issafeinteger bigint formatcell",
-    "large numbers rounded last digits changed table inspector"
+    "jsonparse jsonstringify max_safe_integer issafeinteger bigint formatcell parsejson jsonviewer tablecell numberformat decimalstring int64 stringify",
+    "large numbers rounded last digits changed table inspector long identifiers change when viewing structured data in grid"
   ],
   "ui.load": [
-    "onload onerror suspense createroot hydrateroot complete decode",
-    "image loaded before interactive missing callback fires twice"
+    "onload onerror suspense createroot hydrateroot complete decode imgref imagecomplete preload imageprops onloadcapture loadlistener srcset img src loading thumbnail placeholder spinner image cached ready",
+    "image loaded before interactive missing callback fires twice cached picture appears yet ready handler never executes"
   ],
   "ui.nested-host": [
-    "hostselector scopeselector hostattribute contentattr shadowcss scopeattribute",
-    "nested modifier styles ignored host element child attribute"
+    "hostselector scopeselector hostattribute contentattr shadowcss scopeattribute hostcontext shimcss selectorlist scopedcss stylehost shadowdom encapsulation host nested component selector stylesheet shadow scope",
+    "nested modifier styles ignored host element child attribute component styling stops matching inside deeper selector combinations"
   ],
   "ui.padded-version-sort": [
-    "naturalsort compareversions leadingzeros splitversion numericparts semver",
-    "padded numbers inconsistent ordering extra components sort incorrectly"
+    "naturalsort compareversions leadingzeros splitversion numericparts semver versioncompare sorttags chunkcompare alphanumeric parseversion tagname sortbyversion version sort compare split localecompare parseint numeric",
+    "padded numbers inconsistent ordering extra components sort incorrectly release list misorders zero filled segments and suffixes"
   ],
   "ui.persisted-switch": [
-    "afterleave delayedleave transitionhooks vshow persisted leavecb outin",
-    "replacement never appears hidden element switching views stuck"
+    "afterleave delayedleave transitionhooks vshow persisted leavecb outin basetransition transitionmode enterhooks onafterleave settransitionhooks displaynone vnode",
+    "replacement never appears hidden element switching views stuck screen goes blank after swapping animated panels"
   ],
   "ui.profile-disabled-style": [
-    "readonly disabled formgroup inputwrapper fieldclass isdisabled",
-    "locked fields appear editable grey styling missing profile settings"
+    "readonly disabled formgroup inputwrapper fieldclass isdisabled formcontrol ariaDisabled inputclass accountform fielddisabled editprofile classnames",
+    "locked fields appear editable grey styling missing profile settings protected account details look writable despite being locked"
   ],
   "ui.query-copy-alias": [
-    "clonedeep duplicatequery datasource refid targets structuredclone",
-    "editing duplicated query changes original nested filters unexpectedly"
+    "clonedeep duplicatequery datasource refid targets structuredclone copyquery clonequery querymodel queryeditor filters duplicatepanel datasourceuid",
+    "editing duplicated query changes original nested filters unexpectedly changing copied search also modifies source conditions"
   ],
   "ui.refresh": [
-    "selectedattempt attemptid try_number refreshdata selectedindex refetch",
-    "older attempt selected newest details displayed after refresh"
+    "selectedattempt attemptid try_number refreshdata selectedindex refetch selectedtry currentattempt reloadtask querykey attemptnumber fetchdetails tryselector attempt attempts refresh selected reload selectedid task history",
+    "older attempt selected newest details displayed after refresh view jumps to recent run while dropdown stays unchanged"
   ],
   "ui.retry-duration-overflow": [
-    "durationbox testrun retrycount whitespace overflow summarybox",
-    "repeated test times spill outside report overlap neighboring columns"
+    "durationbox testrun retrycount whitespace overflow summarybox testduration elapsedtime resulttable columnwidth wraptext testcase htmlreport duration elapsed column table nowrap result cell retry",
+    "repeated test times spill outside report overlap neighboring columns long list of retry timings covers adjacent results"
   ],
   "ui.same-tick-event": [
-    "addeventlistener eventphase timestamp datenow stoppropagation invoker attached",
-    "click ignored parent handler skipped immediately after capture"
+    "addeventlistener eventphase timestamp datenow stoppropagation invoker attached patchEvent eventtimestamp cachednow getnow capturephase bubblephase currenttarget",
+    "click ignored parent handler skipped immediately after capture first tap fails to bubble when handlers register together"
   ],
   "ui.search-delete-reappearance": [
-    "keydown deleteassets searchresults removeasset invalidate selectedphotos",
-    "deleted pictures return after refreshing search keyboard shortcut"
+    "keydown deleteassets searchresults removeasset invalidate selectedphotos trashassets assetgrid searchstore ondelete cacheinvalidate keyboardevent assetsearch",
+    "deleted pictures return after refreshing search keyboard shortcut trashed photos show up again after reloading results"
   ],
   "ui.shortcuts": [
-    "keydown hotkey preventdefault basepath navigate routerlink",
-    "keyboard opens wrong page mouse works nested directory"
+    "keydown hotkey preventdefault basepath navigate routerlink appsuburl routepath linkto shortcutservice keybinding href buildurl",
+    "keyboard opens wrong page mouse works nested directory key combination leaves application when hosted under folder"
   ],
   "ui.ssr": [
-    "requestidlecallback settimeout defer isplatformbrowser rendertostring afternextrender",
-    "server rendering starts browser timers before page becomes interactive"
+    "requestidlecallback settimeout defer isplatformbrowser rendertostring afternextrender platformid isplatformserver bootstrapapplication hydrate idlescheduler deferredblock prerender",
+    "server rendering starts browser timers before page becomes interactive background work launches during HTML generation outside browser"
   ],
   "ui.styles": [
-    "csscodesplit entrypoints stylesheet importorder extractedcss chunkgraph",
-    "shared styles override page rules colors change combined build"
+    "csscodesplit entrypoints stylesheet importorder extractedcss chunkgraph manualchunks cssimport modulepreload renderchunk splitvendorchunk cssassets importcss css imports styles chunk stylesheet inject link rules",
+    "shared styles override page rules colors change combined build production bundle changes which competing stylesheet wins"
   ],
   "ui.subpath": [
-    "basename baseurl routerpush editmode locationpathname navigate",
-    "leaving editor drops url prefix reload opens wrong page"
+    "basename baseurl routerpush editmode locationpathname navigate appsuburl dashboardurl urlutil routeprefix historypush locationservice exitEdit",
+    "leaving editor drops url prefix reload opens wrong page closing edit view leads to root and broken links"
   ],
   "ui.timer": [
-    "setinterval clearinterval ondestroy useeffect beforeunmount autoreload",
-    "background requests continue after leaving page duplicate refresh timers"
+    "setinterval clearinterval ondestroy useeffect beforeunmount autoreload unsubscribe intervalsubscription refreshinterval componentwillunmount cleanup clearTimeout poller timer interval tick mount unmount poll refresh",
+    "background requests continue after leaving page duplicate refresh timers network polling doubles every time screen is reopened"
   ],
   "ui.trailing-null-mean": [
-    "windowsize runningsum trailingmean circularbuffer windowstart isnull",
-    "moving average too high after gap old sample retained"
+    "windowsize runningsum trailingmean circularbuffer windowstart isnull rollingmean movingwindow nullcount bufferindex framesize slidingwindow average series null width sum count average total window",
+    "moving average too high after gap old sample retained blank reading keeps expired value in trend calculation"
   ],
   "ui.transition": [
-    "usetransition starttransition ispending setstate flushsync dispatch",
-    "older selection replaces latest choice updates finish backwards"
+    "usetransition starttransition ispending setstate flushsync dispatch optimistic pendingstate asyncaction updatepriority reducer transitionlane dispatchaction transition pending setpending reducer action dispatch state",
+    "older selection replaces latest choice updates finish backwards fast repeated clicks show previous result when slower request returns slow response overwrites latest selection reset previous value stale concurrent change"
   ],
   "ui.upload-array": [
-    "uploadfile items openapi json_schema multipart filelist binary",
-    "multiple files picker missing text box instead browse button"
+    "uploadfile items openapi json_schema multipart filelist binary schemaitems fileupload requestbody mediatype formfield formatbinary arraytype",
+    "multiple files picker missing text box instead browse button documentation offers plain input for selecting several attachments"
   ]
 }

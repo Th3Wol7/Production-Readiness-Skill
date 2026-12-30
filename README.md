@@ -6,6 +6,14 @@
 
 Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.
 
+## Exercise the interface before handover
+
+For browser apps use [the UX workflow](skills/production-readiness/UX.md). Start with the actual entry page, map each role to visible actions, drive the deployed app with keyboard and touch, and review the desktop and mobile captures. Include failure recovery and the user's next step. The workflow distinguishes a page, an inspector, a dialog and inline feedback. It requires an explicit visual review before verification.
+
+Use `init --delivery --web --task-file request.txt` with the engine below. Add `--fresh-only` for a first release without an older build. The browser helper uses a Playwright browser supplied by your probe. Ordinary engine checks need only Python. Keep the evidence directory private. Captures may contain application data.
+
+The [browser and deployment trials](benchmark/EXPERIENCE.md) separate what builders predicted, what worked through the interface and what reviewers saw.
+
 ## Verify a deployment
 
 Run `python -B /path/to/production-readiness/scripts/engine.py init --delivery --task-file request.txt` before repairs. Map user promises to observations of success, rejection, downstream effects, recovery and existing behavior. Review the inferred paths and [historical vocabulary](skills/production-readiness/knowledge/vocabulary.json). Supply a trusted launcher and a probe for the target environment. [Delivery mode](skills/production-readiness/ENGINE.md#delivery-mode) checks the same candidate on a clean start and over populated older state. It reports incomplete journeys and mismatches by phase. A passing result covers the mapped observations only.

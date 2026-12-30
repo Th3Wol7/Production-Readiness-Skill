@@ -1,0 +1,402 @@
+[
+  {
+    "query": "Why does my old desk extension come back when I erase it and save my contact card?",
+    "code": "async function saveCard(values) {\n  const body = {displayName: values.name.trim()};\n  if (values.extension) body.extension = values.extension;\n  await contacts.patch(activeId, body);\n  toast.success('Saved');\n}",
+    "relevant": [
+      "ui.clear"
+    ],
+    "reason": "Omitting the emptied extension preserves its previous value."
+  },
+  {
+    "query": "I ran the failed print again. Why does the activity page show just one run when the receipt shows two?",
+    "code": "function PrintActivity({job}) {\n  const byFile = new Map(job.runs.map(r => [r.documentId, r]));\n  return <section>\n    <Receipt runs={job.runs} />\n    {[...byFile.values()].map(r => <Run key={r.id} run={r}/>)}\n  </section>;\n}",
+    "relevant": [
+      "ui.history"
+    ],
+    "reason": "The list collapses repeated executions by document."
+  },
+  {
+    "query": "I picked East, cleared the map and then picked West. Can a slow response move me back to East?",
+    "code": "function chooseRegion(id) {\n  setLegend(false);\n  startTransition(async () => {\n    const layer = await tiles.region(id);\n    startTransition(() => setLayer(layer));\n  });\n}\nconst clearMap = () => setLayer(null);",
+    "relevant": [
+      "ui.transition"
+    ],
+    "reason": "Deferred selections can finish out of order around a direct reset."
+  },
+  {
+    "query": "Why does the photo spinner sometimes stay up when the browser already has the thumbnail?",
+    "code": "function Portrait({src}) {\n  const [ready, markReady] = useState(false);\n  return <figure>\n    {!ready && <Spinner/>}\n    <img alt='Badge' src={src} onLoad={() => markReady(true)}/>\n  </figure>;\n}\ncreateRoot(slot).render(<Suspense><Portrait src={badge}/></Suspense>);",
+    "relevant": [
+      "ui.load"
+    ],
+    "reason": "Image completion may precede interactive rendering."
+  },
+  {
+    "query": "Why does entering my surname with a Japanese keyboard add the last syllable twice?",
+    "code": "const field = document.querySelector('#surname');\nfield.autocomplete = 'family-name';\nfield.addEventListener('beforeinput', e => {\n  if (e.data) draft.append(e.data);\n});\nfield.addEventListener('compositionend', e => draft.append(e.data));",
+    "relevant": [
+      "ui.input"
+    ],
+    "reason": "Provisional input and committed text reach the same draft."
+  },
+  {
+    "query": "After I reopen the workspace why does the old breadcrumb bar still react to page changes?",
+    "code": "function bindTrail(router, trail) {\n  router.events.subscribe({\n    next: event => trail.paint(event.url),\n    complete: () => trail.close()\n  });\n  trail.setTheme('sand');\n  return () => router.dispose();\n}",
+    "relevant": [
+      "ui.dispose"
+    ],
+    "reason": "The route stream must terminate on teardown."
+  },
+  {
+    "query": "Can the welcome tour start on the web server before anyone opens the page?",
+    "code": "function Welcome() {\n  const locale = useLocale();\n  deferUntilIdle(() => tour.begin(locale));\n  return <h1>{titles[locale]}</h1>;\n}\nconst markup = renderToString(<Welcome/>);",
+    "relevant": [
+      "ui.ssr"
+    ],
+    "reason": "Rendering queues a browser effect before activation."
+  },
+  {
+    "query": "I pinned yesterday's build. Why do its logs change to today's when I press Reload?",
+    "code": "async function reloadRuns() {\n  const runs = await builds.list(branch);\n  setRunOptions(runs);\n  setSelectedId(previous => previous ?? runs[0].id);\n  setOutput(await builds.logs(runs[0].id));\n  setBusy(false);\n}",
+    "relevant": [
+      "ui.refresh"
+    ],
+    "reason": "The selected run and refreshed log use different identities."
+  },
+  {
+    "query": "Why does the network panel show an extra request every minute each time I return to Inventory?",
+    "code": "function Inventory() {\n  useEffect(() => {\n    fetchStock();\n    setInterval(fetchStock, 60000);\n  }, []);\n  return <StockGrid currency='CAD'/>;\n}",
+    "relevant": [
+      "ui.timer"
+    ],
+    "reason": "Recurring work survives leaving the screen."
+  },
+  {
+    "query": "Our wiki lives under /teams/docs. Why does Done take editors to a missing page?",
+    "code": "const app = createBrowserRouter(routes, {basename: '/teams/docs'});\nfunction finishEdit(page) {\n  closeSidebar();\n  document.title = page.title;\n  location.assign('/wiki/' + page.slug);\n}",
+    "relevant": [
+      "ui.subpath"
+    ],
+    "reason": "The edit exit drops the deployment prefix."
+  },
+  {
+    "query": "Why does pressing E from /studio/north open a different drawing than clicking the pencil?",
+    "code": "const editPath = '/drawings/' + selected.id + '/edit';\npencil.onclick = () => navigate(basePath + editPath);\nwindow.addEventListener('keydown', event => {\n  if (event.target !== document.body) return;\n  if (event.key === 'e') navigate(editPath);\n});",
+    "relevant": [
+      "ui.shortcuts"
+    ],
+    "reason": "Keyboard and pointer routes differ under a prefix."
+  },
+  {
+    "query": "Why is the checkout button gray only when we package the shop and admin pages together?",
+    "code": "const entries = {shop: 'shop.ts', admin: 'admin.ts'};\nconst styles = {\n  shop: ['common.css', 'checkout.css'],\n  admin: ['admin.css', 'common.css']\n};\nbundle(entries, {styles, splitChunks: true, minify: true});",
+    "relevant": [
+      "ui.styles"
+    ],
+    "reason": "Shared CSS may change position across combined entry builds."
+  },
+  {
+    "query": "Why does clicking a local manual link always land on the cover instead of the selected section?",
+    "code": "function manualLink(href) {\n  const target = new URL(href, manualRoot);\n  const local = fileURLToPath(target);\n  recent.add(local);\n  return pathToFileURL(local).href;\n}\nopenTab(manualLink('guide.html?lang=es#billing'));",
+    "relevant": [
+      "files.fragment"
+    ],
+    "reason": "The path round trip discards both suffixes."
+  },
+  {
+    "query": "I replaced the little cart icon. Why does the storefront show it only after I restart the development server?",
+    "code": "const sheet = 'src/shop.css';\nconst bundle = () => compileCss(sheet, {inlineLimit: 8192});\nwatch(sheet, () => broadcast(bundle()));\nserve('/shop.css', bundle());\nserve('/health', 'ok');",
+    "relevant": [
+      "cache.asset"
+    ],
+    "reason": "The watcher misses a dependency embedded in CSS."
+  },
+  {
+    "query": "Why do two workspaces sometimes show each other's theme when one is opened from a local link?",
+    "code": "function readTheme(input) {\n  const path = input instanceof URL ? fileURLToPath(input) : input;\n  const key = basename(path);\n  if (!themes.has(key)) themes.set(key, JSON.parse(readFileSync(path, 'utf8')));\n  return themes.get(key);\n}",
+    "relevant": [
+      "cache.url"
+    ],
+    "reason": "URL and path access share a cache keyed only by filename."
+  },
+  {
+    "query": "I removed a supplier on page two. Why is there still a link to an empty last page?",
+    "code": "async function removeSupplier(id) {\n  await suppliers.remove(id);\n  setRows(rows.filter(row => row.id !== id));\n  setPageLinks(Math.ceil(total / pageSize));\n  notify('Removed');\n}",
+    "relevant": [
+      "pagination.total"
+    ],
+    "reason": "The pager uses the count from before removal."
+  },
+  {
+    "query": "Can I leave the start date blank and still see all holidays through Friday?",
+    "code": "def days_off(start, end, office):\n    calendar = offices[office].calendar\n    dates = calendar.holidays(start=start, end=end)\n    if not len(dates):\n        return []\n    return dates",
+    "relevant": [
+      "time.open-range"
+    ],
+    "reason": "An open holiday boundary affects inclusion and result type."
+  },
+  {
+    "query": "Why do all the chart labels jump to midnight when I enter zero minutes for snapping?",
+    "code": "def snap_stamp(stamp, minutes):\n    step = pd.Timedelta(minutes=minutes)\n    if not step:\n        return stamp.normalize()\n    return stamp.round(step)",
+    "relevant": [
+      "time.zero"
+    ],
+    "reason": "A zero snap size fabricates a time."
+  },
+  {
+    "query": "Can the report keep Urgent above Routine and still show Deferred when nobody chose it?",
+    "code": "def tally(frame):\n    levels = ['Urgent', 'Routine', 'Deferred']\n    frame['priority'] = pd.Categorical(frame.priority, levels, ordered=True)\n    totals = frame.groupby('priority', observed=True).size()\n    return totals.rename('tickets')",
+    "relevant": [
+      "export.group-order"
+    ],
+    "reason": "Aggregation may omit unused ordered categories."
+  },
+  {
+    "query": "How can operators tell from the usage screen whether leaving off the prefix means an empty label?",
+    "code": "@click.command()\n@click.option('--prefix', default='', show_default=True)\n@click.option('--color', is_flag=True)\ndef tickets(prefix, color):\n    click.echo(format_ticket(prefix, color))",
+    "relevant": [
+      "cli.blank-default"
+    ],
+    "reason": "Help needs to distinguish an empty option value from no default."
+  },
+  {
+    "query": "Why does the nightly check fail only when I throw away its output instead of keeping a log?",
+    "code": "def run_check(destination):\n    args = ['warehouse', 'check', '--brief']\n    with open(destination, 'wb') as output:\n        return subprocess.call(args, stdout=output, stderr=output)\nexit_code = run_check(os.devnull)",
+    "relevant": [
+      "cli.redirect"
+    ],
+    "reason": "The null device is a distinct redirected destination."
+  },
+  {
+    "query": "If the only healthy pod left is on another machine, should the load balancer still send requests here?",
+    "code": "kind: Service\napiVersion: v1\nmetadata: {name: invoices}\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  selector: {app: invoices}\n  ports: [{port: 443, targetPort: 8443}]",
+    "relevant": [
+      "deployment.readiness"
+    ],
+    "reason": "Local routing requires host-specific readiness checks."
+  },
+  {
+    "query": "Why does the interactive API page give me a text box when I need to attach both receipts?",
+    "code": "@app.post('/expense/evidence')\nasync def evidence(\n    receipts: list[UploadFile] = File(...),\n    note: str = Form(''),\n):\n    return {'names': [item.filename for item in receipts], 'note': note}",
+    "relevant": [
+      "ui.upload-array"
+    ],
+    "reason": "The generated array schema controls the file picker."
+  },
+  {
+    "query": "Our consent box opens after the page wakes up. Why don't the two analytics counters move?",
+    "code": "function Consent() {\n  return <dialog id='consent' onBeforeToggle={trackStart} onToggle={trackEnd}>\n    <ConsentText/>\n  </dialog>;\n}\nhydrateRoot(slot, <Consent/>);\naccept.onclick = () => document.querySelector('#consent').showModal();",
+    "relevant": [
+      "ui.dialog-toggle"
+    ],
+    "reason": "Hydrated dialog callbacks require direct event listeners."
+  },
+  {
+    "query": "Why is the original Pay button replaced while the browser waits for the page title module?",
+    "code": "const Title = lazy(() => import('./Title'));\nfunction Checkout() {\n  return <html><head><Suspense><Title/></Suspense></head>\n    <body><button onClick={pay}>Pay</button></body>\n  </html>;\n}\nhydrateRoot(document, <Checkout/>);",
+    "relevant": [
+      "ui.head-suspension"
+    ],
+    "reason": "A suspended head subtree can disrupt body hydration position."
+  },
+  {
+    "query": "I pressed plus once while the preview was stuck loading. Why did the count jump from zero to eleven?",
+    "code": "function Cart({preview}) {\n  const [qty, setQty] = useState(0);\n  if (preview && qty === 0) setQty(10);\n  return <><button onClick={() => setQty(n => n + 1)}>{qty}</button>\n    <Quote preview={preview}/></>;\n}\nconst showQuote = () => startTransition(() => setPreview(true));",
+    "relevant": [
+      "ui.abandoned-count"
+    ],
+    "reason": "An urgent increment may inherit a suspended render's uncommitted quantity."
+  },
+  {
+    "query": "Why does the wide variant of our custom tile still look narrow after the component compiler runs?",
+    "code": ":host {\n  display: grid;\n  width: 12rem;\n  gap: 1rem;\n  &.wide { width: 24rem; }\n}",
+    "relevant": [
+      "ui.nested-host"
+    ],
+    "reason": "Scoping a nested modifier as a child breaks host matching."
+  },
+  {
+    "query": "Why does an immediate click on a newly mounted tag sometimes log only the first phase?",
+    "code": "const tag = document.createElement('button');\ntag.textContent = 'New';\ntray.append(tag);\nbindEvent(tag, 'click', recordCapture, {capture: true});\nbindEvent(tag, 'click', recordBubble, {capture: false});\ntag.click();",
+    "relevant": [
+      "ui.same-tick-event"
+    ],
+    "reason": "Handlers installed and dispatched within one clock tick can lose bubbling."
+  },
+  {
+    "query": "Why does switching folders sometimes leave a blank heading even though the new name is available?",
+    "code": "<template>\n  <Transition mode='out-in' :css='false'>\n    <h2 :key='folder.id' v-show='expanded'>{{ folder.name }}</h2>\n  </Transition>\n  <FolderRows :items='folder.items'/>\n</template>",
+    "relevant": [
+      "ui.persisted-switch"
+    ],
+    "reason": "Replacing a keyed visibility-controlled child waits for leave completion."
+  },
+  {
+    "query": "Why does the family name box look writable on the mandatory account screen when only support can change it?",
+    "code": "function AccountField({field}) {\n  return <div className='profile-control'>\n    <label htmlFor={field.id}>{field.label}</label>\n    <input id={field.id} disabled={field.locked} defaultValue={field.value}/>\n  </div>;\n}",
+    "relevant": [
+      "ui.profile-disabled-style"
+    ],
+    "reason": "The wrapper ignores the locked state."
+  },
+  {
+    "query": "After I mistype my password, why do I have to click inside the box before I can try again?",
+    "code": "async function login() {\n  setBusy(true);\n  try { await authenticate(secret.current.value); }\n  catch { setMessage('Try again'); secret.current.focus(); }\n  finally { setBusy(false); }\n}\nreturn <input type='password' disabled={busy} ref={secret}/>;",
+    "relevant": [
+      "ui.failed-submit-focus"
+    ],
+    "reason": "The focus call precedes input reactivation."
+  },
+  {
+    "query": "Why does changing the database on a copied chart series also switch the original?",
+    "code": "function duplicate(panel, index) {\n  const original = panel.targets[index];\n  const next = {...original, refId: nextLetter(panel)};\n  panel.targets.push(next);\n  next.datasource.uid = currentSource.uid;\n  return next;\n}",
+    "relevant": [
+      "ui.query-copy-alias"
+    ],
+    "reason": "The shallow copy aliases the original nested source."
+  },
+  {
+    "query": "Why is yesterday's measurement still affecting the two-day average after a gap in readings?",
+    "code": "function addDay(value, index) {\n  if (value == null) return sum / valid;\n  sum += value; valid++;\n  const expired = readings[index - 2];\n  if (expired != null) { sum -= expired; valid--; }\n  return sum / valid;\n}",
+    "relevant": [
+      "ui.trailing-null-mean"
+    ],
+    "reason": "A missing sample bypasses eviction from the sliding calculation."
+  },
+  {
+    "query": "Why is the last digit of the shipment number different in both the grid and the expanded inspector?",
+    "code": "function PayloadCell({raw}) {\n  const pretty = JSON.stringify(JSON.parse(raw), null, 2);\n  return <details>\n    <summary>{pretty.slice(0, 80)}</summary>\n    <CodeBlock language='json'>{pretty}</CodeBlock>\n  </details>;\n}",
+    "relevant": [
+      "ui.json-cell-integer"
+    ],
+    "reason": "Parsing large integer literals through JavaScript numbers loses digits."
+  },
+  {
+    "query": "Why does the release picker put v3.04.1 in a different spot depending on the original list order?",
+    "code": "function compareTags(a, b) {\n  const left = parts(a), right = parts(b);\n  const diff = compareCommonNumbers(left, right);\n  if (diff) return diff;\n  return a.localeCompare(b) || left.length - right.length;\n}\nconst options = ['v3.4.0', 'v3.04.1', 'v3.4'].sort(compareTags);",
+    "relevant": [
+      "ui.padded-version-sort"
+    ],
+    "reason": "Spelling breaks ties before component count for padded releases."
+  },
+  {
+    "query": "I hit Delete on a favorite photo and filed the next one. Why did the first picture come back?",
+    "code": "const filter = {starred: true, album: null};\ngallery.onKey('Delete', id => {\n  hideTile(id);\n  trashPhoto(id);\n});\nasync function filePhoto(id, album) {\n  await addToAlbum(id, album);\n  render(await searchPhotos(filter));\n}",
+    "relevant": [
+      "ui.search-delete-reappearance"
+    ],
+    "reason": "A later album action refreshes the filtered gallery after keyboard deletion."
+  },
+  {
+    "query": "Why do the times spill into the next column when a test class needs five runs?",
+    "code": "<td class='elapsed'>\n  <span v-for='run in suite.runs' :key='run.id'>{{ run.seconds }} s </span>\n</td>\n<style>\n.elapsed { width: 9rem; white-space: nowrap; }\n</style>",
+    "relevant": [
+      "ui.retry-duration-overflow"
+    ],
+    "reason": "Repeated run times overflow the fixed report width."
+  },
+  {
+    "query": "Why does a 1,048,575 byte attachment show as 1024.00 KB?",
+    "code": "def size_label(length):\n    units = ['B', 'KB', 'MB', 'GB']\n    n = 0\n    while length >= 1024 and n < len(units) - 1:\n        length /= 1024\n        n += 1\n    return f'{length:.2f} {units[n]}'",
+    "relevant": [
+      "files.rounded-size-unit"
+    ],
+    "reason": "Rounding reaches a new binary unit after selection."
+  },
+  {
+    "query": "Why does the catalog return a server error when I accidentally end a product name with a backslash?",
+    "code": "def products(request):\n    text = request.GET['q'].strip()\n    items = Product.objects.filter(active=True)\n    if text:\n        items = items.filter(search_vector=SearchQuery(text + ':*', search_type='raw'))\n    return product_cards(items[:20])",
+    "relevant": [
+      "api.search-trailing-backslash"
+    ],
+    "reason": "A final escape character affects parsing of a prefix search."
+  },
+  {
+    "query": "Why does our health script say extra data after the closing brace even when the worker answers?",
+    "code": "def workers():\n    cmd = ['celery', '-A', 'orders', 'status', '--json']\n    result = subprocess.run(cmd, capture_output=True, check=True)\n    report = json.loads(result.stdout)\n    return sorted(report.keys())",
+    "relevant": [
+      "cli.status-json-trailer"
+    ],
+    "reason": "Worker status must emit a single parseable document."
+  },
+  {
+    "query": "The restore script failed before switching versions. Why does Helm still say an operation is in progress?",
+    "code": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: restore-check\n  annotations:\n    helm.sh/hook: pre-rollback\nspec:\n  backoffLimit: 0\n  template:\n    spec:\n      restartPolicy: Never\n      containers: [{name: check, image: busybox, command: ['false']}]",
+    "relevant": [
+      "deployment.rollback-hook-status"
+    ],
+    "reason": "Failed pre-rollback work may leave a pending revision."
+  },
+  {
+    "query": "Why does saving the morning digest twice add another copy of the same time to the schedule editor?",
+    "code": "async def save_digest(handle):\n    info = await handle.describe()\n    spec = info.schedule.spec\n    spec.cron_expressions.append('0 8 * * *')\n    await handle.update(lambda _: ScheduleUpdate(schedule=info.schedule))\n    return await handle.describe()",
+    "relevant": [
+      "time.schedule-duplicate-calendar"
+    ],
+    "reason": "Described calendar entries and equivalent cron rules accumulate."
+  },
+  {
+    "query": "Why does my local noon appointment disappear from the day view when I travel across the date line?",
+    "code": "BEGIN:VEVENT\nUID:desk-52@example.org\nDTSTAMP:20260101T090000Z\nDTSTART:20260112T120000\nDTEND:20260112T130000\nSUMMARY:Front desk\nEND:VEVENT",
+    "relevant": [
+      "time.floating-event-range"
+    ],
+    "reason": "Zone-free event times need index coverage across extreme offsets."
+  },
+  {
+    "query": "Why is the journal still two cents out after we balance a voucher with two small corrections?",
+    "code": "def balance(voucher):\n    fixes = [row for row in voucher.lines if row.account == 'Roundoff']\n    rest = [row for row in voucher.lines if row not in fixes]\n    delta = sum(row.credit - row.debit for row in rest)\n    fixes[-1].debit = delta\n    voucher.validate()",
+    "relevant": [
+      "money.voucher-rounding-lines"
+    ],
+    "reason": "Both correction rows are excluded but only the last is replaced."
+  },
+  {
+    "query": "Why can I click the close icon but never reach it with Tab?",
+    "code": "function Notice({message, dismiss}) {\n  return <aside>\n    <p>{message}</p>\n    <span className='close' onClick={dismiss}>×</span>\n  </aside>;\n}",
+    "relevant": [],
+    "reason": "Keyboard focusability of a noninteractive element is outside both catalogs."
+  },
+  {
+    "query": "Why does the site logo cover the menu at 320 pixels?",
+    "code": "header {\n  display: flex;\n  gap: 24px;\n  min-width: 480px;\n}\nheader img { width: 300px; flex-shrink: 0; }",
+    "relevant": [],
+    "reason": "The layout has a fixed minimum width on small screens."
+  },
+  {
+    "query": "Why do screen readers announce every decorative separator as a picture?",
+    "code": "function Divider() {\n  return <div className='divider'>\n    <img src='/leaf.svg' alt='picture'/>\n    <hr/>\n  </div>;\n}",
+    "relevant": [],
+    "reason": "Decorative alternative text is unrelated to load event delivery."
+  },
+  {
+    "query": "Why do our printed packing slips include the navigation rail?",
+    "code": "@media print {\n  .toolbar { display: none; }\n  .sidebar { display: block; }\n  main { margin: 0; }\n  article { break-after: page; }\n}",
+    "relevant": [],
+    "reason": "A print media rule explicitly shows the sidebar."
+  },
+  {
+    "query": "Why does the warehouse kiosk use miles after I switch the language to French?",
+    "code": "function distanceLabel(km, locale) {\n  const fmt = new Intl.NumberFormat(locale, {\n    style: 'unit', unit: 'mile', maximumFractionDigits: 1\n  });\n  return fmt.format(km / 1.609344);\n}",
+    "relevant": [],
+    "reason": "A fixed distance unit ignores locale preferences."
+  },
+  {
+    "query": "Why is the dashboard map upside down when I point the scanner north?",
+    "code": "function drawCompass(heading) {\n  ctx.save();\n  ctx.translate(60, 60);\n  ctx.rotate((heading + 180) * Math.PI / 180);\n  ctx.drawImage(arrow, -8, -24);\n  ctx.restore();\n}",
+    "relevant": [],
+    "reason": "A compass rotation has a fixed angular offset."
+  },
+  {
+    "query": "Why are the weekend support calls going to the weekday desk on Sundays?",
+    "code": "function routeCall(now) {\n  const day = now.getDay();\n  const weekend = day === 6 || day === 7;\n  const line = weekend ? 'oncall' : 'frontdesk';\n  return dial(line);\n}",
+    "relevant": [],
+    "reason": "Sunday is numbered zero in this weekday API."
+  },
+  {
+    "query": "Why is the mute button showing a speaker with sound waves when the video is silent?",
+    "code": "function Volume({muted, toggle}) {\n  return <button onClick={toggle} aria-pressed={muted}>\n    {muted ? <SpeakerHigh/> : <SpeakerOff/>}\n    <span>Mute</span>\n  </button>;\n}",
+    "relevant": [],
+    "reason": "Icon selection reverses the local boolean state."
+  }
+]

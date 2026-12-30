@@ -141,11 +141,23 @@ def corroborate(keys, evidence):
     return max(matches.values(), key=len, default={})
 
 
+def stem(w):
+    if len(w) > 5 and w.endswith(("ies", "ied")):
+        return w[:-3] + "y"
+    if len(w) > 5 and w.endswith(("ches", "shes", "sses", "xes")):
+        return w[:-2]
+    if len(w) > 4 and not w.endswith(("ss", "us", "is")):
+        w = re.sub(r"(?:ing|ed|s)$", "", w)
+    return w.removesuffix("e") if len(w) > 3 else w
+
+
 def concepts(text):
     # Compare ordinary inflections without modifying literal release searches.
-    terms = words(text)
+    terms = words(text) | words(
+        re.sub(r"([a-z])([A-Z])", r"\1 \2", text).replace("_", " ")
+    )
     return {
-        re.sub(r"(?:ing|ed|s)$", "", w).removesuffix("e") if len(w) > 4 else w
+        stem(w)
         for w in terms
         if w
         not in {
@@ -178,6 +190,7 @@ def concepts(text):
             "only",
             "through",
             "return",
+            "returns",
             "against",
             "test",
             "include",
@@ -267,12 +280,27 @@ def grounded(name, intent, by_term, evidence):
     def weight(terms):
         return sum(sorted((weights[t] for t in terms), reverse=True)[:6])
 
+    # Ignore unrelated business nouns when the question only asks for visual styling.
+    presentation = concepts(
+        "tooltip font color colour padding align wording typography spelling layout theme icon accessibility decorative announce aria contrast typography"
+    )
+    if intent & presentation and not query & presentation:
+        return None
     source = weight(local) + 0.5 * weight(local & core)
     question = weight(query) + 0.4 * weight(query & cues)
     # Distinctive API combinations can identify a failure even when
     # the report only describes a downstream effect.
     signature = weight(local & core)
-    if signature >= 13 and len(local & core) >= 3 and (query or signature >= 17):
+    # Rare API evidence and a corroborating symptom can bridge plain language.
+    bridge = weight(query & (cues | core))
+    distinctive = {t for t in local & core if len(t) >= 7 and weights[t] >= 4}
+    if len(distinctive) >= 2 or (
+        distinctive and len(local & core) >= 3 and signature >= 12
+    ):
+        question = max(question, 7)
+    elif signature >= 8 and len(local & core) >= 2 and bridge >= 3.2:
+        question = max(question, 6.5)
+    elif signature >= 13 and len(local & core) >= 3 and query:
         question = max(question, 5.5)
     elif (
         not query - topic
@@ -284,6 +312,10 @@ def grounded(name, intent, by_term, evidence):
     score = (source * question) ** 0.5 + 1.5 * bool(topic & local)
     if score < 8.5:
         return None
+    # Avoid voting twice for a compound API name and its shorter fragments.
+    compounds = {t for t in local if "_" in t}
+    repeated = local & {part for t in compounds for part in t.split("_")}
+    score += 0.5 * min(2, len(distinctive)) - 0.5 * len(repeated)
     return score, refs
 
 
@@ -418,7 +450,7 @@ def search(query, evidence=None, limit=5):
     groups = Counter()
     best = max((item[0] for item in results), default=0)
     for score, name, row in sorted(results, key=lambda x: (-x[0], x[1])):
-        if evidence is not None and intent and not exact and score < best * 0.78:
+        if evidence is not None and intent and not exact and score < best * 0.97:
             continue
         group = name.split(".")[0]
         if exact or groups[group] < 2:

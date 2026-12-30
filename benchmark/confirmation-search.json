@@ -1,0 +1,462 @@
+[
+  {
+    "query": "Why does a busy kiln come back up on the standard firing curve instead of the one the potter picked?",
+    "code": "def fire(batch, curve=\"standard\", pause=45):\n    oven = choose_oven(batch)\n    if oven.busy:\n        return later(fire, batch, after=pause)\n    oven.start(batch, curve)",
+    "relevant": [
+      "retry.arguments"
+    ],
+    "reason": "The delayed invocation loses curve and pause."
+  },
+  {
+    "query": "After my tablet goes through the tunnel the buoy board stays green but the numbers stop changing. What did I miss?",
+    "code": "function watchPier(id) {\n  const link = openRadio()\n  link.join(id, paintDepth)\n  link.onDrop = () => link.open()\n  return link\n}",
+    "relevant": [
+      "queue.subscribe"
+    ],
+    "reason": "Opening a fresh link may lose the original channel registration."
+  },
+  {
+    "query": "Does the slowest loom have to finish before we can start inspecting any cloth?",
+    "code": "def advance(run):\n    for roll in run.rolls:\n        if all(t.done for t in run.weaving):\n            inspect_roll(roll)\n    report_progress(run)",
+    "relevant": [
+      "queue.dependencies"
+    ],
+    "reason": "Readiness is evaluated across the run instead of each roll."
+  },
+  {
+    "query": "Why does the old nickname come back when I erase it on the kennel card?",
+    "code": "async function saveDog(form) {\n  const patch = { breed: form.breed }\n  if (form.nickname) patch.nickname = form.nickname\n  await dogs.edit(form.id, patch)\n  closeCard()\n}",
+    "relevant": [
+      "ui.clear"
+    ],
+    "reason": "The save path treats deletion as an untouched value."
+  },
+  {
+    "query": "The lab scale sometimes leaves off the last weighing when I feed its printout to this program. Why?",
+    "code": "def weigh(src):\n    for record in src:\n        if not record.endswith(\"\\n\"):\n            break\n        store(parse_grams(record))",
+    "relevant": [
+      "cli.eof"
+    ],
+    "reason": "A valid final unterminated measurement is discarded."
+  },
+  {
+    "query": "Our receipt bridge drops the last few letters whenever a customer adds a rocket emoji. Is the envelope wrong?",
+    "code": "function pack(note) {\n  const body = note + \"\\r\\n\"\n  const fields = { \"Content-Length\": String(body.length) }\n  fields[\"Content-Type\"] = \"text/plain\"\n  return send(fields, encodeUtf8(body))\n}",
+    "relevant": [
+      "http.byte-count"
+    ],
+    "reason": "The declared length counts code units instead of octets."
+  },
+  {
+    "query": "Can our gateway pass both links to the next exhibit and the previous one?",
+    "code": "def forward(page):\n    fields = dict(defaults)\n    for name, value in page.fields:\n        fields[name] = value\n    return respond(page.html, fields)",
+    "relevant": [
+      "http.headers"
+    ],
+    "reason": "Repeated Link values overwrite each other."
+  },
+  {
+    "query": "Why does the second sound preview hang until we close the kiosk?",
+    "code": "async def preview(track):\n    reply = await pool.get(track, stream=True)\n    head = await reply.read(128)\n    if is_music(head):\n        return cover(head)\n    await reply.close()",
+    "relevant": [
+      "http.close"
+    ],
+    "reason": "A successful partial read keeps the connection checked out."
+  },
+  {
+    "query": "Can the packing slip keep our pick sequence even for aisles with no orders?",
+    "code": "def slip(lines, walk):\n    aisle = category(lines.aisle, levels=walk, ordered=True)\n    totals = lines.groupby(aisle, observed=True).qty.sum()\n    stamp_date()\n    return totals.sort_index()",
+    "relevant": [
+      "export.group-order"
+    ],
+    "reason": "The categorical reduction can omit empty levels and alter the supplied sequence."
+  },
+  {
+    "query": "Why do dives just before our recorder was calibrated show up decades earlier?",
+    "code": "def instant(tick, calibrated):\n    delta = timedelta(milliseconds=tick)\n    if tick < 0:\n        return datetime(1970, 1, 1) + delta\n    return calibrated + delta",
+    "relevant": [
+      "time.epoch"
+    ],
+    "reason": "Signed ticks must share the selected base."
+  },
+  {
+    "query": "Can two choirs book the chapel back to back without getting flagged?",
+    "code": "def clash(a, b):\n    if a.room != b.room:\n        return False\n    earlier, later = sorted((a,b), key=lambda s:s.begin)\n    return earlier.end >= later.begin",
+    "relevant": [
+      "time.overlap"
+    ],
+    "reason": "Endpoint inclusion controls whether adjacent bookings conflict."
+  },
+  {
+    "query": "Why did the census gain birds when we paired band readings with nest records?",
+    "code": "def pair(bands, nests):\n    keys = [\"site\", \"ring\"]\n    for frame in (bands, nests):\n        frame.ring = frame.ring.astype(int)\n    return bands.merge(nests, on=keys, how=\"left\")",
+    "relevant": [
+      "storage.join"
+    ],
+    "reason": "Coercion can merge distinct padded identifiers and multiply composite matches."
+  },
+  {
+    "query": "Can the cutter take this file straight away when we turn off the column captions?",
+    "code": "def punch(parts, dest, captions):\n    parts.index.name = \"rack\"\n    if parts.index.name:\n        dest.write(parts.index.name + \"\\n\")\n    parts.to_csv(dest, header=captions)",
+    "relevant": [
+      "export.headerless"
+    ],
+    "reason": "A named row axis writes a spurious first line."
+  },
+  {
+    "query": "Where did the original cabinet number go when we unpacked these specimen cards?",
+    "code": "def unpack(card):\n    out = dict(card)\n    for field, value in out.pop(\"case\").items():\n        out[\"case.\" + field] = value\n    return out",
+    "relevant": [
+      "import.prefix"
+    ],
+    "reason": "An existing literal case.number can collide with a nested field."
+  },
+  {
+    "query": "Why do some tide reports compare fine but others throw when we sort them?",
+    "code": "def tides(lines):\n    points = []\n    for stamp, height in lines:\n        points.append((datetime.fromisoformat(stamp), height))\n    return sorted(points)",
+    "relevant": [
+      "time.aware"
+    ],
+    "reason": "Local timestamps can occur alongside zoned instants."
+  },
+  {
+    "query": "Why do we lose the wrong microscope frames only when reading the reel in pieces?",
+    "code": "def frames(src, bad):\n    for block in read_blocks(src, 64):\n        for i, frame in enumerate(block):\n            if i not in bad:\n                yield frame",
+    "relevant": [
+      "import.batches"
+    ],
+    "reason": "Global exclusions are applied with a counter that restarts for each block."
+  },
+  {
+    "query": "Will the shift note survive if one optional assay fails inside the save?",
+    "code": "def record(db, note, assay):\n    with db.begin():\n        db.add(note)\n        part = db.begin_nested()\n        try:\n            db.run(assay)\n            part.commit()\n        except InvalidSample:\n            db.rollback()",
+    "relevant": [
+      "storage.nested"
+    ],
+    "reason": "The error branch can undo the outer transaction."
+  },
+  {
+    "query": "Can tonight's seed list add new cultivars and correct existing ones in a single pass?",
+    "code": "def absorb(db):\n    sql = \"\"\"INSERT INTO seed(code, label)\n             SELECT code, label FROM intake WHERE approved\n             ON CONFLICT(code) DO UPDATE SET label=excluded.label\"\"\"\n    return db.execute(sql)",
+    "relevant": [
+      "storage.upsert"
+    ],
+    "reason": "The statement combines a source query with conflict handling."
+  },
+  {
+    "query": "Can a partner read our route spec offline when origin and destination use the same address type?",
+    "code": "def route_spec():\n    props = {}\n    for key in (\"origin\", \"destination\"):\n        props[key] = {\"$ref\": \"#/$defs/Stop\"}\n    return {\"type\": \"object\", \"properties\": props}",
+    "relevant": [
+      "api.references"
+    ],
+    "reason": "Two pointers depend on a missing local definition."
+  },
+  {
+    "query": "Why does the name badge show intermediate letters while I am still picking a character?",
+    "code": "function bindBadge(box) {\n  let label = \"\"\n  box.oninput = e => {\n    label += e.data ?? \"\"\n    drawBadge(label)\n  }\n}",
+    "relevant": [
+      "ui.input"
+    ],
+    "reason": "Tentative input events can duplicate committed text."
+  },
+  {
+    "query": "Two designers opened the same tile at once and now the cached thumbnail is half grey. How can that happen?",
+    "code": "def thumb(tile):\n    target = preview_path(tile)\n    if not target.exists():\n        with target.open(\"wb\") as out:\n            paint(tile, out)\n    return target.read_bytes()",
+    "relevant": [
+      "cache.race"
+    ],
+    "reason": "Concurrent misses can expose unfinished output."
+  },
+  {
+    "query": "Why do we see more arrivals requests each time someone visits the station screen?",
+    "code": "function showBoard(el) {\n  const update = () => arrivals().then(rows => draw(el, rows))\n  update()\n  setInterval(update, 15000)\n  return () => el.remove()\n}",
+    "relevant": [
+      "ui.timer"
+    ],
+    "reason": "Recurring requests outlive the view."
+  },
+  {
+    "query": "Why does the new gallery still advertise yesterday's removed poster after a quick rebuild?",
+    "code": "def publish(changes):\n    assets = load_catalog()\n    for path in changes:\n        if path.exists():\n            assets[path.name] = bundle(path)\n    save_catalog(assets)",
+    "relevant": [
+      "deployment.manifest"
+    ],
+    "reason": "Incremental output retains entries for deleted assets."
+  },
+  {
+    "query": "Our crawler never returns when two museum sites point visitors back at one another. Can this routine cope?",
+    "code": "async def visit(url):\n    response = await client.get(url)\n    if response.status in (301, 302):\n        return await visit(response.location)\n    return response.text",
+    "relevant": [
+      "http.loop"
+    ],
+    "reason": "Recursive location following has no cycle guard."
+  },
+  {
+    "query": "Can we let the radio try forever once paired but give up quickly if the buoy never answers at boot?",
+    "code": "def connect(unit, first_limit, live_limit):\n    while True:\n        link = dial(unit, attempts=first_limit)\n        if not link:\n            return\n        listen_until_lost(link)",
+    "relevant": [
+      "retry.startup"
+    ],
+    "reason": "The initial connection policy also governs later outages."
+  },
+  {
+    "query": "Why does choosing both unclassified shells and the striped pattern only show striped ones?",
+    "code": "def shells(table):\n    choices = [None, {\"stripe\": True}]\n    rows = table.filter(mark__in=choices)\n    rows = rows.order_by(\"tray\")\n    return rows",
+    "relevant": [
+      "api.null-dict-membership"
+    ],
+    "reason": "The candidate set combines a missing database value with an object."
+  },
+  {
+    "query": "How did a question mark get onto the end of the address for our stand-alone archive?",
+    "code": "def endpoint(host, group):\n    opts = {}\n    if group.strip():\n        opts[\"replicaSet\"] = group\n    return \"db://\" + host + \"?\" + urlencode(opts)",
+    "relevant": [
+      "storage.blank-replica"
+    ],
+    "reason": "An empty group leaves an unnecessary options delimiter."
+  },
+  {
+    "query": "Why are the bottom frames missing from the crash panel when the whole stack would fit?",
+    "code": "def compact(frames, capacity):\n    text = \"\".join(frames)\n    room = capacity - 3\n    if len(text) > room:\n        return text[:room] + \"...\"\n    return text",
+    "relevant": [
+      "logging.trace-exact-fit"
+    ],
+    "reason": "Reserving a suffix before checking the actual length shortens complete output."
+  },
+  {
+    "query": "The orchestra keeps making edits and the conductor never gets a proof. Shouldn't one go out at least hourly?",
+    "code": "def edited(score):\n    key = start_key(score)\n    born = kv.get(key) or now()\n    kv.put(key, born, ttl=120)\n    schedule_once(score, min(now()+300, born+3600))",
+    "relevant": [
+      "queue.debounce-clock"
+    ],
+    "reason": "The first edit marker can expire during a quiet gap shorter than the postponement window."
+  },
+  {
+    "query": "Why are locker 07 and locker 7 showing the same cached combination on the inventory screen?",
+    "code": "def many(tags):\n    rows = db.cached_rows(tags)\n    found = {}\n    for row in rows:\n        found[int(row.tag)] = row.value\n    return [found[int(tag)] for tag in tags]",
+    "relevant": [
+      "cache.numeric-keys"
+    ],
+    "reason": "Batch retrieval collapses distinct numeric spellings."
+  },
+  {
+    "query": "Why does the reader wait for more bytes after the badge station sends 205?",
+    "code": "def finish(reply, data):\n    reply.body = data\n    reply.length = len(data)\n    if reply.status == 205:\n        reply.body = b\"\"\n    return reply",
+    "relevant": [
+      "http.reset-length"
+    ],
+    "reason": "The empty reset reply retains its earlier size."
+  },
+  {
+    "query": "Our paperless signup says reminders are on by default. Why are they off for older forms?",
+    "code": "def join(form, remind=True):\n    member = parse_member(form)\n    remind = form.get(\"remind\") == \"yes\"\n    member.remind = remind\n    return save(member)",
+    "relevant": [
+      "http.absent-boolean"
+    ],
+    "reason": "Missing input overwrites a true fallback."
+  },
+  {
+    "query": "Why does the selected swatch rule stop working after we scope the component CSS?",
+    "code": "function scope(selector, id) {\n  const child = \"[data-c-\" + id + \"]\"\n  const root = \"[data-h-\" + id + \"]\"\n  return selector.replace(\":host\", root)\n    .replace(\"&.chosen\", \"&.chosen\" + child)\n}",
+    "relevant": [
+      "ui.nested-host"
+    ],
+    "reason": "A nested modifier wrongly requires the internal attribute on the enclosing element."
+  },
+  {
+    "query": "Why can we build the exhibit map in French but not with a Japanese hall name?",
+    "code": "function pageKey(hall) {\n  const path = \"/halls/\" + hall\n  const encoded = btoa(path)\n  registry.set(encoded, path)\n  return encoded\n}",
+    "relevant": [
+      "deployment.unicode-segment"
+    ],
+    "reason": "Static path encoding assumes single-byte characters."
+  },
+  {
+    "query": "Why does the first .mode directive fail only for scripts saved by the ticket desk?",
+    "code": "def run_line(raw):\n    line = raw.decode(\"utf-8\")\n    if line.startswith(\".\"):\n        return meta(line[1:])\n    return execute_sql(line)",
+    "relevant": [
+      "cli.script-marker"
+    ],
+    "reason": "A leading encoding signature masks the first directive."
+  },
+  {
+    "query": "Why do the newest readings vanish from tanks that definitely have samples?",
+    "code": "SELECT t.name, x.depth\nFROM tanks t,\nJSON_TABLE(t.samples, '$[last]'\n  COLUMNS(depth DOUBLE PATH '$.depth')\n) AS x",
+    "relevant": [
+      "storage.json-tail"
+    ],
+    "reason": "The row generator selects the final array element by relative position."
+  },
+  {
+    "query": "Why does the relay burn a full core on an empty channel when the pause knob is at zero?",
+    "code": "def receive(channel, limit, pause):\n    until = clock() + limit\n    while clock() < until:\n        msg = channel.fetch(wait=pause)\n        if msg is not None:\n            return msg",
+    "relevant": [
+      "retry.consumer-zero-backoff"
+    ],
+    "reason": "An immediate empty fetch may spin until the deadline."
+  },
+  {
+    "query": "Our film processor says it has caught up even with ten frames left to read. Is our watermark right?",
+    "code": "def describe(reader):\n    pos = reader.last_seen()\n    info = {\"lane\": reader.lane}\n    info[\"end\"] = pos\n    info[\"next\"] = pos + 1\n    return info",
+    "relevant": [
+      "queue.partition-end-metadata"
+    ],
+    "reason": "The last observed record substitutes for the exclusive log boundary."
+  },
+  {
+    "query": "Why do locked member details still look like boxes you can type in?",
+    "code": "function decorateProfile(row, locked) {\n  const input = row.querySelector(\"input\")\n  input.disabled = locked\n  row.className = \"editable\"\n  input.title = locked ? \"Managed by club\" : \"\"\n}",
+    "relevant": [
+      "ui.profile-disabled-style"
+    ],
+    "reason": "The shell advertises editing even when the underlying control is unavailable."
+  },
+  {
+    "query": "After a bad sign-in why do I have to tab back to the passphrase box?",
+    "code": "async function enter(box) {\n  box.disabled = true\n  try { await check(box.value) }\n  catch { box.focus() }\n  finally { box.disabled = false }\n}",
+    "relevant": [
+      "ui.failed-submit-focus"
+    ],
+    "reason": "Focus is attempted before the field becomes interactive."
+  },
+  {
+    "query": "Why does a ten second wait for the print proof sometimes take almost a minute?",
+    "code": "def proof(ticket, seconds):\n    while seconds > 0:\n        if ready(ticket):\n            return fetch(ticket)\n        sleep(1)\n        seconds -= 1",
+    "relevant": [
+      "time.poll-request-budget"
+    ],
+    "reason": "Time spent checking the backend is omitted from the budget."
+  },
+  {
+    "query": "Why can't curators see older matching loans once the first screen fills up?",
+    "code": "def loans(history, match, size):\n    hits = []\n    for row in history:\n        if match(row):\n            hits.append(row)\n        if len(hits) == size:\n            break\n    return hits, len(hits) <= size  # finished",
+    "relevant": [
+      "pagination.archive-early-completion"
+    ],
+    "reason": "A full filtered batch is mistaken for exhaustion."
+  },
+  {
+    "query": "When I duplicate a chart and change the site in its filter, why does the original change too?",
+    "code": "function fork(panel) {\n  const spec = { ...panel.query }\n  spec.title += \" variant\"\n  spec.where.site = currentSite()\n  return addPanel(spec)\n}",
+    "relevant": [
+      "ui.query-copy-alias"
+    ],
+    "reason": "A shallow copy preserves a shared predicate."
+  },
+  {
+    "query": "Why does the three-sample average jump after a weather station misses a reading?",
+    "code": "def push(window, total, value):\n    old = window.popleft()\n    window.append(value)\n    if value is not None:\n        total += value - (old or 0)\n    return total",
+    "relevant": [
+      "ui.trailing-null-mean"
+    ],
+    "reason": "A gap prevents subtraction of the departing observation."
+  },
+  {
+    "query": "Why do later destinations occasionally receive someone else's audit lines?",
+    "code": "def distribute(batch, outputs):\n    for out in outputs:\n        out.send(batch)\n        pool.put(batch)\n    metrics.sent += 1",
+    "relevant": [
+      "logging.pooled-fanout-release"
+    ],
+    "reason": "The shared buffer becomes available for reuse before distribution ends."
+  },
+  {
+    "query": "Can our storage meter say 1 MiB instead of 1024.00 KiB near the cutoff?",
+    "code": "def label(n):\n    unit = \"KiB\"\n    value = n / 1024\n    if value >= 1024:\n        unit, value = \"MiB\", value / 1024\n    return f\"{value:.2f} {unit}\"",
+    "relevant": [
+      "files.rounded-size-unit"
+    ],
+    "reason": "Unit selection precedes rounding at the binary boundary."
+  },
+  {
+    "query": "Why can't we deploy again after the restore script fails?",
+    "code": "def revert(revision):\n    record = begin_revision(revision, state=\"pending\")\n    restore(revision)\n    invoke_after_restore(record)\n    mark(record, \"active\")",
+    "relevant": [
+      "deployment.rollback-hook-status"
+    ],
+    "reason": "A failed post-restore step leaves the revision pending."
+  },
+  {
+    "query": "Why do our three new pottery wheels add up to a penny less than the supplier bill?",
+    "code": "def capitalize(line, tags):\n    share = round(line.total / len(tags), 2)\n    for tag in tags:\n        ledger.add_asset(tag, share)\n    return len(tags)",
+    "relevant": [
+      "money.receipt-allocation"
+    ],
+    "reason": "Equal rounded allocations can lose the purchase remainder."
+  },
+  {
+    "query": "Why did the stall charge a whole tray price for a single seedling?",
+    "code": "def quote(item, unit, offers):\n    for offer in offers:\n        if offer.sku == item.sku:\n            return offer.price\n    return item.rate(unit)",
+    "relevant": [
+      "money.pricelist-unit-match"
+    ],
+    "reason": "Offer matching ignores the selling measure."
+  },
+  {
+    "query": "Why does the firmware picker put 2.1.0 ahead of 2.01 even though the latter has fewer parts?",
+    "code": "function compare(a, b) {\n  const x = a.split(\".\"), y = b.split(\".\")\n  for (let i = 0; i < Math.min(x.length, y.length); i++) {\n    if (+x[i] !== +y[i]) return +x[i] - +y[i]\n    if (x[i] !== y[i]) return x[i].length - y[i].length\n  }\n  return x.length - y.length\n}",
+    "relevant": [
+      "ui.padded-version-sort"
+    ],
+    "reason": "Spelling breaks numeric ties before component depth is considered."
+  },
+  {
+    "query": "Can we move the initial focus to the surname box when the visitor form opens?",
+    "code": "function openCard(card) {\n  card.hidden = false\n  const field = card.querySelector(\".surname\")\n  field.focus()\n  field.select()\n}",
+    "relevant": [],
+    "reason": "Initial focus on an enabled field has no failed submission."
+  },
+  {
+    "query": "Why does our stock meter show a percentage above 100 when we overfill a bin?",
+    "code": "def gauge(bin):\n    ratio = bin.count / bin.target\n    percent = round(100 * ratio, 2)\n    color = \"red\" if percent > 95 else \"blue\"\n    return percent, color",
+    "relevant": [],
+    "reason": "This is a percentage cap unrelated to byte units or financial allocation."
+  },
+  {
+    "query": "Can a trail touch the park boundary and still qualify as fully inside?",
+    "code": "def allowed(park, trail):\n    outline = park.geometry\n    path = trail.geometry\n    if path.is_empty:\n        return False\n    return outline.contains(path)",
+    "relevant": [],
+    "reason": "Spatial containment has no temporal intervals."
+  },
+  {
+    "query": "Can I hide the stock column on narrow phones and leave the name visible?",
+    "code": "function resizeTable(table, width) {\n  const compact = width < 420\n  for (const cell of table.querySelectorAll(\".stock\")) {\n    cell.hidden = compact\n  }\n}",
+    "relevant": [],
+    "reason": "Responsive column visibility involves no formatting or data export."
+  },
+  {
+    "query": "Why does the label printer make two copies for every jar?",
+    "code": "def label(jar):\n    layout = choose_layout(jar)\n    page = render(layout, jar)\n    printer.print(page, copies=2)\n    return page.id",
+    "relevant": [],
+    "reason": "Explicit print quantity explains duplication without asynchronous dispatch."
+  },
+  {
+    "query": "Can we keep the oldest photo as the album cover after I rearrange the thumbnails?",
+    "code": "def cover(album):\n    photos = album.visible()\n    if not photos:\n        return placeholder\n    return min(photos, key=lambda p:p.ordinal)",
+    "relevant": [],
+    "reason": "Cover selection depends on display order without deletion or search."
+  },
+  {
+    "query": "Why does the bicycle hire screen quote a full day for a two hour ride?",
+    "code": "def cost(minutes, tariff):\n    days = math.ceil(minutes / 1440)\n    amount = days * tariff.daily\n    if minutes < 15:\n        return 0\n    return amount",
+    "relevant": [],
+    "reason": "A minimum rental period determines the fee with no competing unit offers."
+  },
+  {
+    "query": "Can we display the local time in 24-hour notation on the foyer clock?",
+    "code": "def face(now):\n    hour = now.strftime(\"%I\")\n    minute = now.strftime(\"%M\")\n    suffix = now.strftime(\"%p\")\n    return f\"{hour}:{minute} {suffix}\"",
+    "relevant": [],
+    "reason": "Formatting a known instant does not infer or convert timestamps."
+  },
+  {
+    "query": "How do we keep the conductor's notes out of the public concert program?",
+    "code": "def program(concert):\n    rows = []\n    for piece in concert.pieces:\n        rows.append((piece.title, piece.private_note))\n    return typeset(rows)",
+    "relevant": [],
+    "reason": "The publication template directly includes a private field without diagnostic logging."
+  },
+  {
+    "query": "Why does the weather panel show the hottest station first when I wanted the coldest?",
+    "code": "function stations(rows) {\n  const copy = rows.slice()\n  copy.sort((a,b) => b.temp - a.temp)\n  const visible = copy.slice(0, 8)\n  return visible.map(renderStation)\n}",
+    "relevant": [],
+    "reason": "Simple descending numeric order involves no categorical aggregation or version labels."
+  }
+]

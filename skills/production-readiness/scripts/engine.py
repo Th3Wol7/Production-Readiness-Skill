@@ -13,6 +13,7 @@ from pathlib import Path
 
 import catalog
 import delivery
+import experience
 import history
 import impact
 from gate import STATE, check_path, create, digest, snapshot, unique_keys
@@ -224,7 +225,11 @@ def main():
     parser.add_argument("--driver", type=Path)
     parser.add_argument("--delivery", action="store_true")
     parser.add_argument("--launcher", type=Path)
+    parser.add_argument("--web", action="store_true")
+    parser.add_argument("--fresh-only", action="store_true")
     args = parser.parse_args()
+    if (args.web or args.fresh_only) and not args.delivery:
+        parser.error("--web and --fresh-only require --delivery")
     if args.delivery and (args.action not in ("scan", "init") or not args.task_file):
         parser.error("Delivery requires scan/init and --task-file")
     if args.launcher and args.action not in ("freeze", "run"):
@@ -265,7 +270,7 @@ def main():
                 )
         extra = {}
         if args.delivery:
-            inventory = delivery.inventory(task, rows)
+            inventory = delivery.inventory(task, rows, args.web, args.fresh_only)
             if action == "scan":
                 return inventory
         if action == "init":
@@ -352,6 +357,8 @@ def main():
                             for x in (
                                 "engine.py",
                                 "delivery.py",
+                                "experience.py",
+                                "browser.cjs",
                                 "catalog.py",
                                 "impact.py",
                                 "history.py",
@@ -369,7 +376,13 @@ def main():
             details = {}
             if live:
                 details = delivery.deploy(
-                    path, driver, expected, plan["journeys"], read_artifact, compare
+                    path,
+                    driver,
+                    expected,
+                    plan["journeys"],
+                    read_artifact,
+                    compare,
+                    parse(delivery.DISCOVERY.read_bytes()).get("fresh_only", False),
                 )
                 failed = sorted(
                     {
@@ -399,6 +412,10 @@ def main():
             and 0 <= time.time() - result["finished"] <= 86400,
             "Stale evidence",
         )
+        if result["details"].get("browser"):
+            result["details"]["visual_review"] = experience.review(
+                action, result["details"]["browser"], digest(data), parse
+            )
         if result["failed"]:
             print(json.dumps({**result["details"], "failed": result["failed"]}))
             raise SystemExit(1)

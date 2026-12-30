@@ -33,6 +33,8 @@ jobs:
       - run: python -B benchmark/test_delivery.py .test-skills/production-readiness
       - run: python -B benchmark/test_live_delivery.py .test-skills/production-readiness
       - run: python -B benchmark/replay_search.py .test-skills/production-readiness --completion --check
+      - run: python -B benchmark/replay_search.py .test-skills/production-readiness --experience --check
+      - run: python -B benchmark/replay_search.py .test-skills/production-readiness --confirmation --check
       - run: python -B benchmark/test_catalog.py
       - run: python -B benchmark/test_history.py
       - run: python -B benchmark/test_scope.py .test-skills/production-readiness
@@ -40,3 +42,12 @@ jobs:
       - run: python -B benchmark/test_impact.py .test-skills/production-readiness
       - run: python -B benchmark/test_failures.py .test-skills/production-readiness
       - run: python -B benchmark/test_precision.py .test-skills/production-readiness
+
+      - name: Exercise real keyboard and touch journeys
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/check" --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.65.0
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          node benchmark/test_browser.cjs benchmark/launch.cjs
+          python -B benchmark/test_experience.py benchmark/launch.cjs .test-skills/production-readiness

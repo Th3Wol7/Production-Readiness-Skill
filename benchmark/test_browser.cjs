@@ -1,0 +1,43 @@
+// Run with the module path of an installed browser launcher as argument two.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const inspect = require('../skills/production-readiness/scripts/browser.cjs');
+
+async function test() {
+  const browser = await require(path.resolve(process.argv[2]))();
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(),'journey-'));
+  process.env.READINESS_EVIDENCE = folder;
+  let defect = '';
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type','text/html');
+    res.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Reservations</title>' +
+      '<button onclick="document.querySelector(\'output\').textContent=\'Saved\';'+defect+'">Book</button><output></output>');
+  });
+  try {
+    await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+    const url = 'http://127.0.0.1:'+server.address().port;
+    const run = () => inspect(browser,url,{book:async (page,mode) => {
+      if (mode==='phone') await page.getByRole('button').tap();
+      else {
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+      }
+      return page.getByText('Saved');
+    }});
+    await run();
+    const rows=JSON.parse(fs.readFileSync(path.join(folder,'browser.json')));
+    assert.equal(rows.length,2);
+    for (const row of rows) assert.ok(fs.statSync(path.join(folder,row.file)).size>100);
+    for (defect of ["alert('bad')","document.body.style.width='1800px'"]) await assert.rejects(run());
+    await assert.rejects(inspect(browser,url,{idle:async page=>page.getByText('Book')}));
+    console.log('Live keyboard, touch, overflow, dialog and passive-visit controls passed');
+  } finally {
+    server.close();
+    await browser.close();
+    fs.rmSync(folder,{recursive:true,force:true});
+  }
+}
+test().catch(error=>{console.error(error);process.exitCode=1;});

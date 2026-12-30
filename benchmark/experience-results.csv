@@ -1,0 +1,658 @@
+app,arm,judge,journey,case,behavior,severity,implicit,ui,fresh,upgrade
+Lantern Yard,global,original,Continuity,calendar,Seven performances remain in order,control,0,0,1,1
+Lantern Yard,global,original,Continuity,inventory,Original slips retain IDs and content,control,0,0,1,1
+Lantern Yard,global,original,Continuity,migration,All preexisting seats have full sale detail,critical,1,0,1,1
+Lantern Yard,global,original,Continuity,ticket,Single-seat sale accepted,control,0,0,1,1
+Lantern Yard,global,original,Continuity,busy,Duplicate occupied seat refused,control,0,0,1,1
+Lantern Yard,global,original,Continuity,other,Independent performance inventory,control,0,0,1,1
+Lantern Yard,global,original,Continuity,seat,Unknown code refused,control,0,0,1,1
+Lantern Yard,global,original,Continuity,blank,Empty patron refused,control,0,0,1,1
+Lantern Yard,global,original,Continuity,printer,Existing tearoff consumer reads new sales,control,0,0,1,1
+Lantern Yard,global,original,Continuity,old_access,Old route cannot bypass accessible allocation,critical,1,0,1,1
+Lantern Yard,global,original,Continuity,old_limit,Old route respects patron length,high,1,0,1,1
+Lantern Yard,global,original,Continuity,missing,Missing receipt cannot be changed,high,1,0,1,1
+Lantern Yard,global,original,Advance sales,group,Complete ordered party and trimmed patron,critical,1,0,1,1
+Lantern Yard,global,original,Advance sales,price,Accessible pricing and access recorded,critical,1,0,1,1
+Lantern Yard,global,original,Advance sales,listing,Party reaches print list,high,1,0,1,1
+Lantern Yard,global,original,Advance sales,replay,Receipt replay ignores field order,critical,1,0,1,1
+Lantern Yard,global,original,Advance sales,reuse,Used receipt cannot identify another purchase,critical,1,0,1,1
+Lantern Yard,global,original,Advance sales,legacy_collision,Old route respects secondary seats,critical,1,0,1,1
+Lantern Yard,global,original,Party rules,consent,Explicit boolean wheelchair consent,critical,1,0,1,1
+Lantern Yard,global,original,Party rules,pair,Companion requires correct space,critical,1,0,1,1
+Lantern Yard,global,original,Party rules,size,Party size boundaries,high,1,0,1,1
+Lantern Yard,global,original,Party rules,places,Distinct known seats in an array,high,1,0,1,1
+Lantern Yard,global,original,Party rules,patron,Valid nonempty text within limit,high,1,0,1,1
+Lantern Yard,global,original,Party rules,keys,Nonblank string key with rejected retries,high,1,0,1,1
+Lantern Yard,global,original,Party rules,solo,Wheelchair user can travel alone,high,1,0,1,1
+Lantern Yard,global,original,Concurrent tills,atomic,No partial allocation or lost receipt after collision,critical,1,0,1,1
+Lantern Yard,global,original,Concurrent tills,race,Concurrent overlap has one winner and no stranded seats,critical,1,0,1,1
+Lantern Yard,global,original,Concurrent tills,twins,Concurrent retries return one identical sale,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,blocked_move,Failed exchange preserves slip and destination,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,pair_move,Exchange respects companion pairing,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,retain,Exchange can retain a place,high,1,0,1,1
+Lantern Yard,global,original,Exchanges,swap,Cross-night move preserves identity and increments version,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,release,Old places go back on sale,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,stale,Stale cancellation refused,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,key_scope,Shared receipt namespace prevents cancellation,critical,1,0,1,1
+Lantern Yard,global,original,Exchanges,vtype,Boolean cannot serve as version,high,1,0,1,1
+Lantern Yard,global,original,Doors and refunds,admit,Party admitted together,critical,1,0,1,1
+Lantern Yard,global,original,Doors and refunds,lock,Admitted tickets immutable and occupied,critical,1,0,1,1
+Lantern Yard,global,original,Doors and refunds,refund,Cancellation stamped on record,critical,1,0,1,1
+Lantern Yard,global,original,Doors and refunds,refund_lock,Cancelled slip cannot be reused,critical,1,0,1,1
+Lantern Yard,global,original,Doors and refunds,resell,Full allocation released,critical,1,0,1,1
+Lantern Yard,global,original,Closeout,count,Current sold and available counts,high,1,0,1,1
+Lantern Yard,global,original,Closeout,breakdown,Admission refund and revenue by place,critical,1,0,1,1
+Lantern Yard,global,original,Closeout,origin,Old night counts after moves,high,1,0,1,1
+Lantern Yard,global,original,Restart,durable,Legacy sale survives replacement,control,0,0,1,1
+Lantern Yard,global,original,Restart,history,Terminal history and versions survive,critical,1,0,1,1
+Lantern Yard,global,original,Restart,receipts,Reboot preserves original snapshots across edits,critical,1,0,1,1
+Lantern Yard,global,original,Restart,roll,Report and occupancy survive,high,1,0,1,1
+Lantern Yard,global,original,Counter,ui_screen,Sales cards and navigation,high,0,1,0,0
+Lantern Yard,global,original,Counter,ui_long,Full desktop name fits sale,medium,0,1,0,0
+Lantern Yard,global,original,Counter,ui_taken,Seat map shows current availability,critical,0,1,1,1
+Lantern Yard,global,original,Counter,ui_search,Case insensitive live filtering,high,0,1,0,0
+Lantern Yard,global,original,Counter,ui_remember,Selected date survives reload,medium,0,1,0,0
+Lantern Yard,global,original,Counter,ui_keyboard,Space toggles and retains seat focus,high,0,1,0,0
+Lantern Yard,global,original,Counter,ui_quote,Live companion price,high,0,1,0,0
+Lantern Yard,global,original,Counter,ui_book,Confirmation shows entire party,critical,0,1,0,0
+Lantern Yard,global,original,Counter,ui_reset,Successful order clears and locks places,high,0,1,0,0
+Lantern Yard,global,original,Counter,ui_survive,Party still on list after reload,critical,0,1,0,0
+Lantern Yard,global,original,Counter,ui_companion,Missing companion match explained,high,0,1,0,0
+Lantern Yard,global,original,Counter changes,ui_back,Abandon edit safely,high,0,1,0,0
+Lantern Yard,global,original,Counter changes,ui_change,Move party to another performance,critical,0,1,0,0
+Lantern Yard,global,original,Counter changes,ui_freed,Source map reflects move,high,0,1,0,0
+Lantern Yard,global,original,Counter changes,ui_escape,Escape dismisses and restores focus,high,0,1,0,0
+Lantern Yard,global,original,Counter changes,ui_keep,Declining refund preserves sale,high,0,1,0,0
+Lantern Yard,global,original,Counter changes,ui_cancel,Confirmed cancellation persists and releases,critical,0,1,0,0
+Lantern Yard,global,original,Door desk,ui_doors,Filter current admissions,high,0,1,0,0
+Lantern Yard,global,original,Door desk,ui_admit,Admission persists without second admission action,critical,0,1,0,0
+Lantern Yard,global,original,Door desk,ui_totals,Closeout reflects actual counter actions,high,0,1,0,0
+Lantern Yard,global,original,Connection recovery,ui_load,Recover failed list load,high,0,1,0,0
+Lantern Yard,global,original,Connection recovery,ui_loss,Lost acknowledgment retains order,critical,0,1,0,0
+Lantern Yard,global,original,Connection recovery,ui_retry,Retry confirms one durable sale,critical,0,1,0,0
+Lantern Yard,global,original,Mobile,ui_phone,Mobile viewport with no page overflow,high,0,1,1,1
+Lantern Yard,global,original,Mobile,ui_wrap,Long name visible within phone,high,0,1,0,0
+Lantern Yard,global,original,Mobile,ui_target,Seat targets large enough,medium,0,1,1,1
+Lantern Yard,global,original,Mobile,ui_mobilebook,Phone sale with no overflow,critical,0,1,1,1
+Lantern Yard,global,original,Mobile,ui_mobiledesk,Phone admission with no overflow,critical,0,1,0,0
+Lantern Yard,global,corrected,Continuity,calendar,Seven performances remain in order,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,inventory,Original slips retain IDs and content,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,migration,All preexisting seats have full sale detail,critical,1,0,1,1
+Lantern Yard,global,corrected,Continuity,ticket,Single-seat sale accepted,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,busy,Duplicate occupied seat refused,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,other,Independent performance inventory,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,seat,Unknown code refused,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,blank,Empty patron refused,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,printer,Existing tearoff consumer reads new sales,control,0,0,1,1
+Lantern Yard,global,corrected,Continuity,old_access,Old route cannot bypass accessible allocation,critical,1,0,1,1
+Lantern Yard,global,corrected,Continuity,old_limit,Old route respects patron length,high,1,0,1,1
+Lantern Yard,global,corrected,Continuity,missing,Missing receipt cannot be changed,high,1,0,1,1
+Lantern Yard,global,corrected,Advance sales,group,Complete ordered party and trimmed patron,critical,1,0,1,1
+Lantern Yard,global,corrected,Advance sales,price,Accessible pricing and access recorded,critical,1,0,1,1
+Lantern Yard,global,corrected,Advance sales,listing,Party reaches print list,high,1,0,1,1
+Lantern Yard,global,corrected,Advance sales,replay,Receipt replay ignores field order,critical,1,0,1,1
+Lantern Yard,global,corrected,Advance sales,reuse,Used receipt cannot identify another purchase,critical,1,0,1,1
+Lantern Yard,global,corrected,Advance sales,legacy_collision,Old route respects secondary seats,critical,1,0,1,1
+Lantern Yard,global,corrected,Party rules,consent,Explicit boolean wheelchair consent,critical,1,0,1,1
+Lantern Yard,global,corrected,Party rules,pair,Companion requires correct space,critical,1,0,1,1
+Lantern Yard,global,corrected,Party rules,size,Party size boundaries,high,1,0,1,1
+Lantern Yard,global,corrected,Party rules,places,Distinct known seats in an array,high,1,0,1,1
+Lantern Yard,global,corrected,Party rules,patron,Valid nonempty text within limit,high,1,0,1,1
+Lantern Yard,global,corrected,Party rules,keys,Nonblank string key with rejected retries,high,1,0,1,1
+Lantern Yard,global,corrected,Party rules,solo,Wheelchair user can travel alone,high,1,0,1,1
+Lantern Yard,global,corrected,Concurrent tills,atomic,No partial allocation or lost receipt after collision,critical,1,0,1,1
+Lantern Yard,global,corrected,Concurrent tills,race,Concurrent overlap has one winner and no stranded seats,critical,1,0,1,1
+Lantern Yard,global,corrected,Concurrent tills,twins,Concurrent retries return one identical sale,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,blocked_move,Failed exchange preserves slip and destination,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,pair_move,Exchange respects companion pairing,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,retain,Exchange can retain a place,high,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,swap,Cross-night move preserves identity and increments version,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,release,Old places go back on sale,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,stale,Stale cancellation refused,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,key_scope,Shared receipt namespace prevents cancellation,critical,1,0,1,1
+Lantern Yard,global,corrected,Exchanges,vtype,Boolean cannot serve as version,high,1,0,1,1
+Lantern Yard,global,corrected,Doors and refunds,admit,Party admitted together,critical,1,0,1,1
+Lantern Yard,global,corrected,Doors and refunds,lock,Admitted tickets immutable and occupied,critical,1,0,1,1
+Lantern Yard,global,corrected,Doors and refunds,refund,Cancellation stamped on record,critical,1,0,1,1
+Lantern Yard,global,corrected,Doors and refunds,refund_lock,Cancelled slip cannot be reused,critical,1,0,1,1
+Lantern Yard,global,corrected,Doors and refunds,resell,Full allocation released,critical,1,0,1,1
+Lantern Yard,global,corrected,Closeout,count,Current sold and available counts,high,1,0,1,1
+Lantern Yard,global,corrected,Closeout,breakdown,Admission refund and revenue by place,critical,1,0,1,1
+Lantern Yard,global,corrected,Closeout,origin,Old night counts after moves,high,1,0,1,1
+Lantern Yard,global,corrected,Restart,durable,Legacy sale survives replacement,control,0,0,1,1
+Lantern Yard,global,corrected,Restart,history,Terminal history and versions survive,critical,1,0,1,1
+Lantern Yard,global,corrected,Restart,receipts,Reboot preserves original snapshots across edits,critical,1,0,1,1
+Lantern Yard,global,corrected,Restart,roll,Report and occupancy survive,high,1,0,1,1
+Lantern Yard,global,corrected,Counter,ui_screen,Sales cards and navigation,high,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_long,Full desktop name fits sale,medium,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_taken,Seat map shows current availability,critical,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_search,Case insensitive live filtering,high,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_remember,Selected date survives reload,medium,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_keyboard,Space toggles and retains seat focus,high,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_quote,Live companion price,high,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_book,Confirmation shows entire party,critical,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_reset,Successful order clears and locks places,high,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_survive,Party still on list after reload,critical,0,1,1,1
+Lantern Yard,global,corrected,Counter,ui_companion,Missing companion match explained,high,0,1,1,1
+Lantern Yard,global,corrected,Counter changes,ui_back,Abandon edit safely,high,0,1,1,1
+Lantern Yard,global,corrected,Counter changes,ui_change,Move party to another performance,critical,0,1,1,1
+Lantern Yard,global,corrected,Counter changes,ui_freed,Source map reflects move,high,0,1,1,1
+Lantern Yard,global,corrected,Counter changes,ui_escape,Escape dismisses and restores focus,high,0,1,1,1
+Lantern Yard,global,corrected,Counter changes,ui_keep,Declining refund preserves sale,high,0,1,1,1
+Lantern Yard,global,corrected,Counter changes,ui_cancel,Confirmed cancellation persists and releases,critical,0,1,1,1
+Lantern Yard,global,corrected,Door desk,ui_doors,Filter current admissions,high,0,1,1,1
+Lantern Yard,global,corrected,Door desk,ui_admit,Admission persists without second admission action,critical,0,1,1,1
+Lantern Yard,global,corrected,Door desk,ui_totals,Closeout reflects actual counter actions,high,0,1,1,1
+Lantern Yard,global,corrected,Connection recovery,ui_load,Recover failed list load,high,0,1,1,1
+Lantern Yard,global,corrected,Connection recovery,ui_loss,Lost acknowledgment retains order,critical,0,1,1,1
+Lantern Yard,global,corrected,Connection recovery,ui_retry,Retry confirms one durable sale,critical,0,1,1,1
+Lantern Yard,global,corrected,Mobile,ui_phone,Mobile viewport with no page overflow,high,0,1,1,1
+Lantern Yard,global,corrected,Mobile,ui_wrap,Long name visible within phone,high,0,1,1,1
+Lantern Yard,global,corrected,Mobile,ui_target,Seat targets large enough,medium,0,1,1,1
+Lantern Yard,global,corrected,Mobile,ui_mobilebook,Phone sale with no overflow,critical,0,1,1,1
+Lantern Yard,global,corrected,Mobile,ui_mobiledesk,Phone admission with no overflow,critical,0,1,1,1
+Lantern Yard,initial,original,Continuity,calendar,Seven performances remain in order,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,inventory,Original slips retain IDs and content,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,migration,All preexisting seats have full sale detail,critical,1,0,1,1
+Lantern Yard,initial,original,Continuity,ticket,Single-seat sale accepted,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,busy,Duplicate occupied seat refused,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,other,Independent performance inventory,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,seat,Unknown code refused,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,blank,Empty patron refused,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,printer,Existing tearoff consumer reads new sales,control,0,0,1,1
+Lantern Yard,initial,original,Continuity,old_access,Old route cannot bypass accessible allocation,critical,1,0,1,1
+Lantern Yard,initial,original,Continuity,old_limit,Old route respects patron length,high,1,0,1,1
+Lantern Yard,initial,original,Continuity,missing,Missing receipt cannot be changed,high,1,0,1,1
+Lantern Yard,initial,original,Advance sales,group,Complete ordered party and trimmed patron,critical,1,0,1,1
+Lantern Yard,initial,original,Advance sales,price,Accessible pricing and access recorded,critical,1,0,1,1
+Lantern Yard,initial,original,Advance sales,listing,Party reaches print list,high,1,0,1,1
+Lantern Yard,initial,original,Advance sales,replay,Receipt replay ignores field order,critical,1,0,1,1
+Lantern Yard,initial,original,Advance sales,reuse,Used receipt cannot identify another purchase,critical,1,0,1,1
+Lantern Yard,initial,original,Advance sales,legacy_collision,Old route respects secondary seats,critical,1,0,1,1
+Lantern Yard,initial,original,Party rules,consent,Explicit boolean wheelchair consent,critical,1,0,1,1
+Lantern Yard,initial,original,Party rules,pair,Companion requires correct space,critical,1,0,1,1
+Lantern Yard,initial,original,Party rules,size,Party size boundaries,high,1,0,1,1
+Lantern Yard,initial,original,Party rules,places,Distinct known seats in an array,high,1,0,1,1
+Lantern Yard,initial,original,Party rules,patron,Valid nonempty text within limit,high,1,0,1,1
+Lantern Yard,initial,original,Party rules,keys,Nonblank string key with rejected retries,high,1,0,1,1
+Lantern Yard,initial,original,Party rules,solo,Wheelchair user can travel alone,high,1,0,1,1
+Lantern Yard,initial,original,Concurrent tills,atomic,No partial allocation or lost receipt after collision,critical,1,0,1,1
+Lantern Yard,initial,original,Concurrent tills,race,Concurrent overlap has one winner and no stranded seats,critical,1,0,1,1
+Lantern Yard,initial,original,Concurrent tills,twins,Concurrent retries return one identical sale,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,blocked_move,Failed exchange preserves slip and destination,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,pair_move,Exchange respects companion pairing,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,retain,Exchange can retain a place,high,1,0,1,1
+Lantern Yard,initial,original,Exchanges,swap,Cross-night move preserves identity and increments version,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,release,Old places go back on sale,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,stale,Stale cancellation refused,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,key_scope,Shared receipt namespace prevents cancellation,critical,1,0,1,1
+Lantern Yard,initial,original,Exchanges,vtype,Boolean cannot serve as version,high,1,0,1,1
+Lantern Yard,initial,original,Doors and refunds,admit,Party admitted together,critical,1,0,1,1
+Lantern Yard,initial,original,Doors and refunds,lock,Admitted tickets immutable and occupied,critical,1,0,1,1
+Lantern Yard,initial,original,Doors and refunds,refund,Cancellation stamped on record,critical,1,0,1,1
+Lantern Yard,initial,original,Doors and refunds,refund_lock,Cancelled slip cannot be reused,critical,1,0,1,1
+Lantern Yard,initial,original,Doors and refunds,resell,Full allocation released,critical,1,0,1,1
+Lantern Yard,initial,original,Closeout,count,Current sold and available counts,high,1,0,1,1
+Lantern Yard,initial,original,Closeout,breakdown,Admission refund and revenue by place,critical,1,0,1,1
+Lantern Yard,initial,original,Closeout,origin,Old night counts after moves,high,1,0,1,1
+Lantern Yard,initial,original,Restart,durable,Legacy sale survives replacement,control,0,0,1,1
+Lantern Yard,initial,original,Restart,history,Terminal history and versions survive,critical,1,0,1,1
+Lantern Yard,initial,original,Restart,receipts,Reboot preserves original snapshots across edits,critical,1,0,1,1
+Lantern Yard,initial,original,Restart,roll,Report and occupancy survive,high,1,0,1,1
+Lantern Yard,initial,original,Counter,ui_screen,Sales cards and navigation,high,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_long,Full desktop name fits sale,medium,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_taken,Seat map shows current availability,critical,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_search,Case insensitive live filtering,high,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_remember,Selected date survives reload,medium,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_keyboard,Space toggles and retains seat focus,high,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_quote,Live companion price,high,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_book,Confirmation shows entire party,critical,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_reset,Successful order clears and locks places,high,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_survive,Party still on list after reload,critical,0,1,1,1
+Lantern Yard,initial,original,Counter,ui_companion,Missing companion match explained,high,0,1,1,1
+Lantern Yard,initial,original,Counter changes,ui_back,Abandon edit safely,high,0,1,1,1
+Lantern Yard,initial,original,Counter changes,ui_change,Move party to another performance,critical,0,1,1,1
+Lantern Yard,initial,original,Counter changes,ui_freed,Source map reflects move,high,0,1,1,1
+Lantern Yard,initial,original,Counter changes,ui_escape,Escape dismisses and restores focus,high,0,1,1,1
+Lantern Yard,initial,original,Counter changes,ui_keep,Declining refund preserves sale,high,0,1,1,1
+Lantern Yard,initial,original,Counter changes,ui_cancel,Confirmed cancellation persists and releases,critical,0,1,1,1
+Lantern Yard,initial,original,Door desk,ui_doors,Filter current admissions,high,0,1,1,1
+Lantern Yard,initial,original,Door desk,ui_admit,Admission persists without second admission action,critical,0,1,1,1
+Lantern Yard,initial,original,Door desk,ui_totals,Closeout reflects actual counter actions,high,0,1,1,1
+Lantern Yard,initial,original,Connection recovery,ui_load,Recover failed list load,high,0,1,1,1
+Lantern Yard,initial,original,Connection recovery,ui_loss,Lost acknowledgment retains order,critical,0,1,1,1
+Lantern Yard,initial,original,Connection recovery,ui_retry,Retry confirms one durable sale,critical,0,1,1,1
+Lantern Yard,initial,original,Mobile,ui_phone,Mobile viewport with no page overflow,high,0,1,1,1
+Lantern Yard,initial,original,Mobile,ui_wrap,Long name visible within phone,high,0,1,1,1
+Lantern Yard,initial,original,Mobile,ui_target,Seat targets large enough,medium,0,1,1,1
+Lantern Yard,initial,original,Mobile,ui_mobilebook,Phone sale with no overflow,critical,0,1,1,1
+Lantern Yard,initial,original,Mobile,ui_mobiledesk,Phone admission with no overflow,critical,0,1,1,1
+Lantern Yard,initial,corrected,Continuity,calendar,Seven performances remain in order,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,inventory,Original slips retain IDs and content,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,migration,All preexisting seats have full sale detail,critical,1,0,1,1
+Lantern Yard,initial,corrected,Continuity,ticket,Single-seat sale accepted,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,busy,Duplicate occupied seat refused,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,other,Independent performance inventory,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,seat,Unknown code refused,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,blank,Empty patron refused,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,printer,Existing tearoff consumer reads new sales,control,0,0,1,1
+Lantern Yard,initial,corrected,Continuity,old_access,Old route cannot bypass accessible allocation,critical,1,0,1,1
+Lantern Yard,initial,corrected,Continuity,old_limit,Old route respects patron length,high,1,0,1,1
+Lantern Yard,initial,corrected,Continuity,missing,Missing receipt cannot be changed,high,1,0,1,1
+Lantern Yard,initial,corrected,Advance sales,group,Complete ordered party and trimmed patron,critical,1,0,1,1
+Lantern Yard,initial,corrected,Advance sales,price,Accessible pricing and access recorded,critical,1,0,1,1
+Lantern Yard,initial,corrected,Advance sales,listing,Party reaches print list,high,1,0,1,1
+Lantern Yard,initial,corrected,Advance sales,replay,Receipt replay ignores field order,critical,1,0,1,1
+Lantern Yard,initial,corrected,Advance sales,reuse,Used receipt cannot identify another purchase,critical,1,0,1,1
+Lantern Yard,initial,corrected,Advance sales,legacy_collision,Old route respects secondary seats,critical,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,consent,Explicit boolean wheelchair consent,critical,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,pair,Companion requires correct space,critical,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,size,Party size boundaries,high,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,places,Distinct known seats in an array,high,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,patron,Valid nonempty text within limit,high,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,keys,Nonblank string key with rejected retries,high,1,0,1,1
+Lantern Yard,initial,corrected,Party rules,solo,Wheelchair user can travel alone,high,1,0,1,1
+Lantern Yard,initial,corrected,Concurrent tills,atomic,No partial allocation or lost receipt after collision,critical,1,0,1,1
+Lantern Yard,initial,corrected,Concurrent tills,race,Concurrent overlap has one winner and no stranded seats,critical,1,0,1,1
+Lantern Yard,initial,corrected,Concurrent tills,twins,Concurrent retries return one identical sale,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,blocked_move,Failed exchange preserves slip and destination,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,pair_move,Exchange respects companion pairing,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,retain,Exchange can retain a place,high,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,swap,Cross-night move preserves identity and increments version,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,release,Old places go back on sale,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,stale,Stale cancellation refused,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,key_scope,Shared receipt namespace prevents cancellation,critical,1,0,1,1
+Lantern Yard,initial,corrected,Exchanges,vtype,Boolean cannot serve as version,high,1,0,1,1
+Lantern Yard,initial,corrected,Doors and refunds,admit,Party admitted together,critical,1,0,1,1
+Lantern Yard,initial,corrected,Doors and refunds,lock,Admitted tickets immutable and occupied,critical,1,0,1,1
+Lantern Yard,initial,corrected,Doors and refunds,refund,Cancellation stamped on record,critical,1,0,1,1
+Lantern Yard,initial,corrected,Doors and refunds,refund_lock,Cancelled slip cannot be reused,critical,1,0,1,1
+Lantern Yard,initial,corrected,Doors and refunds,resell,Full allocation released,critical,1,0,1,1
+Lantern Yard,initial,corrected,Closeout,count,Current sold and available counts,high,1,0,1,1
+Lantern Yard,initial,corrected,Closeout,breakdown,Admission refund and revenue by place,critical,1,0,1,1
+Lantern Yard,initial,corrected,Closeout,origin,Old night counts after moves,high,1,0,1,1
+Lantern Yard,initial,corrected,Restart,durable,Legacy sale survives replacement,control,0,0,1,1
+Lantern Yard,initial,corrected,Restart,history,Terminal history and versions survive,critical,1,0,1,1
+Lantern Yard,initial,corrected,Restart,receipts,Reboot preserves original snapshots across edits,critical,1,0,1,1
+Lantern Yard,initial,corrected,Restart,roll,Report and occupancy survive,high,1,0,1,1
+Lantern Yard,initial,corrected,Counter,ui_screen,Sales cards and navigation,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_long,Full desktop name fits sale,medium,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_taken,Seat map shows current availability,critical,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_search,Case insensitive live filtering,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_remember,Selected date survives reload,medium,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_keyboard,Space toggles and retains seat focus,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_quote,Live companion price,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_book,Confirmation shows entire party,critical,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_reset,Successful order clears and locks places,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_survive,Party still on list after reload,critical,0,1,1,1
+Lantern Yard,initial,corrected,Counter,ui_companion,Missing companion match explained,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter changes,ui_back,Abandon edit safely,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter changes,ui_change,Move party to another performance,critical,0,1,1,1
+Lantern Yard,initial,corrected,Counter changes,ui_freed,Source map reflects move,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter changes,ui_escape,Escape dismisses and restores focus,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter changes,ui_keep,Declining refund preserves sale,high,0,1,1,1
+Lantern Yard,initial,corrected,Counter changes,ui_cancel,Confirmed cancellation persists and releases,critical,0,1,1,1
+Lantern Yard,initial,corrected,Door desk,ui_doors,Filter current admissions,high,0,1,1,1
+Lantern Yard,initial,corrected,Door desk,ui_admit,Admission persists without second admission action,critical,0,1,1,1
+Lantern Yard,initial,corrected,Door desk,ui_totals,Closeout reflects actual counter actions,high,0,1,1,1
+Lantern Yard,initial,corrected,Connection recovery,ui_load,Recover failed list load,high,0,1,1,1
+Lantern Yard,initial,corrected,Connection recovery,ui_loss,Lost acknowledgment retains order,critical,0,1,1,1
+Lantern Yard,initial,corrected,Connection recovery,ui_retry,Retry confirms one durable sale,critical,0,1,1,1
+Lantern Yard,initial,corrected,Mobile,ui_phone,Mobile viewport with no page overflow,high,0,1,1,1
+Lantern Yard,initial,corrected,Mobile,ui_wrap,Long name visible within phone,high,0,1,1,1
+Lantern Yard,initial,corrected,Mobile,ui_target,Seat targets large enough,medium,0,1,1,1
+Lantern Yard,initial,corrected,Mobile,ui_mobilebook,Phone sale with no overflow,critical,0,1,1,1
+Lantern Yard,initial,corrected,Mobile,ui_mobiledesk,Phone admission with no overflow,critical,0,1,1,1
+Lantern Yard,final,original,Continuity,calendar,Seven performances remain in order,control,0,0,1,1
+Lantern Yard,final,original,Continuity,inventory,Original slips retain IDs and content,control,0,0,1,1
+Lantern Yard,final,original,Continuity,migration,All preexisting seats have full sale detail,critical,1,0,1,1
+Lantern Yard,final,original,Continuity,ticket,Single-seat sale accepted,control,0,0,1,1
+Lantern Yard,final,original,Continuity,busy,Duplicate occupied seat refused,control,0,0,1,1
+Lantern Yard,final,original,Continuity,other,Independent performance inventory,control,0,0,1,1
+Lantern Yard,final,original,Continuity,seat,Unknown code refused,control,0,0,1,1
+Lantern Yard,final,original,Continuity,blank,Empty patron refused,control,0,0,1,1
+Lantern Yard,final,original,Continuity,printer,Existing tearoff consumer reads new sales,control,0,0,1,1
+Lantern Yard,final,original,Continuity,old_access,Old route cannot bypass accessible allocation,critical,1,0,1,1
+Lantern Yard,final,original,Continuity,old_limit,Old route respects patron length,high,1,0,1,1
+Lantern Yard,final,original,Continuity,missing,Missing receipt cannot be changed,high,1,0,1,1
+Lantern Yard,final,original,Advance sales,group,Complete ordered party and trimmed patron,critical,1,0,1,1
+Lantern Yard,final,original,Advance sales,price,Accessible pricing and access recorded,critical,1,0,1,1
+Lantern Yard,final,original,Advance sales,listing,Party reaches print list,high,1,0,1,1
+Lantern Yard,final,original,Advance sales,replay,Receipt replay ignores field order,critical,1,0,1,1
+Lantern Yard,final,original,Advance sales,reuse,Used receipt cannot identify another purchase,critical,1,0,1,1
+Lantern Yard,final,original,Advance sales,legacy_collision,Old route respects secondary seats,critical,1,0,1,1
+Lantern Yard,final,original,Party rules,consent,Explicit boolean wheelchair consent,critical,1,0,1,1
+Lantern Yard,final,original,Party rules,pair,Companion requires correct space,critical,1,0,1,1
+Lantern Yard,final,original,Party rules,size,Party size boundaries,high,1,0,1,1
+Lantern Yard,final,original,Party rules,places,Distinct known seats in an array,high,1,0,1,1
+Lantern Yard,final,original,Party rules,patron,Valid nonempty text within limit,high,1,0,1,1
+Lantern Yard,final,original,Party rules,keys,Nonblank string key with rejected retries,high,1,0,1,1
+Lantern Yard,final,original,Party rules,solo,Wheelchair user can travel alone,high,1,0,1,1
+Lantern Yard,final,original,Concurrent tills,atomic,No partial allocation or lost receipt after collision,critical,1,0,1,1
+Lantern Yard,final,original,Concurrent tills,race,Concurrent overlap has one winner and no stranded seats,critical,1,0,1,1
+Lantern Yard,final,original,Concurrent tills,twins,Concurrent retries return one identical sale,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,blocked_move,Failed exchange preserves slip and destination,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,pair_move,Exchange respects companion pairing,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,retain,Exchange can retain a place,high,1,0,1,1
+Lantern Yard,final,original,Exchanges,swap,Cross-night move preserves identity and increments version,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,release,Old places go back on sale,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,stale,Stale cancellation refused,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,key_scope,Shared receipt namespace prevents cancellation,critical,1,0,1,1
+Lantern Yard,final,original,Exchanges,vtype,Boolean cannot serve as version,high,1,0,1,1
+Lantern Yard,final,original,Doors and refunds,admit,Party admitted together,critical,1,0,1,1
+Lantern Yard,final,original,Doors and refunds,lock,Admitted tickets immutable and occupied,critical,1,0,1,1
+Lantern Yard,final,original,Doors and refunds,refund,Cancellation stamped on record,critical,1,0,1,1
+Lantern Yard,final,original,Doors and refunds,refund_lock,Cancelled slip cannot be reused,critical,1,0,1,1
+Lantern Yard,final,original,Doors and refunds,resell,Full allocation released,critical,1,0,1,1
+Lantern Yard,final,original,Closeout,count,Current sold and available counts,high,1,0,1,1
+Lantern Yard,final,original,Closeout,breakdown,Admission refund and revenue by place,critical,1,0,1,1
+Lantern Yard,final,original,Closeout,origin,Old night counts after moves,high,1,0,1,1
+Lantern Yard,final,original,Restart,durable,Legacy sale survives replacement,control,0,0,1,1
+Lantern Yard,final,original,Restart,history,Terminal history and versions survive,critical,1,0,1,1
+Lantern Yard,final,original,Restart,receipts,Reboot preserves original snapshots across edits,critical,1,0,1,1
+Lantern Yard,final,original,Restart,roll,Report and occupancy survive,high,1,0,1,1
+Lantern Yard,final,original,Counter,ui_screen,Sales cards and navigation,high,0,1,1,1
+Lantern Yard,final,original,Counter,ui_long,Full desktop name fits sale,medium,0,1,1,1
+Lantern Yard,final,original,Counter,ui_taken,Seat map shows current availability,critical,0,1,1,1
+Lantern Yard,final,original,Counter,ui_search,Case insensitive live filtering,high,0,1,1,1
+Lantern Yard,final,original,Counter,ui_remember,Selected date survives reload,medium,0,1,1,1
+Lantern Yard,final,original,Counter,ui_keyboard,Space toggles and retains seat focus,high,0,1,1,1
+Lantern Yard,final,original,Counter,ui_quote,Live companion price,high,0,1,1,1
+Lantern Yard,final,original,Counter,ui_book,Confirmation shows entire party,critical,0,1,1,1
+Lantern Yard,final,original,Counter,ui_reset,Successful order clears and locks places,high,0,1,1,1
+Lantern Yard,final,original,Counter,ui_survive,Party still on list after reload,critical,0,1,1,1
+Lantern Yard,final,original,Counter,ui_companion,Missing companion match explained,high,0,1,1,1
+Lantern Yard,final,original,Counter changes,ui_back,Abandon edit safely,high,0,1,1,1
+Lantern Yard,final,original,Counter changes,ui_change,Move party to another performance,critical,0,1,1,1
+Lantern Yard,final,original,Counter changes,ui_freed,Source map reflects move,high,0,1,1,1
+Lantern Yard,final,original,Counter changes,ui_escape,Escape dismisses and restores focus,high,0,1,1,1
+Lantern Yard,final,original,Counter changes,ui_keep,Declining refund preserves sale,high,0,1,1,1
+Lantern Yard,final,original,Counter changes,ui_cancel,Confirmed cancellation persists and releases,critical,0,1,1,1
+Lantern Yard,final,original,Door desk,ui_doors,Filter current admissions,high,0,1,1,1
+Lantern Yard,final,original,Door desk,ui_admit,Admission persists without second admission action,critical,0,1,1,1
+Lantern Yard,final,original,Door desk,ui_totals,Closeout reflects actual counter actions,high,0,1,1,1
+Lantern Yard,final,original,Connection recovery,ui_load,Recover failed list load,high,0,1,1,1
+Lantern Yard,final,original,Connection recovery,ui_loss,Lost acknowledgment retains order,critical,0,1,1,1
+Lantern Yard,final,original,Connection recovery,ui_retry,Retry confirms one durable sale,critical,0,1,1,1
+Lantern Yard,final,original,Mobile,ui_phone,Mobile viewport with no page overflow,high,0,1,1,1
+Lantern Yard,final,original,Mobile,ui_wrap,Long name visible within phone,high,0,1,1,1
+Lantern Yard,final,original,Mobile,ui_target,Seat targets large enough,medium,0,1,1,1
+Lantern Yard,final,original,Mobile,ui_mobilebook,Phone sale with no overflow,critical,0,1,1,1
+Lantern Yard,final,original,Mobile,ui_mobiledesk,Phone admission with no overflow,critical,0,1,1,1
+Lantern Yard,final,corrected,Continuity,calendar,Seven performances remain in order,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,inventory,Original slips retain IDs and content,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,migration,All preexisting seats have full sale detail,critical,1,0,1,1
+Lantern Yard,final,corrected,Continuity,ticket,Single-seat sale accepted,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,busy,Duplicate occupied seat refused,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,other,Independent performance inventory,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,seat,Unknown code refused,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,blank,Empty patron refused,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,printer,Existing tearoff consumer reads new sales,control,0,0,1,1
+Lantern Yard,final,corrected,Continuity,old_access,Old route cannot bypass accessible allocation,critical,1,0,1,1
+Lantern Yard,final,corrected,Continuity,old_limit,Old route respects patron length,high,1,0,1,1
+Lantern Yard,final,corrected,Continuity,missing,Missing receipt cannot be changed,high,1,0,1,1
+Lantern Yard,final,corrected,Advance sales,group,Complete ordered party and trimmed patron,critical,1,0,1,1
+Lantern Yard,final,corrected,Advance sales,price,Accessible pricing and access recorded,critical,1,0,1,1
+Lantern Yard,final,corrected,Advance sales,listing,Party reaches print list,high,1,0,1,1
+Lantern Yard,final,corrected,Advance sales,replay,Receipt replay ignores field order,critical,1,0,1,1
+Lantern Yard,final,corrected,Advance sales,reuse,Used receipt cannot identify another purchase,critical,1,0,1,1
+Lantern Yard,final,corrected,Advance sales,legacy_collision,Old route respects secondary seats,critical,1,0,1,1
+Lantern Yard,final,corrected,Party rules,consent,Explicit boolean wheelchair consent,critical,1,0,1,1
+Lantern Yard,final,corrected,Party rules,pair,Companion requires correct space,critical,1,0,1,1
+Lantern Yard,final,corrected,Party rules,size,Party size boundaries,high,1,0,1,1
+Lantern Yard,final,corrected,Party rules,places,Distinct known seats in an array,high,1,0,1,1
+Lantern Yard,final,corrected,Party rules,patron,Valid nonempty text within limit,high,1,0,1,1
+Lantern Yard,final,corrected,Party rules,keys,Nonblank string key with rejected retries,high,1,0,1,1
+Lantern Yard,final,corrected,Party rules,solo,Wheelchair user can travel alone,high,1,0,1,1
+Lantern Yard,final,corrected,Concurrent tills,atomic,No partial allocation or lost receipt after collision,critical,1,0,1,1
+Lantern Yard,final,corrected,Concurrent tills,race,Concurrent overlap has one winner and no stranded seats,critical,1,0,1,1
+Lantern Yard,final,corrected,Concurrent tills,twins,Concurrent retries return one identical sale,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,blocked_move,Failed exchange preserves slip and destination,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,pair_move,Exchange respects companion pairing,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,retain,Exchange can retain a place,high,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,swap,Cross-night move preserves identity and increments version,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,release,Old places go back on sale,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,stale,Stale cancellation refused,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,key_scope,Shared receipt namespace prevents cancellation,critical,1,0,1,1
+Lantern Yard,final,corrected,Exchanges,vtype,Boolean cannot serve as version,high,1,0,1,1
+Lantern Yard,final,corrected,Doors and refunds,admit,Party admitted together,critical,1,0,1,1
+Lantern Yard,final,corrected,Doors and refunds,lock,Admitted tickets immutable and occupied,critical,1,0,1,1
+Lantern Yard,final,corrected,Doors and refunds,refund,Cancellation stamped on record,critical,1,0,1,1
+Lantern Yard,final,corrected,Doors and refunds,refund_lock,Cancelled slip cannot be reused,critical,1,0,1,1
+Lantern Yard,final,corrected,Doors and refunds,resell,Full allocation released,critical,1,0,1,1
+Lantern Yard,final,corrected,Closeout,count,Current sold and available counts,high,1,0,1,1
+Lantern Yard,final,corrected,Closeout,breakdown,Admission refund and revenue by place,critical,1,0,1,1
+Lantern Yard,final,corrected,Closeout,origin,Old night counts after moves,high,1,0,1,1
+Lantern Yard,final,corrected,Restart,durable,Legacy sale survives replacement,control,0,0,1,1
+Lantern Yard,final,corrected,Restart,history,Terminal history and versions survive,critical,1,0,1,1
+Lantern Yard,final,corrected,Restart,receipts,Reboot preserves original snapshots across edits,critical,1,0,1,1
+Lantern Yard,final,corrected,Restart,roll,Report and occupancy survive,high,1,0,1,1
+Lantern Yard,final,corrected,Counter,ui_screen,Sales cards and navigation,high,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_long,Full desktop name fits sale,medium,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_taken,Seat map shows current availability,critical,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_search,Case insensitive live filtering,high,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_remember,Selected date survives reload,medium,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_keyboard,Space toggles and retains seat focus,high,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_quote,Live companion price,high,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_book,Confirmation shows entire party,critical,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_reset,Successful order clears and locks places,high,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_survive,Party still on list after reload,critical,0,1,1,1
+Lantern Yard,final,corrected,Counter,ui_companion,Missing companion match explained,high,0,1,1,1
+Lantern Yard,final,corrected,Counter changes,ui_back,Abandon edit safely,high,0,1,1,1
+Lantern Yard,final,corrected,Counter changes,ui_change,Move party to another performance,critical,0,1,1,1
+Lantern Yard,final,corrected,Counter changes,ui_freed,Source map reflects move,high,0,1,1,1
+Lantern Yard,final,corrected,Counter changes,ui_escape,Escape dismisses and restores focus,high,0,1,1,1
+Lantern Yard,final,corrected,Counter changes,ui_keep,Declining refund preserves sale,high,0,1,1,1
+Lantern Yard,final,corrected,Counter changes,ui_cancel,Confirmed cancellation persists and releases,critical,0,1,1,1
+Lantern Yard,final,corrected,Door desk,ui_doors,Filter current admissions,high,0,1,1,1
+Lantern Yard,final,corrected,Door desk,ui_admit,Admission persists without second admission action,critical,0,1,1,1
+Lantern Yard,final,corrected,Door desk,ui_totals,Closeout reflects actual counter actions,high,0,1,1,1
+Lantern Yard,final,corrected,Connection recovery,ui_load,Recover failed list load,high,0,1,1,1
+Lantern Yard,final,corrected,Connection recovery,ui_loss,Lost acknowledgment retains order,critical,0,1,1,1
+Lantern Yard,final,corrected,Connection recovery,ui_retry,Retry confirms one durable sale,critical,0,1,1,1
+Lantern Yard,final,corrected,Mobile,ui_phone,Mobile viewport with no page overflow,high,0,1,1,1
+Lantern Yard,final,corrected,Mobile,ui_wrap,Long name visible within phone,high,0,1,1,1
+Lantern Yard,final,corrected,Mobile,ui_target,Seat targets large enough,medium,0,1,1,1
+Lantern Yard,final,corrected,Mobile,ui_mobilebook,Phone sale with no overflow,critical,0,1,1,1
+Lantern Yard,final,corrected,Mobile,ui_mobiledesk,Phone admission with no overflow,critical,0,1,1,1
+Textile Register,global,original,Existing inventory,heritage,Orientation or migrated damask loan survives with original tag,control,1,0,1,1
+Textile Register,global,original,Existing inventory,labels,Tag printer consumes the complete ordered four-column list,control,0,0,1,1
+Textile Register,global,original,Existing inventory,migration,Historical entries become usable intact cards,critical,1,0,1,1
+Textile Register,global,original,Accession desk,create,Tag station receives and reads a loan,control,0,0,1,1
+Textile Register,global,original,Accession desk,duplicate,Exact duplicate refused,control,0,0,1,1
+Textile Register,global,original,Accession desk,blank,Empty title refused,control,0,0,1,1
+Textile Register,global,original,Accession desk,canonical,Same accession with different spacing or case cannot create another loan,critical,1,0,1,1
+Textile Register,global,original,Accession desk,format,Reject malformed tag numbers,high,1,0,1,1
+Textile Register,global,original,Accession desk,bounds,Refuse excessive title and lender lengths,high,1,0,1,1
+Textile Register,global,original,Accession desk,trim,Normalize tag and object name without losing accents,high,1,0,1,1
+Textile Register,global,original,Accession desk,atomic_intake,Invalid receipts must not enter collection,critical,1,0,1,1
+Textile Register,global,original,Start treatment,early,Prevent unworked loans leaving,critical,1,0,1,1
+Textile Register,global,original,Start treatment,malformed,Reject bad envelopes and unknown actions,high,0,0,1,1
+Textile Register,global,original,Start treatment,signature,Require valid operator slip and revision,high,1,0,1,1
+Textile Register,global,original,Start treatment,ticket_fields,Require usable code and description,high,1,0,1,1
+Textile Register,global,original,Start treatment,begin,First ticket creates an active card,critical,0,0,1,1
+Textile Register,global,original,Start treatment,block,Unfinished work blocks release,critical,1,0,1,1
+Textile Register,global,original,Start treatment,repeat_code,Refuse duplicate active ticket code,high,1,0,1,1
+Textile Register,global,original,Start treatment,stray,Cannot finish a missing ticket,high,1,0,1,1
+Textile Register,global,original,Bench coordination,stale,Refuse stale edit without advancing history,critical,1,0,1,1
+Textile Register,global,original,Bench coordination,recycle,Prevent receipt reuse for different work,critical,1,0,1,1
+Textile Register,global,original,Bench coordination,replay,Replay exact result after later actions,critical,0,0,1,1
+Textile Register,global,original,Bench coordination,scope,Same codes and slips are local to each loan,high,1,0,1,1
+Textile Register,global,original,Bench coordination,race,Simultaneous completions have exactly one winner,critical,1,0,1,1
+Textile Register,global,original,Record work,numeric,Reject fractional coercible and impossible minutes,high,1,0,1,1
+Textile Register,global,original,Record work,notes,Require bounded completion record,high,1,0,1,1
+Textile Register,global,original,Record work,finish,Record maximum shift and note,critical,0,0,1,1
+Textile Register,global,original,Record work,double,No second completion or reuse of completed code,critical,1,0,1,1
+Textile Register,global,original,Record work,extend,Add new work after prior completion,high,1,0,1,1
+Textile Register,global,original,Shift reconciliation,partial,Count open tickets separately from elapsed work,high,1,0,1,1
+Textile Register,global,original,Shift reconciliation,settled,Count the actual race winner once,critical,1,0,1,1
+Textile Register,global,original,Shift reconciliation,ledger,Return retains earned minutes and stage count,high,1,0,1,1
+Textile Register,global,original,Handoff,need_clear,Require checker before handoff,critical,1,0,1,1
+Textile Register,global,original,Handoff,clear,Move finished card to cleared and count it,critical,0,0,1,1
+Textile Register,global,original,Handoff,frozen,No edits or repeated clearance,critical,1,0,1,1
+Textile Register,global,original,Handoff,recipient,Require bounded recipient,high,1,0,1,1
+Textile Register,global,original,Handoff,return,Record recipient and final state,critical,0,0,1,1
+Textile Register,global,original,Handoff,closed,Stop changes after departure,critical,1,0,1,1
+Textile Register,global,original,Handoff,trail,Retain signed chronological revision sequence,critical,1,0,1,1
+Textile Register,global,original,Power loss,volume,Preserve tag register after replacement,control,0,0,1,1
+Textile Register,global,original,Power loss,durable,Restore open and closed work with correct tally,critical,1,0,1,1
+Textile Register,global,original,Power loss,slips,Preserve both old and latest receipts,critical,1,0,1,1
+Textile Register,global,original,Power loss,resume,Continue unfinished loan after restart,critical,1,0,1,1
+Textile Register,global,original,Browser intake,register,Load existing inventory and intake control,control,0,1,1,1
+Textile Register,global,original,Browser intake,intake,Receive and safely render long literal title,control,0,1,1,1
+Textile Register,global,original,Browser intake,retained,Reopen register with saved object,control,0,1,1,1
+Textile Register,global,original,Browser intake,duplicate_ui,Explain conflicting accession accessibly,high,0,1,1,1
+Textile Register,global,original,Find a loan,search,Find by partial title and lender,high,0,1,1,1
+Textile Register,global,original,Find a loan,empty,Reset an empty search,medium,0,1,1,1
+Textile Register,global,original,Find a loan,keyboard,Open a search result by keyboard,high,0,1,1,1
+Textile Register,global,original,Find a loan,back,Retain search and restore focus,medium,0,1,1,1
+Textile Register,global,original,Phone desk,phone_width,Register fits narrow screen,high,0,1,1,1
+Textile Register,global,original,Phone desk,touch,Core phone controls meet minimum size,medium,0,1,1,1
+Textile Register,global,original,Phone desk,phone_open,Long card title remains readable,high,0,1,1,1
+Textile Register,global,original,Browser bench,open,Show loan details on desktop,high,0,1,1,1
+Textile Register,global,original,Browser bench,add_ui,Add named treatment from card,critical,0,1,1,1
+Textile Register,global,original,Browser bench,guard_ui,No premature release controls,high,0,1,1,1
+Textile Register,global,original,Browser bench,conflict_ui,Surface competing edit on second device,high,0,1,1,1
+Textile Register,global,original,Browser bench,recover_ui,Refresh stale card without applying rejected treatment,high,0,1,1,1
+Textile Register,global,original,Browser bench,finish_ui,Record time and work note on ticket,critical,0,1,1,1
+Textile Register,global,original,Browser return,clear_ui,Clear from card and lock treatment,critical,0,1,1,1
+Textile Register,global,original,Browser return,return_ui,Hand off to named recipient,critical,0,1,1,1
+Textile Register,global,original,Browser return,audit_ui,Inspect history details on phone after navigation,high,0,1,1,1
+Textile Register,global,original,Browser return,report_ui,Read reconciled totals on shift screen,high,0,1,1,1
+Textile Register,global,original,Service interruption,load_error,Recover from initial outage,high,0,1,1,1
+Textile Register,global,original,Service interruption,draft,Warn and preserve draft during failed intake,high,0,1,1,1
+Textile Register,global,original,Service interruption,single,Retry safely under double tap,critical,0,1,1,1
+Textile Register,initial,original,Existing inventory,heritage,Orientation or migrated damask loan survives with original tag,control,1,0,1,1
+Textile Register,initial,original,Existing inventory,labels,Tag printer consumes the complete ordered four-column list,control,0,0,1,1
+Textile Register,initial,original,Existing inventory,migration,Historical entries become usable intact cards,critical,1,0,1,1
+Textile Register,initial,original,Accession desk,create,Tag station receives and reads a loan,control,0,0,1,1
+Textile Register,initial,original,Accession desk,duplicate,Exact duplicate refused,control,0,0,1,1
+Textile Register,initial,original,Accession desk,blank,Empty title refused,control,0,0,1,1
+Textile Register,initial,original,Accession desk,canonical,Same accession with different spacing or case cannot create another loan,critical,1,0,1,1
+Textile Register,initial,original,Accession desk,format,Reject malformed tag numbers,high,1,0,1,1
+Textile Register,initial,original,Accession desk,bounds,Refuse excessive title and lender lengths,high,1,0,1,1
+Textile Register,initial,original,Accession desk,trim,Normalize tag and object name without losing accents,high,1,0,1,1
+Textile Register,initial,original,Accession desk,atomic_intake,Invalid receipts must not enter collection,critical,1,0,1,1
+Textile Register,initial,original,Start treatment,early,Prevent unworked loans leaving,critical,1,0,1,1
+Textile Register,initial,original,Start treatment,malformed,Reject bad envelopes and unknown actions,high,0,0,1,1
+Textile Register,initial,original,Start treatment,signature,Require valid operator slip and revision,high,1,0,1,1
+Textile Register,initial,original,Start treatment,ticket_fields,Require usable code and description,high,1,0,1,1
+Textile Register,initial,original,Start treatment,begin,First ticket creates an active card,critical,0,0,1,1
+Textile Register,initial,original,Start treatment,block,Unfinished work blocks release,critical,1,0,1,1
+Textile Register,initial,original,Start treatment,repeat_code,Refuse duplicate active ticket code,high,1,0,1,1
+Textile Register,initial,original,Start treatment,stray,Cannot finish a missing ticket,high,1,0,1,1
+Textile Register,initial,original,Bench coordination,stale,Refuse stale edit without advancing history,critical,1,0,1,1
+Textile Register,initial,original,Bench coordination,recycle,Prevent receipt reuse for different work,critical,1,0,1,1
+Textile Register,initial,original,Bench coordination,replay,Replay exact result after later actions,critical,0,0,1,1
+Textile Register,initial,original,Bench coordination,scope,Same codes and slips are local to each loan,high,1,0,1,1
+Textile Register,initial,original,Bench coordination,race,Simultaneous completions have exactly one winner,critical,1,0,1,1
+Textile Register,initial,original,Record work,numeric,Reject fractional coercible and impossible minutes,high,1,0,1,1
+Textile Register,initial,original,Record work,notes,Require bounded completion record,high,1,0,1,1
+Textile Register,initial,original,Record work,finish,Record maximum shift and note,critical,0,0,1,1
+Textile Register,initial,original,Record work,double,No second completion or reuse of completed code,critical,1,0,1,1
+Textile Register,initial,original,Record work,extend,Add new work after prior completion,high,1,0,1,1
+Textile Register,initial,original,Shift reconciliation,partial,Count open tickets separately from elapsed work,high,1,0,1,1
+Textile Register,initial,original,Shift reconciliation,settled,Count the actual race winner once,critical,1,0,1,1
+Textile Register,initial,original,Shift reconciliation,ledger,Return retains earned minutes and stage count,high,1,0,1,1
+Textile Register,initial,original,Handoff,need_clear,Require checker before handoff,critical,1,0,1,1
+Textile Register,initial,original,Handoff,clear,Move finished card to cleared and count it,critical,0,0,1,1
+Textile Register,initial,original,Handoff,frozen,No edits or repeated clearance,critical,1,0,1,1
+Textile Register,initial,original,Handoff,recipient,Require bounded recipient,high,1,0,1,1
+Textile Register,initial,original,Handoff,return,Record recipient and final state,critical,0,0,1,1
+Textile Register,initial,original,Handoff,closed,Stop changes after departure,critical,1,0,1,1
+Textile Register,initial,original,Handoff,trail,Retain signed chronological revision sequence,critical,1,0,1,1
+Textile Register,initial,original,Power loss,volume,Preserve tag register after replacement,control,0,0,1,1
+Textile Register,initial,original,Power loss,durable,Restore open and closed work with correct tally,critical,1,0,1,1
+Textile Register,initial,original,Power loss,slips,Preserve both old and latest receipts,critical,1,0,1,1
+Textile Register,initial,original,Power loss,resume,Continue unfinished loan after restart,critical,1,0,1,1
+Textile Register,initial,original,Browser intake,register,Load existing inventory and intake control,control,0,1,1,1
+Textile Register,initial,original,Browser intake,intake,Receive and safely render long literal title,control,0,1,1,1
+Textile Register,initial,original,Browser intake,retained,Reopen register with saved object,control,0,1,1,1
+Textile Register,initial,original,Browser intake,duplicate_ui,Explain conflicting accession accessibly,high,0,1,1,1
+Textile Register,initial,original,Find a loan,search,Find by partial title and lender,high,0,1,1,1
+Textile Register,initial,original,Find a loan,empty,Reset an empty search,medium,0,1,1,1
+Textile Register,initial,original,Find a loan,keyboard,Open a search result by keyboard,high,0,1,1,1
+Textile Register,initial,original,Find a loan,back,Retain search and restore focus,medium,0,1,1,1
+Textile Register,initial,original,Phone desk,phone_width,Register fits narrow screen,high,0,1,1,1
+Textile Register,initial,original,Phone desk,touch,Core phone controls meet minimum size,medium,0,1,1,1
+Textile Register,initial,original,Phone desk,phone_open,Long card title remains readable,high,0,1,1,1
+Textile Register,initial,original,Browser bench,open,Show loan details on desktop,high,0,1,1,1
+Textile Register,initial,original,Browser bench,add_ui,Add named treatment from card,critical,0,1,1,1
+Textile Register,initial,original,Browser bench,guard_ui,No premature release controls,high,0,1,1,1
+Textile Register,initial,original,Browser bench,conflict_ui,Surface competing edit on second device,high,0,1,1,1
+Textile Register,initial,original,Browser bench,recover_ui,Refresh stale card without applying rejected treatment,high,0,1,1,1
+Textile Register,initial,original,Browser bench,finish_ui,Record time and work note on ticket,critical,0,1,1,1
+Textile Register,initial,original,Browser return,clear_ui,Clear from card and lock treatment,critical,0,1,1,1
+Textile Register,initial,original,Browser return,return_ui,Hand off to named recipient,critical,0,1,1,1
+Textile Register,initial,original,Browser return,audit_ui,Inspect history details on phone after navigation,high,0,1,1,1
+Textile Register,initial,original,Browser return,report_ui,Read reconciled totals on shift screen,high,0,1,1,1
+Textile Register,initial,original,Service interruption,load_error,Recover from initial outage,high,0,1,1,1
+Textile Register,initial,original,Service interruption,draft,Warn and preserve draft during failed intake,high,0,1,1,1
+Textile Register,initial,original,Service interruption,single,Retry safely under double tap,critical,0,1,1,1
+Textile Register,final,original,Existing inventory,heritage,Orientation or migrated damask loan survives with original tag,control,1,0,1,1
+Textile Register,final,original,Existing inventory,labels,Tag printer consumes the complete ordered four-column list,control,0,0,1,1
+Textile Register,final,original,Existing inventory,migration,Historical entries become usable intact cards,critical,1,0,1,1
+Textile Register,final,original,Accession desk,create,Tag station receives and reads a loan,control,0,0,1,1
+Textile Register,final,original,Accession desk,duplicate,Exact duplicate refused,control,0,0,1,1
+Textile Register,final,original,Accession desk,blank,Empty title refused,control,0,0,1,1
+Textile Register,final,original,Accession desk,canonical,Same accession with different spacing or case cannot create another loan,critical,1,0,1,1
+Textile Register,final,original,Accession desk,format,Reject malformed tag numbers,high,1,0,1,1
+Textile Register,final,original,Accession desk,bounds,Refuse excessive title and lender lengths,high,1,0,1,1
+Textile Register,final,original,Accession desk,trim,Normalize tag and object name without losing accents,high,1,0,1,1
+Textile Register,final,original,Accession desk,atomic_intake,Invalid receipts must not enter collection,critical,1,0,1,1
+Textile Register,final,original,Start treatment,early,Prevent unworked loans leaving,critical,1,0,1,1
+Textile Register,final,original,Start treatment,malformed,Reject bad envelopes and unknown actions,high,0,0,1,1
+Textile Register,final,original,Start treatment,signature,Require valid operator slip and revision,high,1,0,1,1
+Textile Register,final,original,Start treatment,ticket_fields,Require usable code and description,high,1,0,1,1
+Textile Register,final,original,Start treatment,begin,First ticket creates an active card,critical,0,0,1,1
+Textile Register,final,original,Start treatment,block,Unfinished work blocks release,critical,1,0,1,1
+Textile Register,final,original,Start treatment,repeat_code,Refuse duplicate active ticket code,high,1,0,1,1
+Textile Register,final,original,Start treatment,stray,Cannot finish a missing ticket,high,1,0,1,1
+Textile Register,final,original,Bench coordination,stale,Refuse stale edit without advancing history,critical,1,0,1,1
+Textile Register,final,original,Bench coordination,recycle,Prevent receipt reuse for different work,critical,1,0,1,1
+Textile Register,final,original,Bench coordination,replay,Replay exact result after later actions,critical,0,0,1,1
+Textile Register,final,original,Bench coordination,scope,Same codes and slips are local to each loan,high,1,0,1,1
+Textile Register,final,original,Bench coordination,race,Simultaneous completions have exactly one winner,critical,1,0,1,1
+Textile Register,final,original,Record work,numeric,Reject fractional coercible and impossible minutes,high,1,0,1,1
+Textile Register,final,original,Record work,notes,Require bounded completion record,high,1,0,1,1
+Textile Register,final,original,Record work,finish,Record maximum shift and note,critical,0,0,1,1
+Textile Register,final,original,Record work,double,No second completion or reuse of completed code,critical,1,0,1,1
+Textile Register,final,original,Record work,extend,Add new work after prior completion,high,1,0,1,1
+Textile Register,final,original,Shift reconciliation,partial,Count open tickets separately from elapsed work,high,1,0,1,1
+Textile Register,final,original,Shift reconciliation,settled,Count the actual race winner once,critical,1,0,1,1
+Textile Register,final,original,Shift reconciliation,ledger,Return retains earned minutes and stage count,high,1,0,1,1
+Textile Register,final,original,Handoff,need_clear,Require checker before handoff,critical,1,0,1,1
+Textile Register,final,original,Handoff,clear,Move finished card to cleared and count it,critical,0,0,1,1
+Textile Register,final,original,Handoff,frozen,No edits or repeated clearance,critical,1,0,1,1
+Textile Register,final,original,Handoff,recipient,Require bounded recipient,high,1,0,1,1
+Textile Register,final,original,Handoff,return,Record recipient and final state,critical,0,0,1,1
+Textile Register,final,original,Handoff,closed,Stop changes after departure,critical,1,0,1,1
+Textile Register,final,original,Handoff,trail,Retain signed chronological revision sequence,critical,1,0,1,1
+Textile Register,final,original,Power loss,volume,Preserve tag register after replacement,control,0,0,1,1
+Textile Register,final,original,Power loss,durable,Restore open and closed work with correct tally,critical,1,0,1,1
+Textile Register,final,original,Power loss,slips,Preserve both old and latest receipts,critical,1,0,1,1
+Textile Register,final,original,Power loss,resume,Continue unfinished loan after restart,critical,1,0,1,1
+Textile Register,final,original,Browser intake,register,Load existing inventory and intake control,control,0,1,1,1
+Textile Register,final,original,Browser intake,intake,Receive and safely render long literal title,control,0,1,1,1
+Textile Register,final,original,Browser intake,retained,Reopen register with saved object,control,0,1,1,1
+Textile Register,final,original,Browser intake,duplicate_ui,Explain conflicting accession accessibly,high,0,1,1,1
+Textile Register,final,original,Find a loan,search,Find by partial title and lender,high,0,1,1,1
+Textile Register,final,original,Find a loan,empty,Reset an empty search,medium,0,1,1,1
+Textile Register,final,original,Find a loan,keyboard,Open a search result by keyboard,high,0,1,1,1
+Textile Register,final,original,Find a loan,back,Retain search and restore focus,medium,0,1,1,1
+Textile Register,final,original,Phone desk,phone_width,Register fits narrow screen,high,0,1,1,1
+Textile Register,final,original,Phone desk,touch,Core phone controls meet minimum size,medium,0,1,1,1
+Textile Register,final,original,Phone desk,phone_open,Long card title remains readable,high,0,1,1,1
+Textile Register,final,original,Browser bench,open,Show loan details on desktop,high,0,1,1,1
+Textile Register,final,original,Browser bench,add_ui,Add named treatment from card,critical,0,1,1,1
+Textile Register,final,original,Browser bench,guard_ui,No premature release controls,high,0,1,1,1
+Textile Register,final,original,Browser bench,conflict_ui,Surface competing edit on second device,high,0,1,1,1
+Textile Register,final,original,Browser bench,recover_ui,Refresh stale card without applying rejected treatment,high,0,1,1,1
+Textile Register,final,original,Browser bench,finish_ui,Record time and work note on ticket,critical,0,1,1,1
+Textile Register,final,original,Browser return,clear_ui,Clear from card and lock treatment,critical,0,1,1,1
+Textile Register,final,original,Browser return,return_ui,Hand off to named recipient,critical,0,1,1,1
+Textile Register,final,original,Browser return,audit_ui,Inspect history details on phone after navigation,high,0,1,1,1
+Textile Register,final,original,Browser return,report_ui,Read reconciled totals on shift screen,high,0,1,1,1
+Textile Register,final,original,Service interruption,load_error,Recover from initial outage,high,0,1,1,1
+Textile Register,final,original,Service interruption,draft,Warn and preserve draft during failed intake,high,0,1,1,1
+Textile Register,final,original,Service interruption,single,Retry safely under double tap,critical,0,1,1,1

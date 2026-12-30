@@ -4,7 +4,9 @@ Use Python 3.10 or newer from the application environment. Run at the project ro
 
 ## Delivery mode
 
-Use an authorized isolated deployment with synthetic data and a reviewed Python launcher. This mode runs the launcher twice. Keep a sanitized UTF-8 request file unchanged. Run from the project root.
+For browser interfaces read [UX.md](UX.md) first. Add --web to init or scan. Recognized interactive markup also activates browser checks automatically. Each web journey requires a screen or a justified internal service. Use --fresh-only on first releases without existing installations. This runs the fresh phase with replacement and reports upgrade_tested as false.
+
+Use an authorized isolated deployment with synthetic data and a reviewed Python launcher. By default this mode runs the launcher twice. Keep a sanitized UTF-8 request file unchanged. Run from the project root.
 
 ```sh
 python -B ENGINE init --delivery --task-file request.txt
@@ -14,7 +16,7 @@ python -B ENGINE run --driver tests/test_live.py --launcher ../launch.py
 python -B ENGINE verify
 ```
 
-Use scan in place of init for read-only discovery. Read .readiness/discovery.json. Its anchors locate nonblank request lines, documentation sections, literal paths, likely writers, readers, handoffs, controls, upgrades and historical experiments. Review every reference within a group. Static detection can miss dynamic or absent behavior. Add journeys for those too. Preserve generated metadata. Edit decisions as below. Here is a partial plan illustrating the additional fields.
+Use scan in place of init for read-only discovery. Read .readiness/discovery.json. Its anchors locate nonblank request lines, documentation sections, literal paths, likely writers, readers, handoffs, controls, upgrades and historical experiments. The contrasts field suggests specific failed transitions to investigate by file and line. Review every reference within a group. Map all applicable contrasts and surface anchors. An entire file is never evidence that all its behaviors work. Static detection can miss dynamic or absent behavior. Add journeys for those too. Preserve generated metadata. Edit decisions as below. Here is a partial plan illustrating the additional fields.
 
 ```json
 {
