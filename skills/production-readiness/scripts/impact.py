@@ -136,7 +136,16 @@ def sources(root):
 def python_edges(name, text, resolve, link, bindings, calls):
     aliases = bindings[name]
     tree = ast.parse(text)
+    instances = {}
     for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Name)
+        ):
+            for var in node.targets:
+                if isinstance(var, ast.Name):
+                    instances[var.id] = node.value.func.id
         if isinstance(node, ast.Import):
             modules = [item.name for item in node.names]
             for item in node.names:
@@ -182,6 +191,9 @@ def python_edges(name, text, resolve, link, bindings, calls):
         for key in modules:
             if key:
                 link(name, resolve(key), "import", node.lineno)
+    for var, constructor in instances.items():
+        if constructor in aliases and var not in aliases:
+            aliases[var] = aliases[constructor]
 
 
 def walk(roots, graph):
@@ -196,8 +208,34 @@ def walk(roots, graph):
     return paths
 
 
-def analyze(root, task):
+def references(root, task):
+    """Only explicit, small in-project contract documents. Never follow links."""
+    names = {
+        s.removeprefix("./")
+        for s in re.findall(
+            r"(?<![\w./-])(?:\./)?[\w/-]+\.(?:md|txt)\b", task, re.IGNORECASE
+        )
+    }
+    if not names:
+        return {}
+    docs = {}
+    for path in files(root):
+        key = path.relative_to(root).as_posix()
+        if (
+            key in names
+            and path.stat().st_size <= 65536
+            and path.resolve().is_relative_to(root.resolve())
+        ):
+            docs[key] = path.read_text(encoding="utf-8-sig", errors="replace")
+            if len(docs) == 4:
+                break
+    return docs
+
+
+def analyze(root, task, docs=None):
     code = dict(sources(root))
+    if docs is None:
+        docs = references(root, task)
     lookup = defaultdict(set)
     route_readers = defaultdict(list)
     routes = defaultdict(set)
@@ -350,6 +388,7 @@ def analyze(root, task):
     fallback = bool(unparsed or not seeds or not edges or len(paths) < 2)
     report = {
         "roots": sorted(seeds),
+        "documents": sorted(docs),
         "affected": sorted(paths),
         "paths": paths,
         "edges": [edges[k] for k in sorted(edges) if k[0] in paths and k[1] in paths],
@@ -360,12 +399,13 @@ def analyze(root, task):
     return report, code
 
 
-def relevant(task, inventory, report, code, chosen):
+def relevant(task, inventory, report, code, chosen, docs):
     """Separate operation-specific concerns from unrelated project capabilities."""
     active = set(report["affected"])
     nearby = "\n".join(code[n] for n in sorted(active))
     launch = "\n".join(v for n, v in code.items() if n.endswith("Dockerfile"))
     prompt = task.lower()
+    contract = "\n".join(docs.values())
 
     def request(pattern):
         return re.search(pattern, prompt, re.IGNORECASE)
@@ -412,6 +452,10 @@ def relevant(task, inventory, report, code, chosen):
             r"\b(?:time\w*|calendar\w*|recurr\w*|dates?|intervals?|scheduling|scheduled times?|zone|dst|utc offset\w*)\b"
         ),
     }
+
+    def agreement(pattern):
+        return re.search(pattern, contract, re.IGNORECASE)
+
     protected = set(chosen)
     for name, refs in inventory.items():
         if "explicit" in refs:
@@ -425,6 +469,19 @@ def relevant(task, inventory, report, code, chosen):
             protected.add(key)
 
     if not report["fallback"]:
+        file_io = signals(
+            r"os\.replace\(|os\.rename\(|shutil\.move\(|fsync\(|fdatasync\("
+        )
+        if not file_io and not request(
+            r"\bfiles?\b|on.disk|directory|filesystem|artifacts?|snapshot|manifest"
+        ):
+            for key in ("files.replace", "files.flush"):
+                if (
+                    "explicit" not in inventory.get(key, [])
+                    and chosen.get(key) == "persistent state"
+                ):
+                    chosen.pop(key)
+                    protected.discard(key)
         if (
             "api.nonfinite" in chosen
             and not request(
@@ -439,6 +496,23 @@ def relevant(task, inventory, report, code, chosen):
             for k, refs in inventory.items()
             if any(r.rsplit(":", 1)[0] in active for r in refs)
         }
+        if signals(r"\b(?:retries|retry|attempts|max_retries|retry_count)\b") and (
+            agreement(r"\b(?:retries|retry|attempts?|backoff)\b")
+            or (
+                direct["queue"]
+                and signals(r"max_retries|attempts?.{0,24}[<>=]\s*\d|retry_limit")
+            )
+        ):
+            retain("retry.attempts", "bounded attempts in a dependent operation")
+        if mutation and agreement(
+            r"(?:outdated|stale|mismatched?) (?:base|version|revision)|if-match|conditional writes"
+        ):
+            retain("http.stale-write", "referenced conditional update contract")
+        if mutation and agreement(
+            r"proppatch|atomic\b|roll back|all.or.nothing|no changes\b"
+        ):
+            retain("storage.rollback", "referenced all-or-nothing update")
+            retain("storage.visibility", "atomic changes observed by readers")
         for k in sorted(local):
             topic = k.split(".")[0]
             if topic in direct and not direct[topic]:
@@ -453,11 +527,9 @@ def relevant(task, inventory, report, code, chosen):
                 continue
             if (
                 topic == "files"
+                and not file_io
                 and not request(
                     r"output|\bfiles?\b|publish|snapshot|export|filesystem|on disk"
-                )
-                and not signals(
-                    r"os\.replace\(|os\.rename\(|\.write_text\(|\.write_bytes\(|shutil\.move\(|fsync\("
                 )
             ):
                 continue
@@ -491,7 +563,10 @@ def relevant(task, inventory, report, code, chosen):
             and signals(r"json\.loads\(")
             and signals(r"sqlite3|jsonb")
             and signals(r"\b(?:blob|payload|receipt|jsonb)\b|json\.loads\(\w+\[")
-            and request(r"populated|existing|legacy|replay|upgrad")
+            and (
+                request(r"populated|legacy|upgrad|mixed versions?")
+                or signals(r"json_valid|json_extract|\bblob\b|isinstance\(.{0,60}bytes")
+            )
         ):
             retain("migration.json-blob", "persisted serialized records")
         if (
@@ -503,7 +578,7 @@ def relevant(task, inventory, report, code, chosen):
             retain("queue.duplicate", "repeated submission")
         if (
             http
-            and not request(r"\b(?:dav|xml only)\b")
+            and not request(r"\bxml only\b")
             and signals(
                 r"\b(jsonify|json\.dumps|JSONResponse|application/json|json_response)\b"
             )
@@ -539,9 +614,7 @@ def relevant(task, inventory, report, code, chosen):
                 r"\batomic\w*|rollback|multiple|partial|(?:conflict|batch|all.or.nothing|transfer|exclusive|transaction|together)\w*"
             ):
                 retain("storage.rollback", "failed multi-record write")
-        if mutation and signals(
-            r"os\.replace\(|os\.rename\(|\.write_text\(|\.write_bytes\(|shutil\.move\("
-        ):
+        if mutation and signals(r"os\.replace\(|os\.rename\(|shutil\.move\("):
             retain("files.replace", "persistent file publication")
         if mutation and signals(r"\bfsync\(|\bfdatasync\("):
             retain("files.flush", "file synchronization")

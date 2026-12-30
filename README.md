@@ -14,6 +14,8 @@ The [engine](skills/production-readiness/ENGINE.md) checks selected obligations 
 * [105 experiments](skills/production-readiness/knowledge/experiments.json) derived from historical engineering fixes. Each has a specific probe and a line reference into an upstream release document.
 * [5,549 indexed leads](skills/production-readiness/knowledge/history.json) from 20 upstream projects. These are searchable terms and references, with no guarantee of relevance or unique underlying incidents. The experiments reference a subset of these leads.
 
+See [reference project coverage](COVERAGE.md) for the sources and gaps in each engineering domain.
+
 Use the installed path in place of the example. Search with a few concrete terms from the change. Check competing explanations and nearby working examples before asserting a missing requirement.
 
 ```sh

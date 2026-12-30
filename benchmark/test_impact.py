@@ -127,4 +127,23 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / "report.py").write_text("q = 'SELECT country FROM customers'\n")
     (root / "request.txt").write_text("Change writer.py")
     assert "report.py" in call("impact", *args)["consumers"]
+    (root / "contract.md").write_text(
+        "PRIVATE retries count attempts. Reject an outdated base."
+    )
+    (root / "pkg/view.py").write_text("class Reader: pass\nretry = True\n")
+    (root / "start.py").write_text(
+        "from pkg import Reader\nimport store\nfrom store import DB\nservice = DB()\nr = Reader(service)\n"
+    )
+    (root / "request.txt").write_text(
+        "Update pkg/view.py per contract.md and ../outside.md"
+    )
+    report = call("impact", *args)
+    assert report["documents"] == ["contract.md"]
+    assert any(
+        e["from"] == "pkg/view.py" and e["to"] == "store.py" for e in report["edges"]
+    )
+    ids = {r["id"] for r in call("scan", *args)}
+    assert {"retry.attempts", "http.stale-write"} <= ids, ids
+    (root / "contract.md").write_text("PRIVATE retries " * 5000)
+    assert call("impact", *args)["documents"] == []
 print("Dependency selection and conservative fallback passed")

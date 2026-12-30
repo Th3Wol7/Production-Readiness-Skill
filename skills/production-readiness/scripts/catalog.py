@@ -228,10 +228,11 @@ def scoped(root, added, rules, task=None):
     if task is None:
         return broad
     chosen = task_rules(task, broad)
-    report, code = impact.analyze(root, task)
+    docs = impact.references(root, task)
+    report, code = impact.analyze(root, task, docs)
     if not chosen and report["fallback"]:
         return broad
-    keep = impact.relevant(task, broad, report, code, chosen)
+    keep = impact.relevant(task, broad, report, code, chosen, docs)
     ranked = {key: ["task: " + reason] + broad.get(key, []) for key, reason in chosen.items()}
     for key, refs in broad.items():
         if key in keep:
