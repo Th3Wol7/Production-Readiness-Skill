@@ -43,7 +43,7 @@ async function test() {
       assert(!(await s.act([['compare','visible','Tickets and reservation options shown here',0]])).compareNeeded);
       if(t.mode==='keyboard'){
         assert((await s.act([['text','Reserve']])).error);
-        await s.act([['key','Tab'],['commit','key','Enter']]);
+        await s.act([['key','Tab'],['key','F2'],['key','F4'],['commit','key','Enter']]);
       } else await s.act([['commit','role','button','Reserve']]);
       const state=await s.act([['reload']]);
       assert(state.afterReload && state.tree.includes('Reserved'));
@@ -58,9 +58,9 @@ async function test() {
       assert.deepEqual(row.effects.commits,[row.actions.length]);
       assert.equal(row.effects.changes.at(-1),row.mode==='pointer'?3:1);
     }
-    assert.deepEqual(s.result().rows[0].effects.changes,[2,1]);
-    assert.deepEqual(s.result().rows[0].travel,[1]);
-    assert.deepEqual(s.result().rows[0].travelView,[true]);
+    assert.deepEqual(s.result().rows[0].effects.changes,[2,0,0,1]);
+    assert.deepEqual(s.result().rows[0].travel,[1,2,3]);
+    assert.deepEqual(s.result().rows[0].travelView,[true,true,true]);
     const page=await browser.newPage({viewport:{width:320,height:650}});
     await page.goto('http://127.0.0.1:'+server.address().port);
     const pair={

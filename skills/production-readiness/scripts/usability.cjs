@@ -202,9 +202,9 @@ async function session(browser, url, packet, reviewer, axe, dir, oracle) {
             else await target.click();
           }
         } else if(op==='key') {
-          if(!/^(?:Tab|Shift\+Tab|Control\+a|Enter|Space|Backspace|Delete|Escape|Arrow(?:Up|Down|Left|Right)|Home|End|PageDown|PageUp|[a-zA-Z0-9\/])$/.test(a))throw Error('Invalid key');
+          if(!/^(?:Tab|Shift\+Tab|Control\+a|Enter|Space|Backspace|Delete|Escape|Arrow(?:Up|Down|Left|Right)|Home|End|PageDown|PageUp|F2|F4|[a-zA-Z0-9\/])$/.test(a))throw Error('Invalid key');
           if(a==='Tab'||a==='Shift+Tab')row.tabs.push(row.actions.length);
-          if(/^(Tab|Shift\+Tab|Arrow\w+|Home|End|PageUp|PageDown)$/.test(a))
+          if(/^(Tab|Shift\+Tab|Arrow\w+|Home|End|PageUp|PageDown|F2|F4)$/.test(a))
             row.travel.push(row.actions.length);
           await page.keyboard.press(a);
         } else if(op==='type') {
