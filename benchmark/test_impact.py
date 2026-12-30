@@ -146,4 +146,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert {"retry.attempts", "http.stale-write"} <= ids, ids
     (root / "contract.md").write_text("PRIVATE retries " * 5000)
     assert call("impact", *args)["documents"] == []
+    (root / "pkg/view.py").write_text(
+        "def lease(db): return db.execute('SELECT * FROM jobs')\n"
+    )
+    (root / "request.txt").write_text("Update routing in pkg/view.py")
+    ids = {r["id"] for r in call("scan", *args)}
+    assert {"queue.ack", "queue.duplicate"} <= ids, ids
+    (root / "pkg/view.py").write_text("def page(): return 'pending'\n")
+    assert not {"queue.ack", "queue.duplicate"} & {r["id"] for r in call("scan", *args)}
 print("Dependency selection and conservative fallback passed")

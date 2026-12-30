@@ -513,6 +513,32 @@ def relevant(task, inventory, report, code, chosen, docs):
         ):
             retain("storage.rollback", "referenced all-or-nothing update")
             retain("storage.visibility", "atomic changes observed by readers")
+        # A change to eligibility or routing can affect in-flight work even if
+        # the request never names a broker. Require state and a consuming operation.
+        for path in sorted(active):
+            unit = code[path]
+            state = re.search(
+                r"(?:[.'\"](?:queued|requeued|pending|outbox)\b|\b(?:from|into|update)\s+(?:jobs|tasks|messages|outbox)\b)",
+                unit,
+                re.IGNORECASE,
+            )
+            consume = re.search(
+                r"\b(?:dispatch|deliver|dequeue|lease|claim|acknowledge|redeliver|reserve|worker|consume)\s*\(",
+                unit,
+                re.IGNORECASE,
+            )
+            if (
+                state
+                and consume
+                and (
+                    mutation
+                    or direct["queue"]
+                    or signals(r"sqlite3|\.objects\.|\.transaction\(")
+                )
+            ):
+                retain("queue.ack", "pending work and consumer in " + path)
+                retain("queue.duplicate", "repeatable delivery in " + path)
+                break
         for k in sorted(local):
             topic = k.split(".")[0]
             if topic in direct and not direct[topic]:
