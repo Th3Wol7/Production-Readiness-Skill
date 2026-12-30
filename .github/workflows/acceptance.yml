@@ -30,6 +30,9 @@ jobs:
       - run: python install.py .test-skills
       - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py
       - run: python -B benchmark/test_ready.py .test-skills/production-readiness
+      - run: python -B benchmark/test_behavior.py .test-skills/production-readiness
+      - if: runner.os == 'Linux'
+        run: python -B benchmark/mutations.py .test-skills/production-readiness changes.json --boundaries --check
       - run: python -B benchmark/test_engine.py .test-skills/production-readiness
       - run: python -B benchmark/test_usability.py
       - run: python -B benchmark/judgment.py

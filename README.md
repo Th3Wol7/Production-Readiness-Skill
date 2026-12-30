@@ -10,6 +10,12 @@ A checkout can return success while charging twice after a retry. A booking can 
 
 [Install](#install) · [Try it](#try-it) · [Automatic execution](skills/production-readiness/HOOKS.md) · [Command guide](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
+## Explore behavior you did not write tests for
+
+Give the skill a disposable application and a few actions. It can try different sequences, compare independent observations and show how to reproduce a discrepancy. For example, an operation might fail yet still change a balance. It also tests whether different paths to the same visible state change what the next user can do. The [behavior guide](skills/production-readiness/BEHAVIOR.md) includes a runnable example, the limits of these checks and instructions for adding them to release verification.
+
+See the [blind review and controlled fault results](benchmark/BEHAVIOR.md) for measured detection rates and remaining limits.
+
 ## When to use it
 
 | Your task | What the agent checks |

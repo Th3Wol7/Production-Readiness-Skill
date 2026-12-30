@@ -33,7 +33,11 @@ with tempfile.TemporaryDirectory() as folder:
     (root / "test_build.py").write_text(
         "from pathlib import Path\nPath('.readiness/built').write_text('done')\n"
     )
+    example = (skill / "BEHAVIOR.md").read_text(encoding="utf8").split("```python\n")
+    adapter = root / "adapter.py"
+    adapter.write_text("\n".join(s.split("```")[0] for s in example[1:]), encoding="utf8")
     config = {
+        "behavior": ["adapter.py"],
         "implementation": ["app.py"],
         "preserve": [["--keep", "app.py", "--exit", "0", "--", sys.executable, "-B", "test_probe.py"]],
         "release": [sys.executable, "-B", "test_build.py"],
@@ -85,13 +89,23 @@ with tempfile.TemporaryDirectory() as folder:
     report = json.loads(call("--run"))
     assert report["status"] == "VERIFIED" and (state / "built").is_file()
     assert [s["step"] for s in report["steps"]] == [
-        "preserve", "finish run", "gate run", "engine run", "contrasts", "handoffs",
+        "preserve", "finish run", "behavior", "gate run", "engine run", "contrasts", "handoffs",
         "retain", "finish verify", "gate verify", "engine verify"
     ]
+    assert report["behavior"]["model"] and report["behavior"]["runs"] == 27
+    assert json.loads(call("--verify"))["behavior"] == report["behavior"]
     (state / "built").unlink()
     assert hook("Stop") == {}
     assert json.loads(call("--verify"))["status"] == "VERIFIED"
     assert not (state / "built").exists()
+    original = adapter.read_text(encoding="utf8")
+    adapter.write_text(original.replace("available += delta", "available += 0"), encoding="utf8")
+    call("--verify", status=1)
+    failure = json.loads(call("--run", status=1))
+    assert failure["status"] == "BLOCKED" and failure["steps"][-1]["step"] == "behavior"
+    adapter.write_text(original, encoding="utf8")
+    call("--verify", status=1)
+    call("--run")
     put(root / "current.json", {"read": False})
     assert hook("Stop")["decision"] == "block"
     call("--verify", status=1)

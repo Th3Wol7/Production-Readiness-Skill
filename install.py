@@ -29,6 +29,8 @@ FILES = (
     "scripts/usability.cjs",
     "scripts/impact.py",
     "scripts/ready.py",
+    "scripts/behavior.py",
+    "BEHAVIOR.md",
     "scripts/engine.py",
     "scripts/catalog.py",
     "scripts/gate.py",

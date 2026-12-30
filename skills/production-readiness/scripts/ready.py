@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+import behavior
 import catalog
 import discover
 import engine
@@ -18,7 +19,7 @@ import impact
 import sweep
 
 HERE = Path(__file__).resolve().parent
-TOOLS = ("sweep", "discover", "handoffs", "contrasts", "retain", "preserve",
+TOOLS = ("behavior", "sweep", "discover", "handoffs", "contrasts", "retain", "preserve",
          "gate", "engine", "finish", "browser", "usability")
 ACTIONS = ("impact", "lookup", "suggest", "catalog", "scan", "init", "reconcile",
            "extend", "freeze", "run", "verify")
@@ -51,7 +52,7 @@ def arguments(values):
 
 def settings():
     data = read(CONFIG) if CONFIG.exists() or CONFIG.is_symlink() else {}
-    gate.require(isinstance(data, dict) and set(data) <= {*EXTRAS, "release", "implementation", "study"},
+    gate.require(isinstance(data, dict) and set(data) <= {*EXTRAS, "behavior", "release", "implementation", "study"},
                  "Unknown readiness.json option")
     for name, value in data.items():
         if name in EXTRAS:
@@ -59,6 +60,9 @@ def settings():
                          f"{name} needs a list of argument lists")
         else:
             gate.require(arguments(value), f"{name} needs an argument list")
+    if "behavior" in data:
+        gate.require(len(data["behavior"]) == 1, "Supply one reviewed behavior adapter")
+        behavior.check_adapter(data["behavior"][0])
     for name in EXTRAS:
         for args in data.get(name, []):
             switches = args[:args.index("--")] if "--" in args else args
@@ -100,7 +104,7 @@ def inspect(options, config, report):
         experience.scan(surfaces, name, content)
     report["web_signals"] = [k for k in surfaces if k.startswith("surface:")]
     report["configured"] = sorted(config)
-    report["not_configured"] = [key for key in (*EXTRAS, "release", "study") if key not in config]
+    report["not_configured"] = [key for key in (*EXTRAS, "behavior", "release", "study") if key not in config]
     report["contracts"] = [name for name, p in (("engine", engine.PLAN), ("gate", gate.PLAN))
                            if p.exists()]
     if engine.PLAN.exists():
@@ -174,13 +178,28 @@ def execute(options, report):
             step("preserve", *args)
         if release:
             step("finish", "run", "--", *release)
+        if "behavior" in config:
+            result = subprocess.run(command("behavior", *config["behavior"]), capture_output=True,
+                                    timeout=600, check=False)
+            steps.append({"step": "behavior", "exit": result.returncode})
+            gate.require(result.stdout, "Behavior adapter failed. Run it separately for diagnostics")
+            trial = report["behavior"] = engine.parse(result.stdout)
+            gate.require(result.returncode == 0 and trial["status"] == "PASSED" and
+                         trial["runs"] > 0 and not trial["violations"], "Inspect behavior counterexamples")
         if "gate" in contracts:
             step("gate", "run")
         if "engine" in contracts:
             step("engine", "run", *flags)
         gate.require(config == settings() and before == gate.snapshot(), "Workflow inputs changed during execution")
     elif config or RECEIPT.exists():
-        gate.require(read(RECEIPT) == before, "Workflow evidence missing or stale. Repeat --run")
+        receipt = read(RECEIPT)
+        if "behavior" in config:
+            gate.require(isinstance(receipt, dict) and receipt["behavior"]["status"] == "PASSED"
+                         and receipt["tool"] == gate.digest((HERE / "behavior.py").read_bytes()),
+                         "Behavior evidence stale. Repeat --run")
+            report["behavior"] = receipt["behavior"]
+            receipt = receipt["source"]
+        gate.require(receipt == before, "Workflow evidence missing or stale. Repeat --run")
     for tool in ("contrasts", "handoffs", "retain"):
         for args in config.get(tool, []):
             step(tool, *args)
@@ -189,7 +208,11 @@ def execute(options, report):
     if "gate" in contracts:
         step("gate", "verify")
     if options.run:
-        gate.create(RECEIPT, before)
+        receipt = before
+        if "behavior" in config:
+            receipt = {"source": before, "behavior": report["behavior"],
+                       "tool": gate.digest((HERE / "behavior.py").read_bytes())}
+        gate.create(RECEIPT, receipt)
     if "engine" in contracts:
         if "study" in read(engine.PLAN):
             report["review"] = ["visual-review.json", "study.json", "usability.json"]
@@ -233,7 +256,7 @@ def main():
         if options.terms == "-":
             options.terms = sys.stdin.buffer.read(65536).decode("utf8", errors="replace")
         status = execute(options, report)
-    except (OSError, ValueError, KeyError, AttributeError, TypeError, RecursionError) as exc:
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, RecursionError, subprocess.TimeoutExpired) as exc:
         status = "BLOCKED"
         report["reason"] = str(exc)
     print(json.dumps({"status": status, **report}))
