@@ -71,8 +71,38 @@ def check(key,probe):
     run(*opts, "--freeze", "error.json")
     broken = run(*opts, "--seal", "error.json", code=1)
     assert broken["errors"] and not broken["violations"]
+    paths = {
+        "/orders": {
+            "post": {
+                "operationId": "registerOrder",
+                "responses": {
+                    "201": {"links": {"stock": {"operationId": "stockTotals"}}}
+                },
+            }
+        },
+        "/orders/{id}": {"get": {}},
+        "/stock": {"get": {"operationId": "stockTotals"}},
+        "/other": {"get": {}},
+    }
+    (root / "api.json").write_text(json.dumps({"paths": paths}))
+    create = run()["operations"]["POST /orders"]
+    assert create["followups"] == {
+        "GET /orders/{id}": "resource readback",
+        "GET /stock": "response link",
+    }
+    assert "create" in create["families"]
+    script.write_text("""
+BINDINGS={"POST /orders":{"follow":"suggested"}}
+def check(key,probe):
+    size=len(probe["values"])
+    return size, 0 if probe.get("follow")=="GET /stock" else size
+""")
+    run(*opts, "--freeze", "chain.json")
+    chain = run(*opts, "--seal", "chain.json", code=1)
+    assert chain["violations"] and not chain["errors"]
+    assert all(v["follow"] == "GET /stock" for v in chain["violations"])
     helpfile.write_text("Changed")
-    assert not run(*opts, "--seal", "error.json", code=1)
+    assert not run(*opts, "--seal", "chain.json", code=1)
 print(
     "Discovery, paired settings, stale sources, omissions and failed adapters verified"
 )

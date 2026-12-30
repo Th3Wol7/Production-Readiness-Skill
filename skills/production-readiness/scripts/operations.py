@@ -31,6 +31,18 @@ CHANGES = {
     "case": ["a", "A", "Aa"],
 }
 FAMILIES = {
+    "create": (
+        "create register add deliver delivery receive insert import submit book reserve purchase charge",
+        "ties missing blank boundary numeric nested",
+    ),
+    "reverse": (
+        "cancel undo refund return remove delete restore reverse rollback reopen revoke correct retry",
+        "reordered ties empty missing boundary",
+    ),
+    "reconcile": (
+        "reconcile verify compare match unmatched duplicate unique receipt transfer stock",
+        "ties missing empty reordered case numeric",
+    ),
     "aggregate": (
         "sum count total aggregate group average distinct window running balance rollup",
         "missing blank ties empty boundary reordered numeric",
@@ -61,12 +73,45 @@ WORDS = re.compile(r"[a-zA-Z]{3,}")
 
 
 def words(text):
-    return {s.lower().removesuffix("s") for s in WORDS.findall(text)}
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
+    return {
+        re.sub(r"ies$", "y", s.lower()).removesuffix("s") for s in WORDS.findall(text)
+    }
+
+
+def followups(operations, routes):
+    """Prefer explicit response links. Also suggest same-resource readback."""
+    ids = {
+        spec.get("operationId"): key
+        for key, (_, spec) in routes.items()
+        if spec.get("operationId")
+    }
+    for key, (path, spec) in routes.items():
+        related = {}
+        if not key.startswith("GET "):
+            resource = path.split("/{")[0]
+            for other, (target, _) in routes.items():
+                if (
+                    other.startswith("GET ")
+                    and target.split("/{")[0] == resource
+                    and resource
+                ):
+                    related[other] = "resource readback"
+        for status, response in spec.get("responses", {}).items():
+            if not str(status).startswith("2"):
+                continue
+            for link in response.get("links", {}).values():
+                target = ids.get(link.get("operationId"))
+                if target and target != key:
+                    related[target] = "response link"
+        if related:
+            operations[key]["followups"] = related
 
 
 def discover(files):
     operations = {}
     options = {}
+    routes = {}
     for filename in files:
         data = document(Path(filename)).decode("utf-8-sig")
         if filename.endswith(".json"):
@@ -76,8 +121,19 @@ def discover(files):
                     if method not in ("get", "post", "put", "patch", "delete"):
                         continue
                     key = method.upper() + " " + path
+                    gate.require(
+                        key not in routes, "Use separate scans for duplicate API routes"
+                    )
+                    routes[key] = (path, spec)
                     text = " ".join(
                         [
+                            {
+                                "post": "create",
+                                "get": "read",
+                                "put": "replace",
+                                "patch": "update",
+                                "delete": "remove",
+                            }[method],
                             path,
                             spec.get("operationId", ""),
                             spec.get("summary", ""),
@@ -187,6 +243,7 @@ def discover(files):
             "changes": changes,
             "options": {n: {"source": o, "values": v} for _, n, o, v in ranked[:12]},
         }
+    followups(result, routes)
     for work in result.values():
         work["suggested_pairs"] = list(combinations(list(work["options"])[:4], 2))
     return result
@@ -306,8 +363,25 @@ def design(work, binding):
             break
     for change, mode in pairs[:budget]:
         probes.append({"change": change, "values": CHANGES[change], "options": mode})
+    follow = binding.get("follow", [])
+    if follow == "suggested":
+        follow = list(work.get("followups", {}))
+    gate.require(
+        isinstance(follow, list)
+        and len(follow) == len(set(follow))
+        and set(follow) <= work.get("followups", {}).keys(),
+        "Select discovered followups",
+    )
+    if follow:
+        gate.require(
+            len(probes) * (1 + len(follow)) <= 256,
+            "Reduce the budget or selected followups",
+        )
+        probes.extend(
+            [{**probe, "follow": target} for target in follow for probe in probes]
+        )
     return {
-        "possible": len(changes) * len(variants),
+        "possible": len(changes) * len(variants) * (1 + len(follow)),
         "excluded": skip,
         "probes": probes,
         "missing_changes": [
@@ -332,11 +406,13 @@ def plan(files, adapter):
     for key, binding in bindings.items():
         gate.require(
             isinstance(binding, dict)
-            and set(binding) <= {"options", "exclude", "incompatible", "budget"},
+            and set(binding)
+            <= {"options", "exclude", "incompatible", "budget", "follow"},
             "Unknown binding setting",
         )
         selected[key] = {
             "operation": works[key]["operation"],
+            **({"followups": works[key]["followups"]} if "follow" in binding else {}),
             **design(works[key], binding),
         }
     gate.require(

@@ -40,6 +40,12 @@ Use absolute executable paths, disposable state, bounded timeouts and synthetic 
 - The adapter receives change, values and options. Implement every selected option. Translate each into a known invocation and normalize outputs only when semantics agree. The first value of each axis is its comparison baseline. The engine generates single and two-option changes against that baseline. To exclude incompatible combinations supply a list of partial option dictionaries in incompatible. Exclude unsupported data shapes by name in exclude. Document reasons and other gaps. A valid empty result should still be compared.
 - Each operation needs a baseline and at least one transformation. Allow 2 to 256 calls per operation and 512 total per lock. Start with 32 per operation. The engine first covers changes and modes against controls. It then rotates the remaining data through the option combinations. A missing change or mode blocks completion. Compare possible with the probe count to see remaining interactions. Three or more simultaneous deviations and unbound operations require separate review.
 
+## Follow a change into the next operation
+
+For APIs, check followups on each workflow. Successful response links naming an operationId are explicit leads. GET paths on the same resource are inferred leads, including item and collection views. Verify their relationship before execution. Resource naming alone cannot prove it.
+
+In a binding, set `"follow": ["GET /orders/{id}"]` or use `"follow": "suggested"` after reviewing all proposed links. The runner repeats the base set separately for each follow-up. The combined total must fit the 256-call limit per operation. In check, perform the first action on fresh disposable data. When probe contains follow, use the returned identity to perform that specific second action, then compare the consumer's result with an independently computed answer. Do not construct a live URL from an unchecked label. A probe without follow still checks the first action directly.
+
 ## Freeze and run
 
     python -B READY operations brief.md --adapter checks.py --freeze operations.lock.json
