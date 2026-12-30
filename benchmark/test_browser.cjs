@@ -40,15 +40,23 @@ async function test() {
     await page.addStyleTag({content:'body:before{content:"";position:fixed;inset:0 0 auto;height:16px;background:white;z-index:1}'});
     await assert.rejects(inspect.frame(page,decision),/obscured/);
     await page.close();
-    const run = () => inspect(browser,url,{book:async (page,mode) => {
+    const book = async (page,mode) => {
       if (mode==='phone') await page.getByRole('button').tap();
       else {
         await page.keyboard.press('Tab');
         await page.keyboard.press('Enter');
       }
       return page.getByText('Saved');
-    }});
+    };
+    const run = () => inspect(browser,url,{book});
     await run();
+    const flows = path.join(folder,'flows.cjs');
+    fs.writeFileSync(flows, `module.exports={book:${book}}`);
+    const output = path.join(folder,'standalone');
+    const execute = require('node:util').promisify(require('node:child_process').execFile);
+    await execute(process.execPath,[require.resolve('../skills/production-readiness/scripts/browser.cjs'),
+      path.resolve(process.argv[2]),url,flows,output]);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(output,'browser.json'))).length,2);
     const rows=JSON.parse(fs.readFileSync(path.join(folder,'browser.json')));
     assert.equal(rows.length,2);
     assert.deepEqual(rows.map(r=>r.frames.length),[2,3]);

@@ -210,7 +210,8 @@ def create(path, payload):
 
 def main(action, decisions):
     if action == "init":
-        STATE.mkdir(mode=0o700)
+        STATE.mkdir(mode=0o700, exist_ok=True)
+        check_path(STATE)
         create(
             PLAN,
             {

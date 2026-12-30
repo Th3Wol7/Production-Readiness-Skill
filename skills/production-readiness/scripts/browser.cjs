@@ -155,3 +155,16 @@ module.exports.navigation = async function navigation(read, move) {
   await move();
   if (!isDeepStrictEqual(before, await read())) throw Error('Navigation changed business state');
 };
+
+// Standalone mode uses the same journey module as a delivery probe.
+if (require.main===module) {
+  (async()=>{
+    const [launch,url,flows,folder]=process.argv.slice(2);
+    if(!folder||!/^https?:\/\//.test(url))throw Error('Usage: browser launch.cjs URL flows.cjs evidence-directory');
+    fs.mkdirSync(folder,{recursive:true});
+    process.env.READINESS_EVIDENCE=path.resolve(folder);
+    const browser=await require(path.resolve(launch))();
+    try {await module.exports(browser,url,require(path.resolve(flows)));}
+    finally {await browser.close();}
+  })().catch(error=>{console.error(error.message);process.exitCode=1;});
+}

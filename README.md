@@ -2,23 +2,25 @@
 
 # Production Readiness Skill
 
-[Version 15 decision and focus checks](skills/production-readiness/UX.md#rehearse-a-constrained-choice) · [Keyboard evidence](skills/production-readiness/USABILITY.md#visible-keyboard-navigation)
-
-[Version 14 follow-up checks](skills/production-readiness/USABILITY.md#continue-after-saving) · [Review newly discovered obligations](skills/production-readiness/ENGINE.md#new-obligations-after-implementation)
-
-[Version 13 changes and replay results](benchmark/CLARITY.md)
-
 [![Acceptance](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml/badge.svg)](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/workflows/acceptance.yml)
 
-Version 13 requires [display evidence for numeric comparisons](skills/production-readiness/USABILITY.md#verify-what-the-screen-says), checks consecutive keyboard navigation and adds a [rendered wording review](skills/production-readiness/UX.md#write-for-the-person-making-the-decision). Update your oracle and regenerate web evidence before verification.
+**Version 1** combines discovery, verification, deployment checks and independent browser evaluation in one skill. Ask it to review or prepare an application for release. It selects the applicable checks and reports what still needs evidence. For a narrower request, name just the tool you need.
 
-Web studies require a [business state observer](skills/production-readiness/USABILITY.md#observe-intended-effects) per goal and explicit intended saves. Quantitative comparisons can check the runner-up margin before committing. Update older plans and repeat the study. See the [deployed comparison and unintended change study](benchmark/EFFECTS.md).
+[Install](#install) · [Unified workflow and standalone tools](skills/production-readiness/RUN.md) · [Latest release](https://github.com/Th3Wol7/Production-Readiness-Skill/releases/latest)
 
-Web studies now [measure keyboard work and comparison](skills/production-readiness/USABILITY.md#freeze-effort-and-comparison-requirements). Re-run old studies to collect Tab positions. Mark applicable tasks with `"compare": true` before freezing. Check that navigation leaves business records unchanged. See the [keyboard and comparison trial](benchmark/CHOICES.md).
+## Run from a project
 
-Before building a user interface, [compare two paths](skills/production-readiness/UX.md#choose-between-real-alternatives-before-building) using difficult real-world choices. Record the costs, the independent reviewer’s detours and the final decision. Web verification now requires zero failed interactions, ease of at least 5/7 on every goal and three accessibility samples per task. Re-run older web studies and complete the two new review fields. See the [paired design study](benchmark/JUDGMENT.md) for results and limitations.
+Use the installed path to `ready.py`. The first command analyzes the project without running its code. The second runs reviewed checks on a prepared project. The third runs just the source inventory.
 
-Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.
+```sh
+python -B /path/to/production-readiness/scripts/ready.py
+python -B /path/to/production-readiness/scripts/ready.py --run
+python -B /path/to/production-readiness/scripts/ready.py sweep
+```
+
+On first use the skill prepares project-specific expectations and probes. For web releases it verifies the deployed artifact, [visible decisions](skills/production-readiness/UX.md#rehearse-a-constrained-choice), [keyboard navigation](skills/production-readiness/USABILITY.md#visible-keyboard-navigation) and saved results. It keeps independent evidence separate from the builder’s claims.
+
+If an installer compares versions numerically, explicitly reinstall from the current release after backing up any edits. The public release series restarts at `v1`. Historical study names refer to earlier development snapshots.
 
 ## Independent first-use evaluation
 
@@ -65,7 +67,7 @@ For a focused change supply the full nonsecret request as UTF-8 text. Use the sa
 
 A scan reads local implementation signals and returns suggested checks. It does not run the app or declare defects. Freeze the applicable expectations and a reviewed adapter, run against the actual app, and verify the result. The engine independently reads emitted CSV, JSON, text and SQLite fixtures. For other observations it depends on the adapter. See the [curation workflow](CURATION.md) and [acceptance record](benchmark/ENGINE.md).
 
-See the [version 6 coverage and blind benchmarks](benchmark/MATRIX.md), [dependency and impact trials](benchmark/IMPACT.md), [deployment and selection trials](benchmark/DELIVERY.md), [three-application comparison](benchmark/DEPTH.md) and [historical replay](benchmark/HISTORY.md) for results and limitations.
+See the [coverage and blind benchmarks](benchmark/MATRIX.md), [dependency and impact trials](benchmark/IMPACT.md), [deployment and selection trials](benchmark/DELIVERY.md), [three-application comparison](benchmark/DEPTH.md) and [historical replay](benchmark/HISTORY.md) for results and limitations.
 
 ## Install
 
@@ -97,7 +99,7 @@ cd Production-Readiness-Skill
 python install.py /path/to/user/skills
 ```
 
-Alternatively copy the entire `skills/production-readiness` folder into a skill search path. Start a fresh session and ask it to load production-readiness and locate scripts/gate.py. For automatic use add this to your user instructions.
+Alternatively copy the entire `skills/production-readiness` folder into a skill search path. Start a fresh session and ask it to load production-readiness and locate scripts/ready.py. For automatic use add this to your user instructions.
 
 > For application development, fixes, deployment and release reviews, load production-readiness before making changes and follow its evidence requirements before declaring readiness.
 
@@ -170,7 +172,7 @@ The [blind release comparisons](benchmark/BLIND-RELEASE.md) record wins and loss
 
 See the [whole-application trial](benchmark/WHOLE-APPLICATION.md) for the comparison against standing engineering instructions and the limits of that evidence.
 
-See the [version 6 coverage and blind benchmarks](benchmark/MATRIX.md), [dependency and impact trials](benchmark/IMPACT.md), [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
+See the [coverage and blind benchmarks](benchmark/MATRIX.md), [dependency and impact trials](benchmark/IMPACT.md), [deployment trial protocol](benchmark/DISCOVERY.md) and [measured results](benchmark/DEPLOYMENT-RESULTS.md) for clean releases, concealed operator requirements and restart testing.
 
 ## Testing a decision
 

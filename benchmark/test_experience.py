@@ -93,7 +93,16 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
     os.environ["NO_UI"] = "1"
     run("run", *args, ok=False)
     del os.environ["NO_UI"]
-    run("run", *args)
+    def unified(action, code):
+        p = subprocess.run(
+            [sys.executable, "-B", engine.with_name("ready.py"), action],
+            cwd=root, capture_output=True,
+        )
+        assert p.returncode == code, (p.stderr, p.stdout[-500:])
+        return json.loads(p.stdout)["status"]
+
+    assert unified("--run", 2) == "REVIEW"
+    assert unified("--verify", 1) == "BLOCKED"
     run("verify", ok=False)
     review = state / "visual-review.json"
     record = json.loads(review.read_bytes())
@@ -143,6 +152,8 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
     record["findings"]["alternatives"] = "Two distinct paths were compared on mobile"
     review.write_text(json.dumps(record))
     assert run("verify")["upgrade_tested"] is False
+    assert unified("--verify", 0) == "VERIFIED"
     next(state.glob("fresh-*.png")).write_bytes(b"changed")
+    assert unified("--verify", 1) == "BLOCKED"
     run("verify", ok=False)
 print("Live browser gate, missing coverage, review and screenshot integrity passed")

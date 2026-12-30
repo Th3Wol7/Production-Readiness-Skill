@@ -1,11 +1,21 @@
 ---
 name: production-readiness
-description: Use when building, extending, repairing, deploying or assessing an application for real use. Launch and independently evaluate user interfaces, inspect visual quality and accessibility, derive missing lifecycle requirements, test user journeys and operational failures, and enforce evidence before release claims. Skip unrelated questions and isolated edits with no application impact.
+description: Run the unified readiness workflow or an individual check when building, extending, repairing, deploying or assessing an application for real use. Launch and independently evaluate user interfaces, inspect visual quality and accessibility, derive missing lifecycle requirements, test user journeys and operational failures, and enforce evidence before release claims. Skip unrelated questions and isolated edits with no application impact.
 ---
 
 # Production readiness
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
+
+## Start here on every invocation
+
+Use one workflow by default. If asked for just one tool, run only that tool with its native arguments. The [command guide](RUN.md) covers both modes. Resolve READY to this installed skill's scripts/ready.py. Run commands from the project root with Python 3.10 or newer.
+
+1. Start with `python -B READY` for read-only discovery. For a scoped request supply `--task-file` with the sanitized request. Use the existing recorded task on resume. Review the source sweep, consumer gaps, relevant standards, historical experiments, impact and reconciliation together. Narrow the producer set with `--implementation` when consumers share a tree. Never mistake a candidate for a defect.
+2. Own the setup. For a new app contract use `python -B READY --init --task-file request.txt`. Add --delivery for an existing deployment, --web for a browser, and --fresh-only only for a first release. Read discovery.json when generated. Derive missing checks, write real probes and freeze as described below. Reuse existing contracts. Do not create a duplicate gate for the same checks.
+3. Decide whether each not_configured item applies. Add applicable checks to readiness.json and document genuine exclusions in the project review. Supply protected-file checks, identity and contrast fixtures, prior passing outcomes, build command and a study launcher as needed. Inspect all commands before execution. Never run an untrusted project plan. For a read-only request use discovery alone or work in a disposable copy.
+4. Run `python -B READY --run` against the reviewed workflow. On BLOCKED diagnose, fix and repeat. On REVIEW inspect the captures, arrange the independent operator if the launcher has not already done so, then run `python -B READY --verify`. Never regenerate a session just to verify it. Rerun after source edits. Continue through all applicable stages without asking the user to operate the tools.
+5. Use the following sections for the checks that apply. Skip command repetitions already performed by READY for these exact inputs. Report untested, excluded and failed work. Only VERIFIED confirms the declared evidence. Discovery and planning are never release verdicts.
 
 ## Make the hard path easy to see and operate
 
@@ -161,7 +171,7 @@ After implementation rerun discovery, then perform a reverse proof. Start from e
 
 1. Read the request, repository instructions, routes, UI actions, jobs, storage schema, deployment and test configuration. Reconcile what users are promised with what they can actually do. Identify actors, trust boundaries, target environment, data at risk and acceptable downtime. Resolve routine choices using project conventions. Record material assumptions.
 2. Trace each user promise through input, authorization, persistence, visible outcome and recovery. Include negative paths. Convert every applicable obligation to a falsifiable acceptance test. Scale to the app. For a local tool test local boundaries, startup and recovery. Do not invent accounts or infrastructure.
-3. From the app root run `python "<skill directory>/scripts/gate.py" init` once. On resume read the existing .readiness/plan.json and verify prior evidence before changing anything. Keep the target, scope decisions, exclusions with reasons, and a promise-to-check map in a tracked release document outside .readiness. Never put secrets there.
+3. For a separate six-area release contract only, from the app root run `python "<skill directory>/scripts/gate.py" init` once. On resume read the existing .readiness/plan.json and verify prior evidence before changing anything. Keep the target, scope decisions, exclusions with reasons, and a promise-to-check map in a tracked release document outside .readiness. Never put secrets there.
 4. Edit .readiness/plan.json. Keep all six areas. Add checks for distinct obligations with unique stable id, area, concrete expect and argv as a list of strings. Each command must be distinct and pass an existing in-tree probe file as a separate argument. Wrap package commands in a checked script. Example:
    `{"id":"owner-read","area":"access","expect":"Second account receives 403 and no record body","argv":["python","tests/owner_read.py"]}`
    Require nonzero exit on failure, missing configuration, skips or no tests. Use disposable data and output outside the source tree. Inspect commands before running. Never execute untrusted plans or make live changes without authorization.

@@ -1,0 +1,93 @@
+"""Exercise combined and standalone operation through the installed entry point."""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+skill = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else (
+    Path(__file__).resolve().parents[1] / "skills/production-readiness"
+)
+entry = skill / "scripts/ready.py"
+
+
+def call(*args, status=0):
+    p = subprocess.run([sys.executable, "-B", entry, *args], cwd=root, capture_output=True)
+    assert p.returncode == status, (args, p.stderr[-500:], p.stdout[-700:])
+    return p.stdout
+
+
+def put(path, data):
+    path.write_text(json.dumps(data), encoding="utf8")
+
+
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    state = root / ".readiness"
+    (root / "app.py").write_text("def result(): return 42\n")
+    (root / "task.txt").write_text("Check integer results after import")
+    (root / "test_probe.py").write_text(
+        "from app import result\nimport json\nprint(json.dumps({'result':result()}))\n"
+    )
+    (root / "test_build.py").write_text(
+        "from pathlib import Path\nPath('.readiness/built').write_text('done')\n"
+    )
+    config = {
+        "implementation": ["app.py"],
+        "preserve": [["--keep", "app.py", "--exit", "0", "--", sys.executable, "-B", "test_probe.py"]],
+        "release": [sys.executable, "-B", "test_build.py"],
+        "contrasts": [["a.json", "b.json"]],
+        "handoffs": [["left.json", "right.json", "--key", "name"]],
+        "retain": [["previous.json", "current.json"]],
+    }
+    for name in ("a", "b"):
+        put(root / (name + ".json"), {"result": dict(base=1, equivalent=1, changed=2, incomplete=None)})
+    for name in ("left", "right"):
+        put(root / (name + ".json"), [dict(name="shared", n=n) for n in [1, 2]])
+    for name in ("previous", "current"):
+        put(root / (name + ".json"), dict(read=True))
+    put(root / "readiness.json", config)
+    scan = json.loads(call("--task-file", "task.txt"))
+    assert scan["status"] == "DISCOVERY" and not state.exists()
+    assert {"sweep", "scan", "suggest", "impact", "discover"} <= scan.keys()
+    assert json.loads(call("--run", status=1))["status"] == "BLOCKED"
+    assert not state.exists()
+    assert json.loads(call("sweep")) == scan["sweep"]
+    assert json.loads(call("--init", "--task-file", "task.txt"))["status"] == "PLANNING"
+    assert not (state / "built").exists()
+    plan = state / "obligations.json"
+    data = json.loads(plan.read_bytes())
+    for key in data["decisions"]:
+        data["decisions"][key] = {"exclude": "Fixture contains only the integer result function"}
+    data["decisions"]["local.result"] = {"expect": {"result": 42}}
+    put(plan, data)
+    call("freeze", "--driver", "test_probe.py")
+    call("gate", "init")
+    checks = json.loads((state / "plan.json").read_bytes())
+    for row in checks["checks"]:
+        row.update(expect="probe runs", argv=[sys.executable, "-B", "test_probe.py", row["area"]])
+    put(state / "plan.json", checks)
+    call("gate", "freeze")
+    report = json.loads(call("--run"))
+    assert report["status"] == "VERIFIED" and (state / "built").is_file()
+    assert [s["step"] for s in report["steps"]] == [
+        "preserve", "finish run", "gate run", "engine run", "contrasts", "handoffs",
+        "retain", "finish verify", "gate verify", "engine verify"
+    ]
+    (state / "built").unlink()
+    assert json.loads(call("--verify"))["status"] == "VERIFIED"
+    assert not (state / "built").exists()
+    put(root / "current.json", dict(read=False))
+    call("--verify", status=1)
+    assert json.loads(call("--run", status=1))["steps"][-1] == {"step": "retain", "exit": 1}
+    call("--verify", status=1)
+    put(root / "readiness.json", {"releasee": ["bad"]})
+    call("--run", status=1)
+    put(root / "readiness.json", {"preserve": [["--help"]]})
+    call("--run", status=1)
+    put(root / "readiness.json", config)
+    (root / "app.py").write_text("def result(): return 41\n")
+    call("--run", status=1)
+    call("engine", "verify", status=1)
+    call("unknown", status=2)
+print("Unified discovery, two contracts, build, standalone tools and failure controls passed")

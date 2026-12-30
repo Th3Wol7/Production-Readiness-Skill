@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 SOURCE = Path(__file__).resolve().parent / "skills" / "production-readiness"
 FILES = (
     "SKILL.md",
+    "RUN.md",
     "coverage.md",
     "ENGINE.md",
     "knowledge/rules.json",
@@ -24,6 +25,7 @@ FILES = (
     "scripts/usability.py",
     "scripts/usability.cjs",
     "scripts/impact.py",
+    "scripts/ready.py",
     "scripts/engine.py",
     "scripts/catalog.py",
     "scripts/gate.py",
