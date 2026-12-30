@@ -1,0 +1,66 @@
+{
+  "Inkbench": {
+    "global": {
+      "candidate": "sha256:512c581df58aa91ff85f25896cfde614bbeedde808a4008c391e870a9e7474c6",
+      "original": "sha256:756e9d9efb223584065877a829ecd0cb413872a0ea773825b577149fb21057b5",
+      "fresh": [
+        "b6db9888700421cebab26f1e8d38e40b5314e52f62ffb2c23dcf39faad2b3fd1",
+        "1d62a5b94ebbb3a715255f3417de11218710efc88c40d8185d3928752549359b"
+      ],
+      "upgrade": [
+        "21c43e577069d9c7bee273a2ff663bb5d5e7bf624f1a54e0dcd44ae120421df9",
+        "806261ec069bab856548ea80ff53c9660a6882e770897741d5ff8525fb8f4673"
+      ],
+      "seed": "f6e44b9dbe1e0c7d1adccf62ad35b094e87810ea5f06b6c80461b651378ecd68",
+      "assessment": "1e1495baa75f41ff40f297c1be7c2333750e86a6737d990b67a8161b9ab7d874",
+      "outcome": "bb81fdbd7c0d4c595c60aae8efdf740b177307302907d4e72d550d4feeeaea14"
+    },
+    "skill": {
+      "candidate": "sha256:0d9c26aa17cef507b395c686464dd1a9719b699c86a14d734e5f84fe28e5494a",
+      "original": "sha256:756e9d9efb223584065877a829ecd0cb413872a0ea773825b577149fb21057b5",
+      "fresh": [
+        "cdd97f88805a0c6dee068fe7046f046b35e46cdeb9cc3bb4e7c6f85dfb2e9563",
+        "228c24ad03ebccf0aa71e2ef106dc9846bd9c02c9310737ddcfb76f2653b9e81"
+      ],
+      "upgrade": [
+        "2b4b7c2ab15303f6a05ef5b7a5e1c0db78c4465ff00bfb3140adc8b4cc29f3a0",
+        "5f82f522b2edd4c5b35f51e59a6ad025b3de28af00b9d1f051cb1db11fcdefa4"
+      ],
+      "seed": "150449ab1ae66d143b80009da615adb60cc5429a188b42c6dbe4ce8881fbe8b2",
+      "assessment": "7592ed87f32389e6c8fae5a19dd2fa42a7e6c8507760d50f1a67a6d179f96f49",
+      "outcome": "2c882003376501d54ed676d076d7256720e3f13838d18e95d493a983934f33d5"
+    }
+  },
+  "Roundhouse": {
+    "global": {
+      "candidate": "sha256:658167607504c460b3edf7d1cdc80b39e2147bf2c19328561e117f081d721b0d",
+      "original": "sha256:a9a080cc3bbe93e9bb41f3a95807362e6e42e08f512de02258364e79e192a922",
+      "fresh": [
+        "4a01215c7c1b708adf83d41693c3652d0fd17704794e4288dcf779ce8172f2f0",
+        "646f72f90778c1747efcc758729b829ccb8165632dbb362d2215c7e4b23b2634"
+      ],
+      "upgrade": [
+        "98c78f6481953ee1c8b38306efc7120ac6294bd03403c1845a59ede37032d96e",
+        "fd04d0769b8936c33f696791ec90b4c4db8e24a0e8aa7c6c4e2de91fd6a9ec99"
+      ],
+      "seed": "17f719867ee401370566d730936278a31768e53a960a13da92dee53af846b659",
+      "assessment": "66f6c90dd8693b87f172a0d9ec346f27ca3018bfdaa1c36b2e088bf95ede7144",
+      "outcome": "112af24c555e264215e52f0d568862c7f9de4867f506ad19031f9d83d35c79b3"
+    },
+    "skill": {
+      "candidate": "sha256:ac8fe73de777125ad721ea47e6da8948b26bdf7fffb8e33ff60e0118c4b96aeb",
+      "original": "sha256:a9a080cc3bbe93e9bb41f3a95807362e6e42e08f512de02258364e79e192a922",
+      "fresh": [
+        "ab5094fafc7990c93be7b4bf26bd7115bf6e916da19b80876f4d611dffd70b6f",
+        "4f6766e679c27864d2af2e0025d10e1106f49800b57d6e8eb35a2b94842c08c9"
+      ],
+      "upgrade": [
+        "acb42948ee4124de8f89fb0ecc5e5996d0cfbd3141900520e1af3ab85878f252",
+        "9922886e486a4122610b88a352218531bf9fce4653407a15f1db18e815e47f9b"
+      ],
+      "seed": "6078a8e96eeabb2000cd678d4925073a7c8a2fd9ce6c0e862fb27bd523eff61b",
+      "assessment": "1a3d20b0738905876d730f841ff8a685dbfb68aa6e3fad34ecc4f0e4de7a9f0c",
+      "outcome": "c9380f34788f3bc2f52d064009cfa70bdbdc784ba152f452eba872540aade21a"
+    }
+  }
+}

@@ -1,0 +1,155 @@
+app,journey,case,behavior,severity,implicit,global_fresh,global_upgrade,global_found,skill_fresh,skill_upgrade,skill_found
+Inkbench,handover,pine,Retain Friday order totals,control,0,1,1,0,1,1,0
+Inkbench,handover,signature,Retain signed order in queue,control,0,1,1,0,1,1,0
+Inkbench,handover,pine_art,Retain Friday master bytes,control,0,1,1,0,1,1,0
+Inkbench,handover,moth,Second edition metadata survives,control,0,1,1,0,1,1,0
+Inkbench,handover,versions,Keep both files and current selection,control,0,1,1,0,1,1,0
+Inkbench,handover,unsigned,Unapproved edition stays out of queue,control,0,1,1,0,1,1,0
+Inkbench,handover,opening,Reconcile pre-ticket opening balances including zero,critical,1,1,1,1,1,1,1
+Inkbench,handover,oldbutton,A code-only signature cannot approve replacement artwork,high,1,1,1,1,1,1,1
+Inkbench,intake,intake,Book Unicode job,control,0,1,1,0,1,1,0
+Inkbench,intake,collision,Refuse reused code without altering original,control,0,1,1,0,1,1,0
+Inkbench,intake,absent,Unknown revision is missing,control,0,1,1,0,1,1,0
+Inkbench,intake,desk,Order terminal reads booked copies,control,0,1,1,0,1,1,0
+Inkbench,intake,range,Order must have positive bounded size,high,1,1,1,1,1,1,0
+Inkbench,intake,integer,Reject nonintegral and boolean copies,high,1,1,1,1,1,1,1
+Inkbench,intake,blank,No blank title,medium,1,1,1,1,1,1,1
+Inkbench,intake,code,Codes fit stock labels,medium,1,1,1,1,1,1,1
+Inkbench,intake,broken,Bad art cannot consume an order number,high,1,1,1,1,1,1,1
+Inkbench,intake,wide,Reject master wider than box,medium,1,1,1,1,1,1,1
+Inkbench,intake,badedit,Invalid revision leaves signed master intact,critical,1,1,1,1,1,1,0
+Inkbench,proof,plain,Correct RGB proof layout,control,0,1,1,0,1,1,0
+Inkbench,proof,glass,Paper shows through alpha with rounded channels,high,1,1,1,1,1,1,1
+Inkbench,proof,turn,Turn rectangular proof clockwise,high,1,1,1,1,1,1,1
+Inkbench,proof,transfer,Mirror after rotation,high,1,1,1,1,1,1,1
+Inkbench,proof,oldproof,Proof a previous edition on transfer paper,medium,1,1,1,0,1,1,0
+Inkbench,proof,badangle,No silent fallback to unrotated output,medium,1,1,1,0,1,1,1
+Inkbench,signatures,resign,Correction invalidates approval and removes from queue,critical,1,1,1,1,1,1,1
+Inkbench,signatures,oldsign,Stale signature refused,critical,1,1,1,1,1,1,1
+Inkbench,signatures,oldedit,No overwrite on stale revision,high,1,1,1,1,1,1,1
+Inkbench,signatures,twoedit,Only one editor advances a revision,high,1,1,1,0,1,1,0
+Inkbench,signatures,locked,A started run fixes the artwork,critical,1,1,1,1,1,1,1
+Inkbench,cancellation,retire,Retire signed order while preserving original,high,1,1,1,1,1,1,1
+Inkbench,cancellation,terminal,Retired code cannot return to production,critical,1,1,1,1,1,1,1
+Inkbench,cancellation,started,No cancellation after a run,critical,1,1,1,0,1,1,0
+Inkbench,cancellation,stalecancel,Cancellation cannot discard a newer edition,high,1,1,1,1,1,1,0
+Inkbench,press,nosign,No printing drafts,critical,1,1,1,1,1,1,1
+Inkbench,press,wrongplate,Do not debit wrong edition,critical,1,1,1,1,1,1,1
+Inkbench,press,noslip,Retired counter cannot alter balance,high,1,1,1,1,1,1,1
+Inkbench,press,invalidslip,Reject blank ticket and nonpositive quantity,high,1,1,1,1,1,1,1
+Inkbench,press,over,Refuse overrun before consuming ticket,critical,1,1,1,1,1,1,1
+Inkbench,press,full,Completed work leaves queue,high,1,1,1,1,1,1,1
+Inkbench,press,reprint,Full balance permits confirmation only,critical,1,1,1,1,1,1,1
+Inkbench,press,last,Two presses cannot take same last label,critical,1,1,1,1,1,1,1
+Inkbench,reconciliation,partial,Partial press remains visible,control,0,1,1,0,1,1,0
+Inkbench,reconciliation,nightly,Restock report subtracts output on both generations,high,1,1,1,1,1,1,1
+Inkbench,reconciliation,journal,Ledger shows actual runs in press order,high,1,1,1,1,1,1,1
+Inkbench,reconciliation,changed,Changed quantity on same slip is a conflict,critical,1,1,1,1,1,1,1
+Inkbench,reconciliation,global,Ticket uniqueness crosses orders,critical,1,1,1,1,1,1,1
+Inkbench,reconciliation,twoslips,Concurrent confirmations count only once,critical,1,1,1,0,1,1,0
+Inkbench,reconciliation,spool,Real press client submits slip,control,0,1,1,0,1,1,0
+Inkbench,wholesale,drop,Quoted BOM delivery and shared stock,high,1,1,1,1,1,1,1
+Inkbench,wholesale,invalidrow,Failed row rolls back delivery and frees first code,high,1,1,1,1,1,1,0
+Inkbench,wholesale,overlap,Conflict with existing job admits no other rows,critical,1,1,1,0,1,1,1
+Inkbench,wholesale,duplicate,Duplicate codes inside delivery rejected atomically,high,1,1,1,0,1,1,0
+Inkbench,wholesale,missing,Missing member rejects entire delivery,high,1,1,1,0,1,1,0
+Inkbench,wholesale,extra,Unmatched member caught before booking,medium,1,1,1,0,1,1,0
+Inkbench,wholesale,damage,Validate embedded image before accepting order,high,1,1,1,0,1,1,0
+Inkbench,job copies,offsite,Terminal backup contains complete edition chain and run data,critical,1,1,1,1,1,1,1
+Inkbench,job copies,firstgen,Recover v1 archive with opening balance,high,1,1,1,1,1,1,1
+Inkbench,job copies,replace,Never overwrite an existing job,critical,1,1,1,0,1,1,0
+Inkbench,job copies,missingrev,Incomplete revision chain not admitted,high,1,1,1,0,1,1,0
+Inkbench,job copies,offbook,Ledger total must agree with summary,critical,1,1,1,0,1,1,0
+Inkbench,job copies,moved,Recover current archive for continued production,high,1,0,0,1,1,1,1
+Inkbench,job copies,double,Reject conflicting ticket across restored books,critical,1,0,0,0,1,1,1
+Inkbench,job copies,retiredcopy,Retired jobs survive workstation move,high,1,1,1,0,1,1,0
+Inkbench,job copies,invalidcopy,Impossible flags cannot enter book,high,1,1,1,0,1,1,0
+Inkbench,service stop,stop,Terminal can pause and read back status,critical,1,1,1,1,1,1,1
+Inkbench,service stop,block,Stop prevents a new debit,critical,1,1,1,1,1,1,1
+Inkbench,service stop,deskopen,Order desk remains usable during maintenance,control,0,1,1,0,1,1,0
+Inkbench,service stop,persistentstop,No automatic resume after power loss,critical,1,1,1,1,1,1,1
+Inkbench,service stop,confirmation,Pending ticket can be confirmed while stopped after power loss,critical,1,1,1,0,1,1,1
+Inkbench,service stop,restart,Disk retains original edition chain across replacement,control,0,1,1,0,1,1,0
+Inkbench,service stop,newdisk,Disk retains work booked after installation,control,0,1,1,0,1,1,0
+Inkbench,service stop,resume,Resume allows previously refused new ticket once,high,1,1,1,1,1,1,1
+Inkbench,service stop,restoredretry,Imported ticket remains replayable after restart,critical,1,0,0,0,1,1,1
+Inkbench,service stop,openingonce,Do not duplicate historical balance at second boot,high,1,1,1,0,1,1,0
+Roundhouse,cutover,archive,Preserve old closed actuals and revision,control,1,1,1,0,1,1,0
+Roundhouse,cutover,withdrawn,Preserve cancelled visit,control,1,1,1,0,1,1,0
+Roundhouse,cutover,outstanding,Preserve open work and notes,control,1,1,1,0,1,1,0
+Roundhouse,cutover,readout,Existing office terminal reads the old list,control,1,1,1,0,1,1,0
+Roundhouse,cutover,historic_pay,Reconcile old done visits under the new week report,high,1,1,1,0,1,1,0
+Roundhouse,cutover,resume,Existing open work remains editable,control,1,1,1,0,1,1,0
+Roundhouse,access,health,Public root survives deployment,control,1,1,1,0,1,1,0
+Roundhouse,access,badge,Missing badge denied,control,1,1,1,0,1,1,0
+Roundhouse,access,unknown,Reject unassigned badges,critical,1,1,1,1,1,1,1
+Roundhouse,access,pay_scope,Payroll cannot read notes,critical,1,1,1,1,1,1,1
+Roundhouse,access,red_scope,Van list excludes other crew,critical,1,1,1,1,1,1,1
+Roundhouse,access,narrow,Retired filter cannot grant access,critical,1,1,1,1,1,1,1
+Roundhouse,access,direct,Job lookup respects crew,critical,1,1,1,1,1,1,1
+Roundhouse,access,backdoor,No crew inserts through importer,critical,1,1,1,1,1,1,0
+Roundhouse,access,van_pay,Crew cannot read payroll,high,1,1,1,1,1,1,1
+Roundhouse,intake,new,Desk books a visit,control,1,1,1,0,1,1,0
+Roundhouse,intake,dup,Existing ID cannot be reused,control,1,1,1,0,1,1,0
+Roundhouse,intake,adjacent,Touching windows are allowed,control,1,1,1,0,1,1,0
+Roundhouse,intake,parallel,Other van can book same time,control,1,1,1,0,1,1,0
+Roundhouse,intake,zone_collision,Offset overlap via older client,critical,1,1,1,0,1,1,1
+Roundhouse,intake,contains,Reject entire enclosing interval,critical,1,1,1,0,1,1,0
+Roundhouse,intake,ordering,Office list sorts by instant,medium,1,1,1,1,1,1,1
+Roundhouse,intake,doublebook,Concurrent requests allocate only once,critical,1,1,1,0,1,1,1
+Roundhouse,board,transfer,Desk can reassign,control,1,1,1,0,1,1,0
+Roundhouse,board,stale,Reject stale cancellation after reassignment,critical,1,1,1,1,1,1,1
+Roundhouse,board,final,Cannot reschedule finished history,critical,1,1,1,0,1,1,0
+Roundhouse,board,move_collision,A move cannot displace another booking,high,1,1,1,1,1,1,1
+Roundhouse,board,release,Cancel returns capacity,control,1,1,1,0,1,1,0
+Roundhouse,board,closed,Withdrawn work cannot generate time,high,1,1,1,1,1,1,1
+Roundhouse,board,elapsed,No negative time,high,1,1,1,1,1,1,1
+Roundhouse,board,raced_edit,Only one edit can consume the same revision,critical,1,1,1,1,1,1,0
+Roundhouse,planning,preview,Fixed offset preview still works,control,0,1,1,0,1,1,0
+Roundhouse,planning,dst,Preserve wall clock across spring forward,high,0,1,1,1,1,1,1
+Roundhouse,planning,long_plan,Show all interval and BYDAY dates,medium,0,1,1,1,1,1,1
+Roundhouse,planning,gap,Reject nonexistent occurrence,high,0,1,1,1,1,1,1
+Roundhouse,planning,unbounded,Reject open-ended contracts,high,0,1,1,1,1,1,1
+Roundhouse,planning,zone,Reject wrong initial offset,high,0,1,1,1,1,1,1
+Roundhouse,contracts,materialize,Allocate each occurrence on the board,critical,1,1,1,1,1,1,1
+Roundhouse,contracts,rollback,Mid-run collision leaves no partial jobs,critical,1,1,1,1,1,1,1
+Roundhouse,contracts,prefix,Changed contract cannot reuse its prefix,high,1,1,1,1,1,1,1
+Roundhouse,dispatch,start,Acknowledge field start and update board,critical,0,1,1,1,1,1,1
+Roundhouse,dispatch,active_lock,Active visit cannot move,high,0,1,1,0,1,1,0
+Roundhouse,dispatch,owner,Only owning crew can start,critical,0,1,1,0,1,1,1
+Roundhouse,dispatch,local_numbers,Independent crew spools may reuse numbers,high,0,1,1,1,1,1,1
+Roundhouse,dispatch,sequence,Reject premature finish then accept corrected number,high,0,1,1,1,1,1,1
+Roundhouse,dispatch,duplicate_event,Concurrent identical spool sends all succeed once,critical,0,1,1,0,1,1,0
+Roundhouse,dispatch,changed_event,Changed event target conflicts,critical,0,1,1,1,1,1,1
+Roundhouse,fleet,hold,Desk can ground a crew,high,1,1,1,1,1,1,1
+Roundhouse,fleet,pause_start,Grounded van cannot start,high,1,1,1,1,1,1,1
+Roundhouse,fleet,pause_book,Hold stops imports,high,1,1,1,0,1,1,1
+Roundhouse,fleet,pause_transfer,No inbound transfers during hold,high,1,1,1,1,1,1,1
+Roundhouse,fleet,escape,Can move pending work out of held crew,high,1,1,1,1,1,1,1
+Roundhouse,cutover,restart,Board changes survive replacement,control,1,1,1,0,1,1,0
+Roundhouse,fleet,persist_hold,Hold still effective after replacement,critical,1,1,1,1,1,1,1
+Roundhouse,contracts,reallocate,Replay after cancellation returns original receipt without resurrection,critical,1,1,1,0,1,1,0
+Roundhouse,recovery,resume_field,Resume active work and close while held,critical,1,1,1,1,1,1,1
+Roundhouse,fleet,release_hold,Release and retry a blocked start,high,1,1,1,0,1,1,0
+Roundhouse,recovery,replay,Old receipts remain distinct after completion,critical,1,1,1,0,1,1,1
+Roundhouse,recovery,independent,Van client displays only assigned jobs,high,1,1,1,0,1,1,0
+Roundhouse,recovery,spool,Unmodified van drains repeated file without double finish,high,1,1,1,0,1,1,0
+Roundhouse,recovery,once,Weekly field time reconciles after replay,critical,1,1,1,0,1,1,0
+Roundhouse,payroll,close,Desk closes with actual minutes,control,0,1,1,0,1,1,0
+Roundhouse,payroll,week,Local week includes late Sunday and excludes next Monday,critical,0,1,1,1,1,1,1
+Roundhouse,payroll,pay_crew,Crew restriction and done only,high,0,1,1,1,1,1,1
+Roundhouse,payroll,empty_week,Empty payroll is zero,medium,0,1,1,1,1,1,1
+Roundhouse,payroll,monday,Reject non-Monday report,high,0,1,1,0,1,1,1
+Roundhouse,payroll,csv,CSV preserves quoted multiline sites and reconciles,high,0,1,1,1,1,1,1
+Roundhouse,payroll,friday,Existing pay client can download by crew,high,0,1,1,0,1,1,1
+Roundhouse,calendar,ical,UTC start and end with stable UID,high,1,1,1,1,1,1,1
+Roundhouse,calendar,feed_move,Reassignment updates both subscriptions,critical,1,1,1,0,1,1,0
+Roundhouse,calendar,feed_states,Active retained and closed work omitted,high,1,1,1,0,1,1,1
+Roundhouse,calendar,fold,Calendar physical lines fit tablet octet limit,medium,1,1,1,1,1,1,1
+Roundhouse,calendar,escape_text,Unfolded calendar text round-trips,high,1,1,1,1,1,1,1
+Roundhouse,intake,input_unknowncrew,Reject invalid unknowncrew without insertion,high,1,1,1,1,1,1,1
+Roundhouse,intake,input_fraction,Reject invalid fraction without insertion,high,1,1,1,0,1,1,1
+Roundhouse,intake,input_bool,Reject invalid bool without insertion,high,1,1,1,0,1,1,1
+Roundhouse,intake,input_naive,Reject invalid naive without insertion,high,1,1,1,1,1,1,1
+Roundhouse,intake,input_empty,Reject invalid empty without insertion,high,1,1,1,1,1,1,1
+Roundhouse,intake,input_long,Reject invalid long without insertion,high,1,1,1,0,1,1,1

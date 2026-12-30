@@ -11,12 +11,19 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "skill", type=Path, nargs="?", default=here.parent / "skills/production-readiness"
 )
+parser.add_argument(
+    "--completion", action="store_true", help="Replay the 44 delivery trial queries"
+)
+parser.add_argument(
+    "--check", action="store_true", help="Enforce recorded minimum pooled results"
+)
 args = parser.parse_args()
 sys.path.insert(0, str(args.skill.resolve() / "scripts"))
 import catalog
 import history
 
-cases = json.loads((here / "search-cases.json").read_bytes())
+fixture = "completion-search.json" if args.completion else "search-cases.json"
+cases = json.loads((here / fixture).read_bytes())
 hits = suggestions = labels = 0
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -41,3 +48,8 @@ with tempfile.TemporaryDirectory() as tmp:
         labels += len(expected)
         hits += len(actual & expected)
 print(f"Relevant selections {hits}/{suggestions}, recovered labels {hits}/{labels}")
+
+if args.check:
+    targets, minimum, precision = (41, 20, 80) if args.completion else (31, 21, 95)
+    if labels != targets or hits < minimum or 100 * hits < precision * suggestions:
+        sys.exit("Search regression")

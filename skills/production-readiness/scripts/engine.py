@@ -1,16 +1,18 @@
 """Adjudicate versioned engineering obligations using explicit, reviewed observations."""
+
 import argparse
 import csv
 import json
-from pathlib import Path
 import re
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 import catalog
+import delivery
 import history
 import impact
 from gate import STATE, check_path, create, digest, snapshot, unique_keys
@@ -38,10 +40,15 @@ def parse(raw):
 
 
 def read_artifact(folder, name, expected):
-    insist(re.fullmatch(r"[a-zA-Z0-9_-]+\.(json|txt|csv|sqlite)", name), "Invalid artifact name")
+    insist(
+        re.fullmatch(r"[a-zA-Z0-9_-]+\.(json|txt|csv|sqlite)", name),
+        "Invalid artifact name",
+    )
     path = folder / name
     check_path(path)
-    insist(path.is_file() and path.stat().st_size <= 16_000_000, "Invalid artifact size")
+    insist(
+        path.is_file() and path.stat().st_size <= 16_000_000, "Invalid artifact size"
+    )
     if path.suffix == ".json":
         return parse(path.read_bytes())
     if path.suffix == ".csv":
@@ -53,8 +60,11 @@ def read_artifact(folder, name, expected):
     db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
     try:
         db.execute("PRAGMA trusted_schema=OFF")
-        insist(db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
-                and db.execute("PRAGMA foreign_key_check").fetchone() is None, "Database consistency")
+        insist(
+            db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+            and db.execute("PRAGMA foreign_key_check").fetchone() is None,
+            "Database consistency",
+        )
         data = {}
         for table in expected:
             insist(re.fullmatch(r"[a-zA-Z_]\w*", table), "Invalid table")
@@ -68,7 +78,9 @@ def read_artifact(folder, name, expected):
 
 def request(path):
     check_path(path)
-    insist(path.is_file() and path.stat().st_size <= 65536, "Use a short requirement file")
+    insist(
+        path.is_file() and path.stat().st_size <= 65536, "Use a short requirement file"
+    )
     raw = path.read_bytes()
     text = raw.decode("utf-8-sig")
     insist(text.strip(), "Empty requirements")
@@ -76,60 +88,113 @@ def request(path):
 
 
 def prepare(plan, rules):
-    insist(set(plan) - {"request"} == {"added", "decisions", "catalog"} and isinstance(plan["added"], list)
-            and all(k in catalog.MATCH for k in plan["added"]), "Invalid scope")
-    insist(plan["catalog"] == digest(catalog.PACK.read_bytes()), "Catalog changed. Review again")
+    insist(
+        set(plan)
+        - (
+            {"request", "journeys", "discovery", "outside"}
+            if delivery.DISCOVERY.exists()
+            else {"request"}
+        )
+        == {"added", "decisions", "catalog"}
+        and isinstance(plan["added"], list)
+        and all(k in catalog.MATCH for k in plan["added"]),
+        "Invalid scope",
+    )
+    insist(
+        plan["catalog"] == digest(catalog.PACK.read_bytes()),
+        "Catalog changed. Review again",
+    )
     task = None
     if "request" in plan:
         task, record = request(Path(plan["request"]["path"]))
         insist(record == plan["request"], "Task changed. Review again")
     needed = set(catalog.scoped(Path.cwd(), plan["added"], rules, task))
     decisions = plan["decisions"]
-    insist(isinstance(decisions, dict) and needed <= decisions.keys(), "Missing or new obligations")
+    insist(
+        isinstance(decisions, dict) and needed <= decisions.keys(),
+        "Missing or new obligations",
+    )
     expected = {}
     for key, decision in decisions.items():
-        insist(key in rules or re.fullmatch(r"local\.[a-z0-9.-]+", key), "Unknown obligation")
+        insist(
+            key in rules or re.fullmatch(r"local\.[a-z0-9.-]+", key),
+            "Unknown obligation",
+        )
         insist(isinstance(decision, dict), "Malformed decision")
         if set(decision) == {"exclude"}:
             reason = decision["exclude"]
-            insist(key in rules and isinstance(reason, str) and len(reason.strip()) >= 12,
-                    "Explain each exclusion")
+            insist(
+                key in rules and isinstance(reason, str) and len(reason.strip()) >= 12,
+                "Explain each exclusion",
+            )
             continue
-        insist(set(decision) == {"expect"} and isinstance(decision["expect"], dict)
-                and decision["expect"], "Resolve pending obligations")
+        insist(
+            set(decision) == {"expect"}
+            and isinstance(decision["expect"], dict)
+            and decision["expect"],
+            "Resolve pending obligations",
+        )
         for case, value in decision["expect"].items():
-            insist(case.strip() and case not in expected, "Use unique observation names")
+            insist(
+                case.strip() and case not in expected, "Use unique observation names"
+            )
             expected[case] = (key, value)
     insist(expected, "No positive obligations")
+    if delivery.DISCOVERY.exists():
+        delivery.validate(plan, expected, parse)
     return expected
 
 
 def observe(driver, expected):
     with tempfile.TemporaryDirectory() as temp, tempfile.TemporaryFile() as output:
         folder = Path(temp).resolve()
-        result = subprocess.run([sys.executable, "-B", driver, str(folder)],
-                                stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.DEVNULL,
-                                timeout=180)
-        insist(result.returncode == 0 and output.tell() <= 1_000_000, "Adapter failed or output too large")
+        result = subprocess.run(
+            [sys.executable, "-B", driver, str(folder)],
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.DEVNULL,
+            timeout=180,
+        )
+        insist(
+            result.returncode == 0 and output.tell() <= 1_000_000,
+            "Adapter failed or output too large",
+        )
         output.seek(0)
         data = parse(output.read())
-        insist(isinstance(data, dict) and set(data) == {k for k in expected if not k.startswith("@")},
-                "Unexpected or missing observations")
-        failures = set()
-        for case, (key, value) in expected.items():
-            try:
-                actual = read_artifact(folder, case[1:], value) if case.startswith("@") else data[case]
-                if canonical(value) != canonical(actual):
-                    failures.add(key)
-            except (OSError, ValueError, sqlite3.Error, csv.Error, TypeError):
-                failures.add(key)
-        return sorted(failures)
+        return sorted({expected[c][0] for c in compare(folder, expected, data)})
+
+
+def compare(folder, expected, data):
+    insist(
+        isinstance(data, dict)
+        and set(data) == {k for k in expected if not k.startswith("@")},
+        "Unexpected or missing observations",
+    )
+    failures = set()
+    for case, (key, value) in expected.items():
+        try:
+            actual = (
+                read_artifact(folder, case[1:], value)
+                if case.startswith("@")
+                else data[case]
+            )
+            if canonical(value) != canonical(actual):
+                failures.add(case)
+        except (OSError, ValueError, sqlite3.Error, csv.Error, TypeError):
+            failures.add(case)
+    return sorted(failures)
 
 
 def adapter(name):
     path = Path(name)
-    insist(not path.is_absolute() and path.suffix == ".py" and ".." not in path.parts
-            and path.parts[0] != STATE.name and path.is_file(), "Use an in-project Python probe")
+    insist(
+        not path.is_absolute()
+        and path.suffix == ".py"
+        and ".." not in path.parts
+        and path.parts[0] != STATE.name
+        and path.is_file(),
+        "Use an in-project Python probe",
+    )
     for part in [path, *path.parents]:
         check_path(part)
     return {"path": path.as_posix(), "digest": digest(path.read_bytes())}
@@ -137,12 +202,33 @@ def adapter(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("impact", "lookup", "suggest", "catalog", "scan", "init", "freeze", "run", "verify"))
-    parser.add_argument("--add", action="append", choices=sorted(catalog.MATCH), default=[])
+    parser.add_argument(
+        "action",
+        choices=(
+            "impact",
+            "lookup",
+            "suggest",
+            "catalog",
+            "scan",
+            "init",
+            "freeze",
+            "run",
+            "verify",
+        ),
+    )
+    parser.add_argument(
+        "--add", action="append", choices=sorted(catalog.MATCH), default=[]
+    )
     parser.add_argument("--terms")
     parser.add_argument("--task-file", type=Path)
     parser.add_argument("--driver", type=Path)
+    parser.add_argument("--delivery", action="store_true")
+    parser.add_argument("--launcher", type=Path)
     args = parser.parse_args()
+    if args.delivery and (args.action not in ("scan", "init") or not args.task_file):
+        parser.error("Delivery requires scan/init and --task-file")
+    if args.launcher and args.action not in ("freeze", "run"):
+        parser.error("Use --launcher for freeze and run")
     action = args.action
     if action == "impact":
         if not args.task_file or args.add or args.driver or args.terms:
@@ -150,7 +236,9 @@ def main():
         return impact.analyze(Path.cwd(), request(args.task_file)[0])[0]
     if args.task_file and action not in ("scan", "init"):
         parser.error("--task-file is for scan and init")
-    if bool(args.driver) != (action in ("freeze", "run")) or (args.add and action not in ("init", "scan")):
+    if bool(args.driver) != (action in ("freeze", "run")) or (
+        args.add and action not in ("init", "scan")
+    ):
         parser.error("Use --driver for freeze/run and --add only for scan/init")
     if action in ("lookup", "suggest"):
         evidence = None
@@ -170,14 +258,38 @@ def main():
         if task:
             for row in rows:
                 refs = row["evidence"]
-                row["priority"] = ("requested" if "explicit" in refs or refs[0].startswith("task: ")
-                                   else "existing")
+                row["priority"] = (
+                    "requested"
+                    if "explicit" in refs or refs[0].startswith("task: ")
+                    else "existing"
+                )
+        extra = {}
+        if args.delivery:
+            inventory = delivery.inventory(task, rows)
+            if action == "scan":
+                return inventory
         if action == "init":
             STATE.mkdir(exist_ok=True)
             check_path(STATE)
-            create(PLAN, {**({"request": record} if record else {}), "catalog": digest(catalog.PACK.read_bytes()), "added": args.add,
-                          "decisions": {r["id"]: {} for r in rows}})
-        return rows
+            if args.delivery:
+                insist(not PLAN.exists(), "Existing plan")
+                create(delivery.DISCOVERY, inventory)
+                extra = {
+                    "journeys": {},
+                    "outside": {},
+                    "discovery": digest(delivery.DISCOVERY.read_bytes()),
+                }
+            create(
+                PLAN,
+                {
+                    **extra,
+                    **({"request": record} if record else {}),
+                    "catalog": digest(catalog.PACK.read_bytes()),
+                    "added": args.add,
+                    "decisions": {r["id"]: {} for r in rows},
+                },
+            )
+        return inventory if args.delivery else rows
     check_path(STATE)
     marker = STATE / "checking-obligations"
     marker.mkdir()
@@ -191,37 +303,111 @@ def main():
         raw = PLAN.read_bytes()
         plan = parse(raw)
         expected = prepare(plan, rules)
+        live = "discovery" in plan
+        if action in ("freeze", "run"):
+            insist(bool(args.launcher) == live, "Supply --launcher only for delivery")
         if action == "freeze":
-            create(LOCK, {"plan": digest(raw), "driver": adapter(args.driver)})
+            extra = {"launcher": delivery.launcher(args.launcher)} if live else {}
+            create(LOCK, {**extra, "plan": digest(raw), "driver": adapter(args.driver)})
             return {"frozen": len(expected)}
         lock = parse(LOCK.read_bytes())
         driver = lock["driver"]["path"]
-        insist(lock == {"plan":digest(raw), "driver":adapter(driver)}, "Changed plan or adapter")
+        path = Path(lock["launcher"]["path"]) if live else None
+        extra = {"launcher": delivery.launcher(path)} if live else {}
+        if args.launcher:
+            insist(
+                delivery.launcher(args.launcher) == extra["launcher"],
+                "Confirm frozen launcher",
+            )
+        insist(
+            lock == {**extra, "plan": digest(raw), "driver": adapter(driver)},
+            "Changed plan or adapter",
+        )
         if action == "run":
             insist(args.driver.as_posix() == driver, "Confirm frozen probe")
+
         def context():
             scripts = Path(__file__).resolve().parent
-            return {"task": request(Path(plan["request"]["path"]))[1] if "request" in plan else None,
-                    "source": snapshot(), "root": str(Path.cwd().resolve()),
-                    "interpreter": sys.executable, "version": sys.version,
-                    "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK, history.INDEX, history.CARDS, history.FAILURES,
-                               *(scripts / x for x in ("engine.py","catalog.py","impact.py","history.py","gate.py","handoffs.py","discover.py")))]}
+            return {
+                "task": request(Path(plan["request"]["path"]))[1]
+                if "request" in plan
+                else None,
+                "source": snapshot(),
+                "root": str(Path.cwd().resolve()),
+                "interpreter": sys.executable,
+                "version": sys.version,
+                "inputs": [
+                    digest(p.read_bytes())
+                    for p in (
+                        PLAN,
+                        LOCK,
+                        catalog.PACK,
+                        history.INDEX,
+                        history.CARDS,
+                        history.FAILURES,
+                        history.VOCAB,
+                        *([delivery.DISCOVERY, path] if live else []),
+                        *(
+                            scripts / x
+                            for x in (
+                                "engine.py",
+                                "delivery.py",
+                                "catalog.py",
+                                "impact.py",
+                                "history.py",
+                                "gate.py",
+                                "handoffs.py",
+                                "discover.py",
+                            )
+                        ),
+                    )
+                ],
+            }
+
         before = context()
         if action == "run":
-            failed = observe(driver, expected)
+            details = {}
+            if live:
+                details = delivery.deploy(
+                    path, driver, expected, plan["journeys"], read_artifact, compare
+                )
+                failed = sorted(
+                    {
+                        expected[c][0]
+                        for cases in details["missed"].values()
+                        for c in cases
+                    }
+                )
+            else:
+                failed = observe(driver, expected)
             insist(before == context(), "Inputs changed during execution")
-            create(REPORT, {"context": before, "failed": failed, "finished": time.time()})
+            create(
+                REPORT,
+                {
+                    "context": before,
+                    "details": details,
+                    "failed": failed,
+                    "finished": time.time(),
+                },
+            )
             SEAL.write_text(digest(REPORT.read_bytes()), encoding="ascii")
         data = REPORT.read_bytes()
         insist(digest(data) == SEAL.read_text(encoding="ascii"), "Changed results")
         result = parse(data)
-        insist(result["context"] == before and 0 <= time.time() - result["finished"] <= 86400,
-                "Stale evidence")
+        insist(
+            result["context"] == before
+            and 0 <= time.time() - result["finished"] <= 86400,
+            "Stale evidence",
+        )
         if result["failed"]:
-            print(json.dumps({"failed":result["failed"]}))
+            print(json.dumps({**result["details"], "failed": result["failed"]}))
             raise SystemExit(1)
-        return {"verified_observations":len(expected), "covered":len({k for k,v in expected.values()}),
-                "excluded":sum("exclude" in c for c in plan["decisions"].values())}
+        return {
+            **result["details"],
+            "verified_observations": len(expected),
+            "covered": len({k for k, v in expected.values()}),
+            "excluded": sum("exclude" in c for c in plan["decisions"].values()),
+        }
     finally:
         marker.rmdir()
 
@@ -229,8 +415,18 @@ def main():
 if __name__ == "__main__":
     try:
         print(json.dumps(main(), ensure_ascii=True))
-    except Invalid as error:
+    except (Invalid, ValueError) as error:
         sys.exit(f"UNVERIFIED: {error}")
-    except (OSError, KeyError, TypeError, AttributeError, ValueError, RecursionError,
-            subprocess.TimeoutExpired):
-        sys.exit("UNVERIFIED: check plan coverage, adapter, artifacts, frozen inputs and evidence age")
+    except (
+        OSError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        ValueError,
+        RecursionError,
+        subprocess.CalledProcessError,
+        subprocess.TimeoutExpired,
+    ):
+        sys.exit(
+            "UNVERIFIED: check plan coverage, adapter, artifacts, frozen inputs and evidence age"
+        )

@@ -30,6 +30,9 @@ jobs:
       - run: python install.py .test-skills
       - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py
       - run: python -B benchmark/test_engine.py .test-skills/production-readiness
+      - run: python -B benchmark/test_delivery.py .test-skills/production-readiness
+      - run: python -B benchmark/test_live_delivery.py .test-skills/production-readiness
+      - run: python -B benchmark/replay_search.py .test-skills/production-readiness --completion --check
       - run: python -B benchmark/test_catalog.py
       - run: python -B benchmark/test_history.py
       - run: python -B benchmark/test_scope.py .test-skills/production-readiness

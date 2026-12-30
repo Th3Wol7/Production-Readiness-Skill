@@ -6,6 +6,12 @@
 
 Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.
 
+## Verify a deployment
+
+Run `python -B /path/to/production-readiness/scripts/engine.py init --delivery --task-file request.txt` before repairs. Map user promises to observations of success, rejection, downstream effects, recovery and existing behavior. Review the inferred paths and [historical vocabulary](skills/production-readiness/knowledge/vocabulary.json). Supply a trusted launcher and a probe for the target environment. [Delivery mode](skills/production-readiness/ENGINE.md#delivery-mode) checks the same candidate on a clean start and over populated older state. It reports incomplete journeys and mismatches by phase. A passing result covers the mapped observations only.
+
+Run `python -B benchmark/test_live_delivery.py` from this checkout for a self-contained [working example](benchmark/test_live_delivery.py) with a real HTTP server, a database upgrade, a stale edit, process replacement and a follow-up read. See [the paired deployment results](benchmark/COMPLETION.md).
+
 ## Independent verification
 
 The [engine](skills/production-readiness/ENGINE.md) checks selected obligations against observed results. Its offline knowledge base has four layers.

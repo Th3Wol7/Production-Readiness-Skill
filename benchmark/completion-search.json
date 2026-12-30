@@ -1,0 +1,347 @@
+[
+  {
+    "query": "Can the nightly importer eat the last sale when the till exports a file with no line break at the end?",
+    "code": "import sys\ndef ingest(source):\n    for line in source:\n        if line.endswith(\"\\n\"):\n            save_sale(line.strip())\n    print(\"Done\")\ningest(sys.stdin)",
+    "relevant": [
+      "cli.eof"
+    ],
+    "reason": "The reader only saves terminated records."
+  },
+  {
+    "query": "The installer works in the lab but breaks for staff with a space in their surname. How would you reproduce it?",
+    "code": "import subprocess\ndef preview(home, ticket):\n    app = home / \"Print Tools\" / \"proof.exe\"\n    pdf = home / (ticket + \".pdf\")\n    log.info(\"Preparing proof\")\n    return subprocess.run(f\"{app} {pdf}\".split(), check=True)",
+    "relevant": [
+      "cli.spaces"
+    ],
+    "reason": "Whitespace splitting changes both the executable name and the document argument."
+  },
+  {
+    "query": "Is the download length still right for a receipt with a rocket emoji?",
+    "code": "function receipt(res, name) {\n  const text = name.trim() + \"\\r\\n\";\n  res.setHeader(\"Content-Type\", \"text/plain\");\n  res.setHeader(\"Content-Length\", text.length);\n  res.end(text);\n}",
+    "relevant": [
+      "http.byte-count"
+    ],
+    "reason": "The declared length counts JavaScript string units while the server sends UTF-8."
+  },
+  {
+    "query": "Can a bad address bounce our link checker back and forth forever?",
+    "code": "async function inspect(url) {\n  const r = await fetch(url, {redirect: \"manual\"});\n  stats.add(r.status);\n  if (r.status === 302)\n    return inspect(new URL(r.headers.get(\"location\"), url));\n  return r.status;\n}",
+    "relevant": [
+      "http.loop"
+    ],
+    "reason": "Following each location recursively has no cycle bound."
+  },
+  {
+    "query": "The vendor returns 307 after we send a scan. Does the second site get a blank attachment?",
+    "code": "async def send(client, scan):\n    with scan.open(\"rb\") as body:\n        response = await client.post(url, content=body.read(), follow_redirects=True)\n        log.info(response.status_code)\n        return response.is_success",
+    "relevant": [
+      "http.replay"
+    ],
+    "reason": "A method-preserving redirect must carry the original bytes even with a buffered file."
+  },
+  {
+    "query": "We cut the feed into little packets and sometimes see an extra empty row. Which packet split matters?",
+    "code": "def records(response):\n    seen = 0\n    for chunk in response.iter_bytes():\n        for line in chunk.splitlines():\n            seen += 1\n            yield line\n    metrics.record(seen)",
+    "relevant": [
+      "http.lines"
+    ],
+    "reason": "Splitting each packet independently can count a CR and LF separately."
+  },
+  {
+    "query": "The second preview stalls if I only read the first few bytes of a big picture. What should I check?",
+    "code": "import requests\nsession = requests.Session()\nsession.mount(\"https://\", requests.adapters.HTTPAdapter(pool_maxsize=1, pool_block=True))\ndef peek(url):\n    r = session.get(url, stream=True)\n    r.raise_for_status()\n    return next(r.iter_content(16))",
+    "relevant": [
+      "http.close"
+    ],
+    "reason": "An unfinished response can hold the sole reusable connection."
+  },
+  {
+    "query": "How can we tell whether the browser gets both cookie lines through this gateway?",
+    "code": "def proxy(response):\n    out = Headers()\n    out.update(response.headers.items(multi=True))\n    out[\"Via\"] = \"bridge\"\n    return Response(response.data, headers=out)",
+    "relevant": [
+      "http.headers"
+    ],
+    "reason": "Updating a collection can collapse duplicate Set-Cookie fields."
+  },
+  {
+    "query": "Our tiny thumbnail endpoint should refuse oversize images. Can an error leave half a file?",
+    "code": "def receive(parts, target):\n    total = 0\n    for block in parts:\n        total += len(block)\n        if total > MAX_BYTES:\n            abort(413)\n        target.write(block)\n    return \"Saved\"",
+    "relevant": [
+      "api.size"
+    ],
+    "reason": "The size limit is enforced after earlier blocks may already be written."
+  },
+  {
+    "query": "Will a malformed partner reply put a customer's address into support logs?",
+    "code": "def quote(response):\n    try:\n        return response.json()[\"quote\"]\n    except ValueError:\n        log.warning(\"Partner replied %s\", response.text)\n        raise",
+    "relevant": [
+      "logging.payload"
+    ],
+    "reason": "Decoding failure forwards the untrusted body to a log sink."
+  },
+  {
+    "query": "How do I prove our fallback runner's output is visible on the run page?",
+    "code": "def launch(run):\n    pool = overflow if run.large else primary\n    run.begin()\n    job = pool.submit(build, run.key)\n    run.worker_ref = job.id\n    return logs.for_execution(run.key)",
+    "relevant": [
+      "logging.executor"
+    ],
+    "reason": "A secondary worker may store output under a different execution identity."
+  },
+  {
+    "query": "After a failed mailing eventually goes through, why do the batch totals still show one failure?",
+    "code": "def summarize(batch):\n    rows = db.attempts(batch)\n    successes = sum(r.ok for r in rows)\n    failures = sum(not r.ok for r in rows)\n    log.debug(batch)\n    return successes, failures",
+    "relevant": [
+      "retry.statistics"
+    ],
+    "reason": "Counting attempts as separate final outcomes double counts recovered items."
+  },
+  {
+    "query": "Will the customer still get the Spanish edition if we have to try again in ten minutes?",
+    "code": "@app.task(bind=True)\ndef deliver(self, item, locale=\"en\"):\n    try:\n        return printer.send(item, locale)\n    except Busy as exc:\n        raise self.retry(args=(item,), countdown=600, exc=exc)",
+    "relevant": [
+      "retry.arguments"
+    ],
+    "reason": "Rescheduling can omit the nondefault language argument."
+  },
+  {
+    "query": "Can one slow warehouse hold up invoices for every other warehouse?",
+    "code": "def settle(region, jobs):\n    ready = all(job.finished for job in jobs)\n    audit(region.code, ready)\n    if ready:\n        create_bill.delay(region.code)",
+    "relevant": [
+      "queue.dependencies"
+    ],
+    "reason": "The readiness test includes unrelated regions instead of the matching work group."
+  },
+  {
+    "query": "When I close the rates panel and open it again, why does it keep calling us twice every minute?",
+    "code": "function Rates() {\n  useEffect(() => {\n    setInterval(fetchPrices, 60000);\n  }, []);\n  return <PriceTable />;\n}",
+    "relevant": [
+      "ui.timer"
+    ],
+    "reason": "A periodic callback survives component removal."
+  },
+  {
+    "query": "My Japanese title shows up twice after I choose a candidate. Can you suggest a browser test?",
+    "code": "function bindTitle(el) {\n  el.autocomplete = \"off\";\n  const append = e => draft.add(e.data);\n  el.addEventListener(\"compositionend\", append);\n  el.addEventListener(\"input\", append);\n}",
+    "relevant": [
+      "ui.input"
+    ],
+    "reason": "Both input and composition completion append the committed text."
+  },
+  {
+    "query": "Why does the previous nickname keep coming back when I erase it and sign in tomorrow?",
+    "code": "async function save(form) {\n  const patch = {color: form.color.value};\n  const alias = form.nickname.value.trim();\n  if (alias) patch.nickname = alias;\n  await account.update(patch);\n}",
+    "relevant": [
+      "ui.clear",
+      "api.null-default"
+    ],
+    "reason": "The client converts an explicit clear into omission, so the update contract and persisted UI value both matter."
+  },
+  {
+    "query": "Will removing a customer on page two make the last page disappear at the right time?",
+    "code": "async function removeCustomer(id) {\n  await store.remove(id);\n  const rows = model.rows.filter(x => x.id !== id);\n  setTable({...model, rows});\n  toast(\"Removed\");\n}",
+    "relevant": [
+      "pagination.total"
+    ],
+    "reason": "Local row deletion retains the previous total and page count."
+  },
+  {
+    "query": "Can our old sensor dates go the wrong direction for readings before our custom day zero?",
+    "code": "import pandas as pd\ndef dates(frame):\n    baseline = \"1984-06-01\"\n    ticks = frame[\"ticks\"].astype(\"int64\")\n    frame[\"date\"] = pd.to_datetime(ticks, unit=\"D\", origin=baseline)\n    return frame.sort_values(\"date\")",
+    "relevant": [
+      "time.epoch"
+    ],
+    "reason": "Signed day counts must be measured from the specified origin."
+  },
+  {
+    "query": "Why are two different parcel numbers coming out identical when I open this text extract and save it again?",
+    "code": "import pandas as pd\ndef convert(path):\n    frame = pd.read_csv(path, dtype={\"parcel\": float})\n    frame[\"zone\"] = frame.zone.str.upper()\n    return frame.to_csv(index=False)",
+    "relevant": [
+      "import.large-number"
+    ],
+    "reason": "Floating point import can merge adjacent long integer identifiers."
+  },
+  {
+    "query": "Can the name of the row index sneak into the bank feed even though we turned off column titles?",
+    "code": "def bank_feed(rows, dest):\n    view = rows.set_index(\"account\")\n    view.index.name = \"Account number\"\n    view = view.sort_index()\n    view.to_csv(dest, header=False)",
+    "relevant": [
+      "export.headerless"
+    ],
+    "reason": "A named index could introduce a spurious first line."
+  },
+  {
+    "query": "The report should include unclassified leads as well as the sales team. Why do the unclassified ones vanish?",
+    "code": "def prospects(org):\n    choices = [None, {\"team\": \"sales\"}]\n    rows = Lead.objects.filter(org=org, attributes__in=choices)\n    rows = rows.exclude(archived=True)\n    return list(rows.values_list(\"pk\", flat=True))",
+    "relevant": [
+      "api.null-dict-membership"
+    ],
+    "reason": "A JSON object and SQL NULL share a membership predicate."
+  },
+  {
+    "query": "Our cache returns the same badge for 007 and 7, but only when we load a whole team. How do we isolate that?",
+    "code": "from django.core.cache import cache\ndef badges(team):\n    keys = [person.code for person in team]\n    colors = cache.get_many(keys)\n    return [colors.get(k, \"grey\") for k in keys]",
+    "relevant": [
+      "cache.numeric-keys"
+    ],
+    "reason": "Numeric spellings must remain distinct during multi-key retrieval."
+  },
+  {
+    "query": "Why does an untouched newsletter choice turn off when the form says it starts on?",
+    "code": "@app.post(\"/profile\")\ndef save(profile: str = Form(...), newsletter: bool = Form(True)):\n    person = lookup(profile)\n    person.newsletter = newsletter\n    person.save()\n    return {\"ok\": True}",
+    "relevant": [
+      "http.absent-boolean"
+    ],
+    "reason": "An omitted form field should preserve the declared true default."
+  },
+  {
+    "query": "Can the connection get stuck when we answer with status 205 after clearing a draft?",
+    "code": "def clear_draft(request):\n    request.draft.delete()\n    result = Response(\"Cleared\")\n    result.status_code = 205\n    result.headers[\"Content-Length\"] = str(len(result.data))\n    return result",
+    "relevant": [
+      "http.reset-length"
+    ],
+    "reason": "A bodyless reset can still advertise the previous body length."
+  },
+  {
+    "query": "The interactive API page shows a text box where I expected to pick several photos. What should I inspect?",
+    "code": "@app.post(\"/gallery\")\nasync def add(images: list[UploadFile] = File(...)):\n    for image in images:\n        await save(image)\n    return {\"count\": len(images)}",
+    "relevant": [
+      "ui.upload-array"
+    ],
+    "reason": "The generated schema must describe individual list items as binary files."
+  },
+  {
+    "query": "Why does changing a chart filter on my duplicate also change the original panel?",
+    "code": "function duplicate(query) {\n  const clone = {...query};\n  clone.title += \" copy\";\n  clone.filters[0].values.push(\"east\");\n  return clone;\n}",
+    "relevant": [
+      "ui.query-copy-alias"
+    ],
+    "reason": "A shallow copy shares nested filter values."
+  },
+  {
+    "query": "Our moving average jumps when the newest reading is missing. Which tiny series would catch that?",
+    "code": "function update(series, i, width) {\n  const v = series[i];\n  if (v == null) return;\n  total += v;\n  if (i >= width) total -= series[i - width] ?? 0;\n  chart.plot(total / width);\n}",
+    "relevant": [
+      "ui.trailing-null-mean"
+    ],
+    "reason": "The early return skips eviction of the oldest sample."
+  },
+  {
+    "query": "How can I check that the pretty viewer shows the original invoice ID when the raw response is right?",
+    "code": "function JsonCell({text}) {\n  const data = JSON.parse(text);\n  const formatted = JSON.stringify(data, null, 2);\n  const cls = formatted.length > 80 ? \"wide\" : \"compact\";\n  return <pre className={cls}>{formatted}</pre>;\n}",
+    "relevant": [
+      "ui.json-cell-integer"
+    ],
+    "reason": "Parsing and reformatting a large integer can silently round it at display time."
+  },
+  {
+    "query": "Sorting release labels flips back and forth for 1.02, 1.2 and 1.2.1. Is there a useful regression case?",
+    "code": "function compare(a, b) {\n  const left = a.split(\".\"), right = b.split(\".\");\n  for (let i = 0; i < Math.min(left.length, right.length); i++) {\n    if (+left[i] !== +right[i]) return +left[i] - +right[i];\n  }\n  return a.localeCompare(b) || left.length - right.length;\n}",
+    "relevant": [
+      "ui.padded-version-sort"
+    ],
+    "reason": "Numeric ties must handle extra components consistently with leading zeroes."
+  },
+  {
+    "query": "After a wrong password I have to click back into the box before typing. Where should I look?",
+    "code": "async function login(field) {\n  field.disabled = true;\n  try { await authenticate(field.value); }\n  catch { field.focus(); }\n  finally { field.disabled = false; }\n}",
+    "relevant": [
+      "ui.failed-submit-focus"
+    ],
+    "reason": "The focus request runs while the field is disabled."
+  },
+  {
+    "query": "Why does a ten second wait take almost half a minute on a slow connection?",
+    "code": "def result(job, seconds):\n    while seconds > 0:\n        value = backend.lookup(job)\n        if value is not None:\n            return value\n        time.sleep(1)\n        seconds -= 1\n    raise TimeoutError",
+    "relevant": [
+      "time.poll-request-budget"
+    ],
+    "reason": "The budget excludes time spent in the backend request."
+  },
+  {
+    "query": "Our worker goes quiet if an extension fails without an error object. How can I trigger that locally?",
+    "code": "async function run(job) {\n  try {\n    await plugins[job.type](job.data);\n  } catch (error) {\n    await job.fail(error.message);\n  }\n}",
+    "relevant": [
+      "queue.processor-null-rejection"
+    ],
+    "reason": "A rejection with null causes the failure handler to throw."
+  },
+  {
+    "query": "Could a report finish while the client is coming back online and still leave us waiting forever?",
+    "code": "async function reconnect(id) {\n  const previous = await results.read(id);\n  if (previous) return previous;\n  metrics.increment(\"waiting\");\n  return events.onceFinished(id);\n}",
+    "relevant": [
+      "queue.reconnect-result-window"
+    ],
+    "reason": "A completion between the read and the event registration is missed."
+  },
+  {
+    "query": "Where did the extra penny go when we booked three machines from a single purchase row?",
+    "code": "from decimal import Decimal\ndef capitalize(row):\n    share = (row.total / row.units).quantize(Decimal(\"0.01\"))\n    for tag in row.serials:\n        ledger.add_asset(tag, share)",
+    "relevant": [
+      "money.receipt-allocation"
+    ],
+    "reason": "Rounding each asset share independently can leave a residual cent."
+  },
+  {
+    "query": "Can a cashier accidentally ring up one bottle for the price of a case?",
+    "code": "def price(line, rules):\n    for rule in rules:\n        if rule.sku == line.sku and line.qty >= rule.minimum:\n            return rule.amount\n    return line.product.price_for(line.unit)",
+    "relevant": [
+      "money.pricelist-unit-match"
+    ],
+    "reason": "The first matching item rule does not check the selling unit."
+  },
+  {
+    "query": "Why do our before-discount totals leave out the VAT on delivery?",
+    "code": "def gross(order):\n    goods = sum(item.gross_list for item in order.lines)\n    delivery = order.shipping.net\n    audit(order.number)\n    return goods + delivery",
+    "relevant": [
+      "money.undiscounted-shipping-tax"
+    ],
+    "reason": "The summary includes net shipping alongside tax-inclusive goods."
+  },
+  {
+    "query": "The storage panel says 1024.00 KiB for a file one byte under a MiB. What boundary would you cover?",
+    "code": "def caption(size):\n    units = [\"B\", \"KiB\", \"MiB\"]\n    while size >= 1024 and len(units) > 1:\n        size /= 1024\n        units.pop(0)\n    return f\"{size:.2f} {units[0]}\"",
+    "relevant": [
+      "files.rounded-size-unit"
+    ],
+    "reason": "The unit is chosen before rounding the displayed measurement."
+  },
+  {
+    "query": "Our automation can't parse worker health output even on success. What would catch the extra text?",
+    "code": "import json\ndef status(workers, machine):\n    if machine:\n        print(json.dumps(workers))\n    print(f\"{len(workers)} workers online\")\n    return 0",
+    "relevant": [
+      "cli.status-json-trailer"
+    ],
+    "reason": "A human summary follows the machine-readable status document."
+  },
+  {
+    "query": "Why does selecting a server numbered zero make it switch identities after a rename?",
+    "code": "import socket\ndef identity(config):\n    host = socket.gethostname()\n    number = config.get(\"server_id\") or derive_id(host)\n    return {\"id\": number, \"host\": host}",
+    "relevant": [
+      "api.zero-server-id"
+    ],
+    "reason": "Truthiness treats an explicit zero as missing."
+  },
+  {
+    "query": "Can you check that our retry button has a more descriptive tooltip on narrow screens?",
+    "code": "function Retry({compact}) {\n  const text = compact ? \"Retry upload\" : \"Try uploading this file again\";\n  return <button title={text} onClick={resume}>\n    Retry\n  </button>;\n}",
+    "relevant": [],
+    "reason": "Tooltip copy does not involve retry execution or history."
+  },
+  {
+    "query": "How do I verify the calendar highlights weekends in the right color?",
+    "code": "function dayStyle(day) {\n  const weekend = [0, 6].includes(day.getDay());\n  const cls = weekend ? \"muted\" : \"normal\";\n  return {className: cls, title: day.toDateString()};\n}",
+    "relevant": [],
+    "reason": "Weekend presentation has no date conversion or interval logic."
+  },
+  {
+    "query": "The queue page says 1 jobs. Can we test the wording around zero and one?",
+    "code": "function countLabel(count) {\n  const amount = count.toLocaleString();\n  const noun = count === 0 ? \"job\" : \"jobs\";\n  const label = amount + \" \" + noun;\n  return label.trim();\n}",
+    "relevant": [],
+    "reason": "Only pluralization is involved, with no queue behavior or data aggregation."
+  },
+  {
+    "query": "How do I keep the download button aligned with the search box when the window shrinks?",
+    "code": "function Toolbar() {\n  return <div style={{display: \"flex\", alignItems: \"center\"}}>\n    <input type=\"search\" />\n    <button>Download CSV</button>\n  </div>;\n}",
+    "relevant": [],
+    "reason": "The layout contains no search processing, transfer or CSV logic."
+  }
+]

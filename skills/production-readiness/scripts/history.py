@@ -12,6 +12,7 @@ from gate import require, unique_keys
 ROOT = Path(__file__).resolve().parents[1] / "knowledge"
 INDEX = ROOT / "history.json"
 CARDS = ROOT / "experiments.json"
+VOCAB = ROOT / "vocabulary.json"
 FAILURES = ROOT / "failures.json"
 
 
@@ -220,6 +221,72 @@ def concepts(text):
     }
 
 
+@lru_cache(maxsize=1)
+def profiles():
+    vocab = json.loads(VOCAB.read_bytes(), object_pairs_hook=unique_keys)
+    cases, cards, _ = load()
+    rows = [
+        (name, trigger, probe, cases[ref][0]) for name, ref, trigger, probe in cards
+    ]
+    rows.extend(
+        (r["id"], r["terms"], r["probe"] + " " + r["failure"], r["project"])
+        for r in failures()
+    )
+    require(
+        len(rows) == len(vocab) and {r[0] for r in rows} == vocab.keys(),
+        "Incomplete vocabulary",
+    )
+    indexed = {}
+    counts = Counter()
+    for name, trigger, probe, origin in rows:
+        identifiers, symptoms = vocab[name]
+        require(words(identifiers) and words(symptoms), "Empty profile")
+        core = concepts(trigger + " " + identifiers)
+        topic = concepts(origin.replace("-", " "))
+        cues = concepts(symptoms + " " + name.replace(".", " "))
+        tokens = core | topic | cues | concepts(probe)
+        indexed[name] = (core, topic, cues, tokens)
+        counts.update(tokens)
+    return indexed, {k: log((len(rows) + 1) / n) for k, n in counts.items()}
+
+
+def grounded(name, intent, by_term, evidence):
+    index, weights = profiles()
+    core, topic, cues, tokens = index[name]
+    shared = tokens & by_term.keys()
+    query = tokens & intent
+    if not shared:
+        return None
+    refs = corroborate(set().union(*(by_term[t] for t in shared)), evidence)
+    # A compound identifier and its components count as one witness.
+    distinct = {w for w in refs if not any(w != v and w in v.split("_") for v in refs)}
+    local = shared & set().union(*(concepts(k) for k in refs))
+    if not (local & (core | topic)) or len(distinct) < 2 or len(local) < 2:
+        return None
+
+    def weight(terms):
+        return sum(sorted((weights[t] for t in terms), reverse=True)[:6])
+
+    source = weight(local) + 0.5 * weight(local & core)
+    question = weight(query) + 0.4 * weight(query & cues)
+    # Distinctive API combinations can identify a failure even when
+    # the report only describes a downstream effect.
+    signature = weight(local & core)
+    if signature >= 13 and len(local & core) >= 3 and (query or signature >= 17):
+        question = max(question, 5.5)
+    elif (
+        not query - topic
+        or source < 7
+        or question < 2.8
+        or (len(query) < 2 and source < 13)
+    ):
+        return None
+    score = (source * question) ** 0.5 + 1.5 * bool(topic & local)
+    if score < 8.5:
+        return None
+    return score, refs
+
+
 def search(query, evidence=None, limit=5):
     cases, cards, weights = load()
     focus = words(query)
@@ -248,6 +315,22 @@ def search(query, evidence=None, limit=5):
         triggers = concepts(row["terms"])
         context = concepts(row["probe"] + " " + name.replace(".", " "))
         intent_hit = (triggers | context) & intent
+        if evidence is not None and intent and not exact:
+            ranked = grounded(name, intent, by_term, evidence)
+            if ranked:
+                score, refs = ranked
+                results.append(
+                    (
+                        score,
+                        name,
+                        {
+                            **row,
+                            "terms": sorted(hit | refs.keys()),
+                            "evidence": sorted(set(refs.values())),
+                        },
+                    )
+                )
+            return
 
         matches = keys & local
         source_words = words(origin.replace("-", " "))
@@ -333,7 +416,10 @@ def search(query, evidence=None, limit=5):
         consider(row, words(row["terms"]), row["project"])
     selected = []
     groups = Counter()
-    for _, name, row in sorted(results, key=lambda x: (-x[0], x[1])):
+    best = max((item[0] for item in results), default=0)
+    for score, name, row in sorted(results, key=lambda x: (-x[0], x[1])):
+        if evidence is not None and intent and not exact and score < best * 0.78:
+            continue
         group = name.split(".")[0]
         if exact or groups[group] < 2:
             selected.append(row)

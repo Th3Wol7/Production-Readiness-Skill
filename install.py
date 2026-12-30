@@ -15,6 +15,8 @@ FILES = (
     "knowledge/experiments.json",
     "knowledge/failures.json",
     "scripts/history.py",
+    "knowledge/vocabulary.json",
+    "scripts/delivery.py",
     "scripts/impact.py",
     "scripts/engine.py",
     "scripts/catalog.py",

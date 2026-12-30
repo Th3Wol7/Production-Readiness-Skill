@@ -2,7 +2,46 @@
 
 Use Python 3.10 or newer from the application environment. Run at the project root. Replace ENGINE with the absolute path of this skill's scripts/engine.py. No network, package manager or background service is needed.
 
-Use `python -B ENGINE suggest --terms "csv export null"` to rank the offline experiments and upstream release references against the request and current implementation. Use `lookup --terms "retry shutdown"` for cross-project searches including features with no implementation yet. An exact reference project name in `lookup` selects its curated commit records. Each includes the upstream commit, changed file, observed failure and proposed test. For implementation suggestions, two trigger terms must occur within one file for these records. For older release experiments a specific multi-term request can corroborate one local trigger. The source scan splits common compound identifiers. Search terms are literal tokens. Results are capped at five per list. Check the original context and applicability before borrowing an experiment. Create a local expectation when a historical analogy applies. These suggestions are separate from the required decisions below.
+## Delivery mode
+
+Use an authorized isolated deployment with synthetic data and a reviewed Python launcher. This mode runs the launcher twice. Keep a sanitized UTF-8 request file unchanged. Run from the project root.
+
+```sh
+python -B ENGINE init --delivery --task-file request.txt
+# Fill .readiness/obligations.json and prepare tests/test_live.py
+python -B ENGINE freeze --driver tests/test_live.py --launcher ../launch.py
+python -B ENGINE run --driver tests/test_live.py --launcher ../launch.py
+python -B ENGINE verify
+```
+
+Use scan in place of init for read-only discovery. Read .readiness/discovery.json. Its anchors locate nonblank request lines, documentation sections, literal paths, likely writers, readers, handoffs, controls, upgrades and historical experiments. Review every reference within a group. Static detection can miss dynamic or absent behavior. Add journeys for those too. Preserve generated metadata. Edit decisions as below. Here is a partial plan illustrating the additional fields.
+
+```json
+{
+  "decisions": {
+    "local.order": {"expect":{"created":201,"duplicate":409,"balance":9,"restored":9,"retained":"paid"}}
+  },
+  "journeys": {
+    "Order reduces available stock once": {
+      "covers":["request:1","route:/orders","reader:stock.py"],
+      "checks":{"success":["created"],"reject":["duplicate"],"downstream":["balance"],"recovery":["restored"],"existing":["retained"]}
+    }
+  },
+  "outside":{"document:README.md:15":"Build instructions for another runtime"}
+}
+```
+
+Map every anchor to at least one journey or justify in outside. Requests cannot be excluded. Use one distinct primary success per journey. All five roles need nonempty lists of observation names. Link every observation from every positive decision. Reuse shared controls across journeys where relevant. Keep roles distinct within each journey. Test retained behavior on fresh fixtures too. For upgrade-only data use a different fixture of the same shape on clean runs. Compare equivalent outcomes. The engine checks the mapping and exact values. Reviewers must still confirm assertions actually measure the stated behavior.
+
+The engine invokes the supplied launcher with the relative driver filename and adds --upgrade on the second run. It sets READINESS_PHASE to fresh or upgrade and READINESS_EVIDENCE to an empty temporary directory. The launcher starts the candidate, runs the probe against its address and cleans up even on failure. On upgrade it first runs the old release and populates its storage. Replace the candidate process with a new instance on the same storage during each probe. Fail the launcher on setup, probe or cleanup errors. Each run has a 600 second deadline.
+
+* The probe writes actual.json in READINESS_EVIDENCE containing the exact observation object described below. Write any @ artifacts alongside it. Use observed values even on mismatches. For example, write `(Path(os.environ["READINESS_EVIDENCE"]) / "actual.json").write_text(json.dumps(actual), encoding="utf8")`.
+* The launcher writes deployment.json there with four keys. Use artifact for the same immutable candidate identity across both runs, before and after for unique runtime IDs across all replacements, previous for null on fresh and a different previous artifact identity on upgrade. Read identities from the runtime. Trust the launcher only after reviewing its source and dependencies. These receipts detect inconsistencies and cannot authenticate a dishonest producer.
+* A nonzero exit or missing receipt blocks verification. Inspect missed names by phase and incomplete journeys. Repeat run after repairs. Freeze binds the launcher and probe. If coverage must change preserve the previous evidence in a separate copy and freeze a superset. The ordinary single-run stdout adapter below applies to plans created without --delivery.
+
+## Ordinary workflow and shared decisions
+
+Use `python -B ENGINE suggest --terms "csv export null"` to rank the offline experiments and upstream release references against the request and current implementation. Use `lookup --terms "retry shutdown"` for cross-project searches including features with no implementation yet. An exact reference project name in `lookup` selects its curated commit records. Each includes the upstream commit, changed file, observed failure and proposed test. For natural questions, suggestions weight distinctive identifiers and symptoms across 207 experiments. Two distinct witnesses must occur in one file. Strong combinations of implementation terms can identify a failure with little symptom overlap. Lookup remains lexical. Results are capped at five per list. Check the original context and applicability before borrowing an experiment. Create a local expectation when a historical analogy applies. Delivery mode requires a disposition for each suggested experiment.
 
 For a specific change pass `--task-file request.txt` to both scan and init. Use a regular UTF-8 file up to 64 KiB with the full nonsecret request, including constraints. A relative path is resolved from the project root. Keep that file in place. The plan records its path and digest. A changed or missing request invalidates verification. For older or unscoped plans the broad scanner still applies.
 
