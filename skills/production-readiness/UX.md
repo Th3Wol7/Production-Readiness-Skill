@@ -1,6 +1,13 @@
 # Test the interface as a user
 
-For web delivery, include the [independent first-use study](USABILITY.md) before freeze. Verification needs both the visual review and an independent session on the same candidate.
+Can a new user find the right action, complete it, and tell what changed after reloading? Test that question on the running build. Keep the builder's visual review separate from the independent operator's first attempt.
+
+| Stage | What to do |
+| --- | --- |
+| Plan | [Map visible actions](#discover-what-people-cannot-do) and define [independent tasks](USABILITY.md#prepare-and-run) before freezing the plan. |
+| Design | [Pick the right surface](#design-from-the-task), [compare two layouts](#choose-between-real-alternatives-before-building), and [budget keyboard actions](#budget-keyboard-work-before-adding-controls). |
+| Exercise | [Run browser checks](#run-browser-evidence) and [capture the hardest choice](#rehearse-a-constrained-choice) on desktop and phone. |
+| Review | [Check where users land after saving](#judge-the-return-path). Compare the operator's experience with your prediction and repeat after fixes. |
 
 Launch the candidate yourself in an isolated environment. Use synthetic data, the shipped entry point and the actual service. Exercise the product before asking anyone to annotate it. Work within authorization and preserve read-only requests. Use the project's browser tooling. When unavailable use an approved isolated runner. If no real browser can run, report the browser work as unverified.
 
@@ -108,7 +115,7 @@ Use a fresh profile. Find the action without relying on internal selectors. Comp
 
 ## Run browser evidence
 
-For a web delivery use `python -B ENGINE init --delivery --web --task-file request.txt`. For a genuinely first release add `--fresh-only`. Use [the delivery launcher protocol](ENGINE.md#delivery-mode). Write the launcher and driver when absent. Start the real application on a disposable port, wait for readiness, provide the URL to the driver, replace the process on persistent test storage and clean up. Keep screenshots and reports out of the artifact. Use the same release for visual review and independent tests.
+For a new web plan use `python -B READY --init --web --task-file request.txt`. Replace `READY` with the installed path to `scripts/ready.py`. Skip initialization for an existing web plan. For a genuinely first release add `--fresh-only`. Use [the delivery launcher protocol](ENGINE.md#delivery-mode). Write the launcher and driver when absent. Start the real application on a disposable port, wait for readiness, provide the URL to the driver, replace the process on persistent test storage and clean up. Keep screenshots and reports out of the artifact. Use the same release for visual review and independent tests.
 
 Add a unique `"screen":"reserve"` slug to each user-facing journey in the plan. For an internal journey use `"service":"Explain why this operation has no user surface"`. Map every surface anchor to a screen. Link the journey's five roles to actual observations as usual. The Python driver calls `subprocess.run(["node","test_flow.cjs",sys.argv[1]],check=True)` against the running app. The engine sets READINESS_BROWSER to the installed helper and READINESS_EVIDENCE to the phase folder. Call the helper once with all screen slugs. Use isolated data per mode. This example assumes the reservation control is first in the tab order.
 

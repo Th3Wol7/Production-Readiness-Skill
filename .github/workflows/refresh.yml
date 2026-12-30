@@ -1,0 +1,27 @@
+name: Stage historical fix leads
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Collect public commit metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          READINESS_EXCLUDE_TERMS: ${{ vars.READINESS_EXCLUDE_TERMS }}
+        run: python3 -B ingest.py refresh --out candidate/fixes.json
+      - run: python3 -B ingest.py check candidate/fixes.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: historical-fix-candidate
+          path: candidate/fixes.json
+          if-no-files-found: error
+          retention-days: 21

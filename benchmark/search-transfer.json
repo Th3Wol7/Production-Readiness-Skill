@@ -1,0 +1,182 @@
+[
+  {
+    "target": "pagination.visibility-range-syntax",
+    "task": "After upgrading our search cluster to 9, Next fails in the finished runs list. Keep newest completions first across pages.",
+    "file": "main.go",
+    "source": "q := elastic.NewRangeQuery(\"CloseTime\").Lt(lastClosed)"
+  },
+  {
+    "target": "cli.status-json-trailer",
+    "task": "Let our health check pipe the worker list straight into jq even when several nodes answer.",
+    "file": "main.py",
+    "source": "print(json.dumps(replies))\nprint(f\"{len(replies)} nodes online\")"
+  },
+  {
+    "target": "ui.abandoned-count",
+    "task": "When switching tabs hangs on a slow chart, clicking + should add one to the number still on screen.",
+    "file": "main.js",
+    "source": "startTransition(() => setTab(\"sales\"));\nconst bump = () => setCount(n => n + 1);"
+  },
+  {
+    "target": "ui.failed-submit-focus",
+    "task": "After a wrong sign-in attempt I should be able to start typing the replacement secret immediately.",
+    "file": "main.tsx",
+    "source": "<input ref={secret} type=\"password\" disabled={busy} />"
+  },
+  {
+    "target": "import.unknown-audio-profile",
+    "task": "Some music uploads report -1 for the AAC variant. Save that as unspecified and keep normal tracks playable.",
+    "file": "main.ts",
+    "source": "const variant = profiles[stream.profile] ?? stream.profile;"
+  },
+  {
+    "target": "storage.subscription-template",
+    "task": "Block copying a database that still receives replicated tables, even if the feed is paused.",
+    "file": "main.c",
+    "source": "CREATE DATABASE sandbox TEMPLATE warehouse;"
+  },
+  {
+    "target": "pagination.shared-range-key",
+    "task": "Two inventory scans running together sometimes corrupt the next starting point. Both readers need every name exactly once.",
+    "file": "main.go",
+    "source": "next := append(kvs[len(kvs)-1].Key, 0)"
+  },
+  {
+    "target": "cache.transfer-metadata",
+    "task": "Show the total on the first client render using the server reply already embedded in the page. Avoid a second request.",
+    "file": "main.ts",
+    "source": "const items = httpResource('/items');\nconst total = items.headers()?.get('X-Total');"
+  },
+  {
+    "target": "storage.enrollment-without-preferences",
+    "task": "The account page says my authenticator is off until I pick a default sign-in method. Show it as soon as setup finishes.",
+    "file": "main.go",
+    "source": "db.Table(\"users\").Joins(\"LEFT JOIN factors ON factors.uid = prefs.uid\").First(&account)"
+  },
+  {
+    "target": "cache.null-subquery",
+    "task": "Reusing the same statement should give false for an empty set even when the left operand is unknown.",
+    "file": "main.sql",
+    "source": "PREPARE test FROM 'SELECT NULL IN (SELECT sku FROM cart)';\nEXECUTE test;\nDELETE FROM cart;\nEXECUTE test;"
+  },
+  {
+    "target": "logging.trace-exact-fit",
+    "task": "Keep the last line of an exception intact when the log budget equals the number of characters printed.",
+    "file": "main.java",
+    "source": "String clipped = render(error, render(error, Integer.MAX_VALUE).length());"
+  },
+  {
+    "target": "ui.profile-disabled-style",
+    "task": "Make it obvious which parts of the name come from the company directory and cannot be changed here.",
+    "file": "main.ftl",
+    "source": "<div class=\"field\"><input name=\"lastName\" disabled></div>"
+  },
+  {
+    "target": "api.concurrent-line-repricing",
+    "task": "Changing the number of items in a draft sometimes freezes checkout while the background job recalculates prices. Let both edits finish.",
+    "file": "main.py",
+    "source": "with transaction.atomic():\n    line = Line.objects.select_for_update().get(pk=pk)\n    refresh_totals(line.order)"
+  },
+  {
+    "target": "money.receipt-allocation",
+    "task": "When we buy three laptops together, distribute freight so the equipment register balances to the penny.",
+    "file": "main.py",
+    "source": "per_unit = round((net + freight) / units, 2)"
+  },
+  {
+    "target": "ui.persisted-switch",
+    "task": "The title disappears when moving to another article with animations turned off. Show the incoming title.",
+    "file": "main.vue",
+    "source": "<Transition mode=\"out-in\" :css=\"false\"><h1 v-show=\"open\" :key=\"slug\">{{ title }}</h1></Transition>"
+  },
+  {
+    "target": "time.floating-event-range",
+    "task": "A noon appointment without a timezone should appear in my day view whether I travel east or west of the date line.",
+    "file": "main.php",
+    "source": "$event->DTSTART = '20270312T120000';\n$event->DURATION = 'PT1H';"
+  },
+  {
+    "target": "cli.legacy-runner",
+    "task": "Make the updater work in older workspaces where Yarn Classic accepts the help command but cannot launch the installer.",
+    "file": "main.ts",
+    "source": "const cmd = canRun(\"yarn dlx --help\") ? \"yarn dlx\" : \"npx -y\";"
+  },
+  {
+    "target": "migration.style-collision",
+    "task": "Keep both the theme color and column width when modernizing the template syntax.",
+    "file": "main.html",
+    "source": "<td [style]=\"theme\" [ngStyle]=\"dimensions\">{{ label }}</td>"
+  },
+  {
+    "target": "storage.missing-release-update",
+    "task": "Saving changes to a chart deployment that was already purged should tell the caller it is gone.",
+    "file": "main.go",
+    "source": "_, err := db.Exec(\"UPDATE releases SET body = ? WHERE key = ?\", body, key)\nreturn err"
+  },
+  {
+    "target": "export.queue-sizer-text",
+    "task": "The collector settings dump shows braces where I expect the units for backlog capacity and batch size. Preserve both choices.",
+    "file": "main.go",
+    "source": "cfg := map[string]any{\"sending_queue\": queue}\nreturn json.Marshal(cfg)"
+  },
+  {
+    "target": "api.null-dict-membership",
+    "task": "Find tickets with no details as well as tickets marked urgent in the same ORM call.",
+    "file": "main.py",
+    "source": "Ticket.objects.filter(details__in=[None, {\"urgent\": True}])"
+  },
+  {
+    "target": "api.root-wildcard",
+    "task": "Allow clients to post a bare array of names without complaining about a missing third entry.",
+    "file": "main.php",
+    "source": "Validator::make(['Ada', 'Finn'], ['*' => 'required|string'])->validate();"
+  },
+  {
+    "target": "storage.chained-rewrite",
+    "task": "Let a second synonym rule match a pair of words introduced by expanding the first abbreviation.",
+    "file": "main.sql",
+    "source": "SELECT ts_rewrite('ny & bus'::tsquery, $$SELECT src, dst FROM aliases ORDER BY priority$$);"
+  },
+  {
+    "target": "cli.multiline-conditional",
+    "task": "Keep infrastructure templates parseable when the formatter splits a ternary before the fallback function.",
+    "file": "main.tf",
+    "source": "label = \"${(var.local) ? var.name :\n  lookup(var.names, var.id, \"other\")}\""
+  },
+  {
+    "target": "logging.pooled-fanout-release",
+    "task": "Both log destinations should get all entries even when the first exporter immediately recycles its buffer.",
+    "file": "main.go",
+    "source": "for _, sink := range sinks {\n    sink.ConsumeLogs(ctx, entries)\n}"
+  },
+  {
+    "target": "http.reset-length",
+    "task": "Our form handler changes the HTTP reply to 205 at runtime. Stop clients waiting for bytes that never arrive.",
+    "file": "main.py",
+    "source": "response.status_code = 205\nresponse.headers[\"Content-Length\"] = \"14\"\nreturn {\"saved\": True}"
+  },
+  {
+    "target": "api.replaced-map-provider",
+    "task": "Overriding a lazy build setting with a literal should avoid reading the old configuration file entirely.",
+    "file": "main.java",
+    "source": "options.put(\"host\", providers.provider(() -> readHost()));\noptions.put(\"host\", \"localhost\");\noptions.get();"
+  },
+  {
+    "target": "ui.json-cell-integer",
+    "task": "Keep long order numbers exact in both the grid preview and expanded document view.",
+    "file": "main.ts",
+    "source": "const pretty = JSON.stringify(JSON.parse(row.payload), null, 2);"
+  },
+  {
+    "target": "storage.ocr-unacknowledged-reset",
+    "task": "A device that fetched scanned text just before a library wipe must discard it on reconnect even if its receipt arrives late.",
+    "file": "main.ts",
+    "source": "const batch = await sync.pull(\"ocr\");\nawait library.clearText();\nawait sync.ack(batch.cursor);"
+  },
+  {
+    "target": "cli.aggregator-only-build",
+    "task": "Running just the parent reporting goal with parallel builds enabled should finish once even if the child has no work.",
+    "file": "main.sh",
+    "source": "mvn -T 2 javadoc:aggregate"
+  }
+]

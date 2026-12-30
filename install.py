@@ -9,6 +9,9 @@ SOURCE = Path(__file__).resolve().parent / "skills" / "production-readiness"
 FILES = (
     "SKILL.md",
     "RUN.md",
+    "HOOKS.md",
+    "scripts/guard.py",
+    "knowledge/fixes.json",
     "coverage.md",
     "ENGINE.md",
     "knowledge/rules.json",

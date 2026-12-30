@@ -265,6 +265,7 @@ def main():
         "--add", action="append", choices=sorted(catalog.MATCH), default=[]
     )
     parser.add_argument("--terms")
+    parser.add_argument("--offset", type=int)
     parser.add_argument("--task-file", type=Path)
     parser.add_argument("--driver", type=Path)
     parser.add_argument("--delivery", action="store_true")
@@ -279,6 +280,8 @@ def main():
     if args.launcher and args.action not in ("freeze", "run"):
         parser.error("Use --launcher for freeze and run")
     action = args.action
+    if args.offset is not None and (args.offset < 0 or action not in ("lookup", "suggest")):
+        parser.error("Use a nonnegative --offset with lookup or suggest")
     if action == "impact":
         if not args.task_file or args.add or args.driver or args.terms:
             parser.error("impact requires only --task-file")
@@ -294,7 +297,7 @@ def main():
         if action == "suggest":
             evidence = {}
             catalog.inspect(Path.cwd(), [], evidence)
-        return history.search(args.terms or "", evidence)
+        return history.search(args.terms or "", evidence, offset=args.offset or 0)
     if args.terms:
         parser.error("--terms is for lookup or suggest")
     rules = catalog.load()
@@ -418,6 +421,7 @@ def main():
                         history.INDEX,
                         history.CARDS,
                         history.FAILURES,
+                        history.FIXES,
                         history.VOCAB,
                         *([delivery.DISCOVERY, path] if live else []),
                         *(

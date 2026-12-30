@@ -123,7 +123,7 @@ def execute(options, report):
 
     def step(tool, *args):
         name = tool + (" " + str(args[0]) if tool in ("engine", "finish", "gate") else "")
-        result = subprocess.run(command(tool, *args), stdout=subprocess.DEVNULL)
+        result = subprocess.run(command(tool, *args), stdout=subprocess.DEVNULL, check=False)
         steps.append({"step": name, "exit": result.returncode})
         gate.require(result.returncode == 0, name + " failed. Inspect its evidence or run it separately.")
 
@@ -195,7 +195,7 @@ def execute(options, report):
             report["review"] = ["visual-review.json", "study.json", "usability.json"]
             if options.run:
                 if "study" in config:
-                    session = subprocess.run(config["study"], stdout=sys.stderr)
+                    session = subprocess.run(config["study"], stdout=sys.stderr, check=False)
                     steps.append({"step": "study", "exit": session.returncode})
                     gate.require(session.returncode == 0, "Independent session failed")
                     packet = read(gate.STATE / "study.json")
@@ -223,13 +223,15 @@ def main():
     for name in ("web", "delivery", "fresh-only"):
         parser.add_argument("--" + name, action="store_true", help="initialization only")
     parser.add_argument("--task-file", type=Path)
-    parser.add_argument("--terms", help="focus historical search")
+    parser.add_argument("--terms", help="focus historical search, use - to read UTF-8 from stdin")
     parser.add_argument("--implementation", nargs="+", help="producer paths for consumer discovery")
     options = parser.parse_args(args)
     if not options.init and (options.web or options.delivery or options.fresh_only):
         parser.error("Use scope flags with --init")
     report = {}
     try:
+        if options.terms == "-":
+            options.terms = sys.stdin.buffer.read(65536).decode("utf8", errors="replace")
         status = execute(options, report)
     except (OSError, ValueError, KeyError, AttributeError, TypeError, RecursionError) as exc:
         status = "BLOCKED"

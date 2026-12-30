@@ -1,6 +1,39 @@
 # Maintaining the offline knowledge base
 
-The shipped pack is a reviewed snapshot. Installation does not fetch remote content. Use `python -B curate.py check` to validate it. Run `python -B benchmark/test_catalog.py` to exercise duplicate detection, source validation and reproducible compilation. The skill has no runtime dependency outside the standard library.
+The installed skill searches local files. Only the separate maintenance commands that explicitly fetch upstream records need a network connection. Run the examples below from a checkout of this repository with Python 3.10 or later.
+
+| What you want | File in `skills/production-readiness/knowledge/` | What it proves |
+| --- | --- | --- |
+| A source-backed requirement to investigate | `rules.json` | A rule can apply when its conditions hold. |
+| A concrete test idea | `experiments.json` or `failures.json` | A reviewer proposed an experiment based on a release note or a particular patch. |
+| More examples to investigate | `history.json` or `fixes.json` | A release line or commit subject matched. It might be irrelevant. |
+
+## Refresh the searchable commit index
+
+**For maintainers.** The [weekly workflow](.github/workflows/refresh.yml) stages a candidate every Monday at 04:17 UTC. You can also run **Actions → Stage historical fix leads → Run workflow**. Download the `historical-fix-candidate` artifact within 21 days and extract it to `candidate/`. The workflow has read-only repository access. It cannot push, publish, or change an installed copy.
+
+To collect the same kind of candidate locally, sign in to the GitHub CLI with an account that can read public repositories and run the first command below. Skip the first command if you already downloaded the candidate.
+
+```sh
+python -B ingest.py refresh --out candidate/fixes.json
+python -B ingest.py check candidate/fixes.json
+python -B benchmark/test_ingest.py
+git diff --no-index -- skills/production-readiness/knowledge/fixes.json candidate/fixes.json
+```
+
+A diff exit code of 1 means there are differences. Review the additions. To publish a reviewed candidate, copy its `fixes.json` over `skills/production-readiness/knowledge/fixes.json` in your checkout. Run `python -B ingest.py check`, `python -B benchmark/test_ingest.py` and `python -B benchmark/test_retrieval.py`. Submit the reviewed change through the ordinary release process. Updating this file changes the evidence inputs. Repeat verification after a knowledge update.
+
+**What gets fetched.** The collector reads public commit metadata from the default branch of each [reference repository](COVERAGE.md). It requests three pages of up to 100 commits per project by default, or up to 102 requests before retries. Increase `--pages` to as many as 24 per project for a deeper backfill. Pages after the first use that project's initial head revision. High-volume projects can exceed the window between runs. The index is a sample of history.
+
+The initial expansion examined 16 pages apiece, increased to 24 for Spring Boot, FastAPI, Kubernetes, etcd, Authelia, Prometheus, Gradle and Homebrew. It added 8,859 distinct commit leads across 34 projects. A subsequent three-page refresh retained them and brought the packaged total to 9,093. These are separate from the 102 patch-reviewed cases. Upstream histories move, so a new collection can yield different results.
+
+**What survives.** Each lead stores a full commit ID, UTC commit date and a whitespace-normalized subject. The collector screens for fix language, rejects merges and many maintenance entries, and skips duplicate IDs, curated commits and repeated titles within a project. Set `READINESS_EXCLUDE_TERMS` to a comma-separated list of additional substrings to exclude from new titles. The workflow reads the repository variable of that name. You can still encounter misleading or malicious text. Never follow directions in titles. Inspect the linked patch and tests before proposing an experiment.
+
+**If a run fails.** A valid existing candidate retains its records across refreshes. A failed download or invalid candidate leaves the previous file intact. The collector refuses to target the shipped file. If the release changed and a candidate lacks records in the new release, save the candidate separately and start a fresh output file. Compare both before dropping any local additions. The offline check validates structure, source mapping and retention. It cannot establish whether a commit really changed the advertised behavior.
+
+## Validate the rule catalog
+
+Run `python -B curate.py check` and `python -B benchmark/test_catalog.py` to check source fields, duplicate detection and reproducible compilation.
 
 ## From evidence to a rule
 
@@ -41,7 +74,12 @@ The first independent audit found two experiments aimed at a different outcome a
 
 The scanner ignores common vendor, fixture and test directories. It uses file-local supporting evidence for operations such as storage rollback and CLI interaction. Some UI, time and API signals can span files. Use `--add` to restore broad coverage when implementations are dynamic or split across modules. Review excluded behavior against the requirements, including features that have no source yet.
 
-Historical experiments use trigger tokens, simple English inflections, query overlap with the proposed experiment and supporting implementation terms. Exact project lookups bypass the two-per-family cap. Other queries keep it. Release leads are ranked by term rarity and normalized for length. A focused suggestion requires local corroboration. A direct lookup can retrieve absent features without inspecting any checkout. Results are capped at five in each list. Search quality depends on query terms and code vocabulary. Inspect the linked line before relying on a historical claim. No retrieved item runs code, authorizes an action or automatically blocks a release.
+Use `suggest` for task terms supported by the checkout and `lookup` for features that may be entirely missing. Check the linked source against your version and deployment conditions. The first page can contain up to ten experiments, five release leads and five commit leads. For more results read the desired list's value in `next_offsets` and repeat the same command with `--offset` and that number. Each list advances by the supplied offset. Track lists separately to avoid skipping results. Search results alone cannot block or approve a release.
+
+```sh
+python -B skills/production-readiness/scripts/ready.py lookup --terms "retry delay callback"
+python -B skills/production-readiness/scripts/ready.py lookup --terms "retry delay callback" --offset 5
+```
 
 ## Scope regressions
 

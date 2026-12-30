@@ -3,6 +3,7 @@
 import json
 import re
 from collections import Counter
+from datetime import date
 from functools import lru_cache
 from math import log
 from pathlib import Path
@@ -14,10 +15,15 @@ INDEX = ROOT / "history.json"
 CARDS = ROOT / "experiments.json"
 VOCAB = ROOT / "vocabulary.json"
 FAILURES = ROOT / "failures.json"
+FIXES = ROOT / "fixes.json"
 
 
 def words(text):
     return set(re.findall(r"[a-z][a-z0-9_]{2,43}", text.lower()))
+
+
+def status_codes(text):
+    return {"status" + n for n in re.findall(r"\b([1-5]\d\d)\b", text)}
 
 
 def validate(index, cards):
@@ -151,11 +157,24 @@ def stem(w):
     return w.removesuffix("e") if len(w) > 3 else w
 
 
+@lru_cache(maxsize=4096)
 def concepts(text):
     # Compare ordinary inflections without modifying literal release searches.
     terms = words(text) | words(
         re.sub(r"([a-z])([A-Z])", r"\1 \2", text).replace("_", " ")
     )
+    # DOM handler names and HTTP response codes carry intent that plain words lose.
+    handlers = {
+        "oninput",
+        "onfocus",
+        "onblur",
+        "onsubmit",
+        "onclick",
+        "onchange",
+        "onkeydown",
+    }
+    terms.update(w[2:] for w in terms & handlers)
+    terms.update(status_codes(text))
     return {
         stem(w)
         for w in terms
@@ -268,6 +287,13 @@ def grounded(name, intent, by_term, evidence):
     core, topic, cues, tokens = index[name]
     shared = tokens & by_term.keys()
     query = tokens & intent
+    codes = {t for t in intent if re.fullmatch(r"status[1-5]\d\d", t)}
+    if (
+        codes
+        and any(re.fullmatch(r"status[1-5]\d\d", t) for t in core)
+        and not codes & core
+    ):
+        return None
     if not shared:
         return None
     refs = corroborate(set().union(*(by_term[t] for t in shared)), evidence)
@@ -284,16 +310,19 @@ def grounded(name, intent, by_term, evidence):
     presentation = concepts(
         "tooltip font color colour padding align wording typography spelling layout theme icon accessibility decorative announce aria contrast typography"
     )
-    if intent & presentation and not query & presentation:
-        return None
+    style_only = intent & presentation and not query & presentation
     source = weight(local) + 0.5 * weight(local & core)
     question = weight(query) + 0.4 * weight(query & cues)
+    if codes & core:
+        question += weight(codes & core)
     # Distinctive API combinations can identify a failure even when
     # the report only describes a downstream effect.
     signature = weight(local & core)
     # Rare API evidence and a corroborating symptom can bridge plain language.
     bridge = weight(query & (cues | core))
     distinctive = {t for t in local & core if len(t) >= 7 and weights[t] >= 4}
+    if style_only and not (distinctive and len(local & core) >= 4):
+        return None
     if len(distinctive) >= 2 or (
         distinctive and len(local & core) >= 3 and signature >= 12
     ):
@@ -302,6 +331,14 @@ def grounded(name, intent, by_term, evidence):
         question = max(question, 6.5)
     elif signature >= 13 and len(local & core) >= 3 and query:
         question = max(question, 5.5)
+    elif signature >= 10 and len(local) >= 3 and len(distinct) >= 3:
+        # A concentrated API signature can stand on its own when users describe
+        # the effect in business terms. Rank it below corroborated symptoms.
+        return min(8, source**0.5), refs
+    elif signature >= 8 and len(local & core) >= 2 and len(local) >= 3 and query:
+        return min(8, (source * question) ** 0.5), refs
+    elif len(local & core) >= 2 and len(query & cues) >= 2 and bridge >= 7:
+        question = max(question, 10)
     elif (
         not query - topic
         or source < 7
@@ -319,9 +356,115 @@ def grounded(name, intent, by_term, evidence):
     return score, refs
 
 
-def search(query, evidence=None, limit=5):
+@lru_cache(maxsize=1)
+def fixes():
+    """Index upstream summaries once per process. Never execute or trust their text."""
+    sources = json.loads(FAILURES.read_bytes(), object_pairs_hook=unique_keys)
+    data = json.loads(FIXES.read_bytes(), object_pairs_hook=unique_keys)
+    require(data.keys() == sources.keys(), "Unexpected fix projects")
+    rows = []
+    postings = {}
+    seen = set()
+    for project, group in data.items():
+        repo = group["repository"]
+        require(
+            repo == sources[project]["repository"] and group["records"],
+            "Invalid repository",
+        )
+        for row in group["records"]:
+            sha, title, day = row["sha"], row["title"], row["date"]
+            require(
+                re.fullmatch("[a-f0-9]{40}", sha)
+                and sha not in seen
+                and 20 <= len(title) <= 180
+                and title.isprintable()
+                and date.fromisoformat(day).isoformat() == day,
+                "Invalid upstream reference",
+            )
+            seen.add(sha)
+            terms = concepts(title)
+            for term in terms:
+                postings.setdefault(term, []).append(len(rows))
+            rows.append(
+                (
+                    project,
+                    terms,
+                    {
+                        "project": project,
+                        "date": day,
+                        "title": title,
+                        "source": f"https://github.com/{repo}/commit/{sha}",
+                    },
+                )
+            )
+    return rows, postings
+
+
+def fix_leads(query, intent, by_term, evidence):
+    names = {r["project"] for r in failures()}
+    # A common word such as "next" does not identify a dependency.
+    projects = {
+        p
+        for p in names
+        if re.search(r"\b" + re.escape(p) + r"\b", query, re.IGNORECASE)
+    }
+    terms = intent - {t for project in projects for t in concepts(project)}
+    if not intent:
+        projects = {p for p in names if "." not in p and concepts(p) <= by_term.keys()}
+        if not projects:
+            return []
+    rows, postings = fixes()
+    candidates = (
+        {i for term in terms for i in postings.get(term, ())}
+        if terms
+        else range(len(rows))
+    )
+    ranked = []
+    for i in candidates:
+        project, tokens, row = rows[i]
+        if projects and project not in projects:
+            continue
+        matched = tokens & terms
+        if len(matched) < min(len(terms), 1 if projects else 2):
+            continue
+        refs = {}
+        if evidence is not None:
+            local = (tokens | concepts(project)) & by_term.keys()
+            refs = corroborate(set().union(*(by_term[t] for t in local)), evidence)
+            witnesses = set().union(*(concepts(k) for k in refs))
+            grounded = tokens & witnesses
+            if not intent:
+                # Without a task require the dependency plus two title terms in the same file.
+                if not (
+                    concepts(project) <= witnesses
+                    and len(grounded - concepts(project)) >= 2
+                ):
+                    continue
+                matched = grounded
+            elif not refs or not (matched & grounded or concepts(project) <= witnesses):
+                continue
+        score = sum(log(1 + len(rows) / len(postings[t])) for t in sorted(matched))
+        score /= (len(tokens) + 4) ** 0.35
+        ranked.append(
+            (
+                score,
+                row["date"],
+                row["source"],
+                {
+                    **row,
+                    "matched": sorted(matched),
+                    "evidence": sorted(set(refs.values())),
+                },
+            )
+        )
+    return [r[-1] for r in sorted(ranked, reverse=True)]
+
+
+def search(query, evidence=None, limit=None, offset=0):
+    require(type(offset) is int and offset >= 0, "Invalid search offset")
+    require(limit is None or (type(limit) is int and limit > 0), "Invalid search limit")
     cases, cards, weights = load()
-    focus = words(query)
+    focus = words(query) | status_codes(query)
     local = set(evidence or {})
     require(focus or evidence is not None, "Supply engineering terms")
     results = []
@@ -339,14 +482,11 @@ def search(query, evidence=None, limit=5):
 
     def consider(row, tags, origin):
         name = row["id"]
-        keys = words(row["terms"])
+        keys = words(row["terms"]) | status_codes(row["terms"])
         project = row.get("project")
         if exact and project not in exact:
             return
         hit = keys & focus
-        triggers = concepts(row["terms"])
-        context = concepts(row["probe"] + " " + name.replace(".", " "))
-        intent_hit = (triggers | context) & intent
         if evidence is not None and intent and not exact:
             ranked = grounded(name, intent, by_term, evidence)
             if ranked:
@@ -364,17 +504,24 @@ def search(query, evidence=None, limit=5):
                 )
             return
 
+        triggers = concepts(row["terms"])
+        context = concepts(row["probe"] + " " + name.replace(".", " "))
+        intent_hit = (triggers | context) & intent
         matches = keys & local
         source_words = words(origin.replace("-", " "))
         named = (
             not project and bool(source_words & (local | focus)) and bool(intent_hit)
         )
-        if (
-            not exact
-            and focus
-            and not (hit or (evidence is not None and (intent_hit or named)))
-        ):
-            return
+        if not exact and focus and not hit:
+            if evidence is not None:
+                if not (intent_hit or named):
+                    return
+            else:
+                core, _, cues, _ = profiles()[0][name]
+                aliases = (core | cues) & intent
+                if len(aliases) < 2 or not aliases & core:
+                    return
+                intent_hit.update(aliases)
         if named:
             matches.update(source_words & local)
         for token in triggers:
@@ -447,15 +594,30 @@ def search(query, evidence=None, limit=5):
     for row in failures():
         consider(row, words(row["terms"]), row["project"])
     selected = []
+    deferred = []
     groups = Counter()
-    best = max((item[0] for item in results), default=0)
+    best = {}
+    scoped = {
+        row["evidence"][0].rsplit(":", 1)[0]
+        for _, name, row in results
+        if row["evidence"] and profiles()[0][name][3] & intent
+    }
     for score, name, row in sorted(results, key=lambda x: (-x[0], x[1])):
-        if evidence is not None and intent and not exact and score < best * 0.97:
-            continue
+        if evidence is not None and intent and not exact:
+            # A second file must match the task too. Otherwise a high-scoring
+            # unrelated library can displace an operation the user named.
+            path = row["evidence"][0].rsplit(":", 1)[0]
+            if score < best.setdefault(path, score) * 0.97:
+                continue
+            if scoped and path not in scoped:
+                continue
         group = name.split(".")[0]
         if exact or groups[group] < 2:
             selected.append(row)
             groups[group] += 1
+        else:
+            deferred.append(row)
+    selected.extend(deferred)
     leads = []
     if focus and not exact:
         for ref, (project, url, tags) in cases.items():
@@ -472,7 +634,27 @@ def search(query, evidence=None, limit=5):
                     {"source": url, "terms": sorted(tags), "matched": sorted(overlap)},
                 )
             )
-    return {
-        "experiments": selected[:limit],
-        "release_leads": [row for _, _, row in sorted(leads, reverse=True)[:limit]],
-    }
+    response = {"next_offsets": {}}
+    # When an implementation is missing, keep one strong request-only lead
+    # separate from experiments supported by local code.
+    if evidence is not None and intent and not selected and not offset and focus:
+        candidates = search(query, limit=1)["experiments"]
+        if candidates:
+            key = candidates[0]["id"]
+            index, weights = profiles()
+            core, _, cues, tokens = index[key]
+            overlap = tokens & intent
+            if (len(overlap) >= 3 and core & intent and len(cues & intent) >= 2
+                    and sum(weights[t] for t in sorted(overlap)) >= 14):
+                response["request_only"] = candidates
+
+    def page(key, rows, size):
+        end = offset + (limit or size)
+        response[key] = rows[offset:end]
+        if len(rows) > end:
+            response["next_offsets"][key] = end
+
+    page("experiments", selected, 10)
+    page("release_leads", [r for _, _, r in sorted(leads, reverse=True)], 5)
+    page("fix_leads", fix_leads(query, intent, by_term, evidence), 5)
+    return response

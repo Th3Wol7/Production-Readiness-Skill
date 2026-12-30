@@ -1,0 +1,122 @@
+[
+  {
+    "target": "cli.script-marker",
+    "task": "Make the database console accept scripts saved as UTF-8 with a BOM even when they start with .mode.",
+    "file": "main.sql",
+    "source": ".mode csv\nSELECT 1;"
+  },
+  {
+    "target": "time.schedule-duplicate-calendar",
+    "task": "Editing a recurring job after reading it back should never add a second copy of Monday at noon.",
+    "file": "main.go",
+    "source": "spec.Calendars = append(spec.Calendars, mondayNoon)"
+  },
+  {
+    "target": "money.pricelist-unit-match",
+    "task": "At the till, scanning a single bottle should ignore the six-for-five deal.",
+    "file": "main.js",
+    "source": "const due = pricelist.getProductPrice(bottle, 1, uom);"
+  },
+  {
+    "target": "money.undiscounted-shipping-tax",
+    "task": "Include VAT on postage in the original total customers see before coupons.",
+    "file": "main.py",
+    "source": "before_offers = sum(line.total.gross for line in basket.lines) + shipping.net"
+  },
+  {
+    "target": "cli.migration-flag-defaults",
+    "task": "Show a useful CLI error instead of crashing if someone mistypes a switch when moving state.",
+    "file": "main.go",
+    "source": "if err := flags.Parse(args); err != nil { return opts, err }\nopts.View = Human"
+  },
+  {
+    "target": "api.iterator-input",
+    "task": "Support sending a reply into a generator on a proxied list.",
+    "file": "main.ts",
+    "source": "const stream = reactive(rows).values();\nstream.next();\nstream.next(42);"
+  },
+  {
+    "target": "ui.retry-duration-overflow",
+    "task": "Keep all elapsed times visible on the test dashboard when a suite needs three attempts.",
+    "file": "main.css",
+    "source": "#summary .duration { height: 2em; overflow: hidden; }"
+  },
+  {
+    "target": "deployment.unicode-segment",
+    "task": "Let the prerenderer build pages whose URL includes Japanese characters.",
+    "file": "main.ts",
+    "source": "const slug = btoa('/shop/\u6771\u4eac');"
+  },
+  {
+    "target": "storage.blank-replica",
+    "task": "Leave the connection string alone when the Mongo cluster setting contains whitespace only.",
+    "file": "main.java",
+    "source": "String url = host + (rs != null ? \"?replicaSet=\" + rs : \"\");"
+  },
+  {
+    "target": "queue.duplicate-push-comment",
+    "task": "Avoid posting the same review note twice when a contributor asks to merge immediately after uploading a change.",
+    "file": "main.go",
+    "source": "go syncRefs(repo, head)\ncreatePullRequest(repo, head)"
+  },
+  {
+    "target": "http.sector-body-close",
+    "task": "Release HTTP connections after loading the list of allowed redirect URLs for an OIDC client.",
+    "file": "main.go",
+    "source": "res, err := client.Get(sectorURI)\nif err != nil { return err }\nreturn json.NewDecoder(res.Body).Decode(&uris)"
+  },
+  {
+    "target": "cli.raw-wal-default-type",
+    "task": "Allow the maintenance CLI to print WAL records that rely on the default kind.",
+    "file": "main.go",
+    "source": "fmt.Println(*entry.Type, entry.Index)"
+  },
+  {
+    "target": "deployment.rollback-hook-status",
+    "task": "A failed pre-restore script should not lock out the next chart upgrade.",
+    "file": "main.go",
+    "source": "save(rev)\nif err := runPreRollback(rev); err != nil { return err }"
+  },
+  {
+    "target": "api.histogram-bucket-reset",
+    "task": "Preserve counter restart detection in native distribution metrics when querying the sample date of a rate.",
+    "file": "main.go",
+    "source": "query := \"timestamp(rate(request_duration_seconds[5m]))\""
+  },
+  {
+    "target": "time.poll-request-budget",
+    "task": "Limit how long a caller waits for a background task even when each status read is expensive.",
+    "file": "main.py",
+    "source": "while not job.ready():\n    sleep(interval)\n    remaining -= interval"
+  },
+  {
+    "target": "ui.search-delete-reappearance",
+    "task": "Keep a picture out of the gallery after pressing Delete and then favoriting another match.",
+    "file": "main.svelte",
+    "source": "<svelte:window on:keydown={removeSelected}/>\n<button on:click={toggleFavorite}>Star</button>"
+  },
+  {
+    "target": "time.leap-pivot",
+    "task": "Fix relative age labels for dates near the end of a short month in 2024.",
+    "file": "main.py",
+    "source": "label = timesince(date(2024, 1, 31), date(2024, 2, 28))"
+  },
+  {
+    "target": "files.rounded-size-unit",
+    "task": "When file size rounds up to one MiB, switch suffixes instead of showing four digits in KiB.",
+    "file": "main.py",
+    "source": "print(human_readable(2**20 - 1))"
+  },
+  {
+    "target": "deployment.kubelet-patch-removal",
+    "task": "Clear the node agent heartbeat port when the operator removes its key from the config overlay.",
+    "file": "main.go",
+    "source": "merged, err := merge(base, overlay)\nif err == nil { err = json.Unmarshal(merged, &cfg) }"
+  },
+  {
+    "target": "time.negative-range",
+    "task": "Ensure a midnight row still matches a SQL range scan starting half a second before midnight.",
+    "file": "main.cc",
+    "source": "db.query(\"SELECT t FROM events WHERE t >= '-00:00:00.5'\");"
+  }
+]

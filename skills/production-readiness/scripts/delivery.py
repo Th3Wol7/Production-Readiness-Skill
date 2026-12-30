@@ -64,7 +64,8 @@ def inventory(task, rows, web=False, fresh=False):
                     anchors.setdefault(kind + ":" + rel, []).append(ref)
     evidence = {}
     catalog.inspect(root, [], evidence)
-    experiments = history.search(task, evidence)["experiments"]
+    matches = history.search(task, evidence)
+    experiments = matches["experiments"]
     for row in experiments:
         anchors["experiment:" + row["id"]] = row["evidence"]
     return {
@@ -77,6 +78,10 @@ def inventory(task, rows, web=False, fresh=False):
             if any(a.startswith(f"contrast:{k}:") for a in anchors)
         },
         "experiments": experiments,
+        "request_only": matches.get("request_only", []),
+        "next_offsets": matches["next_offsets"],
+        "fix_leads": matches["fix_leads"],
+        "release_leads": matches["release_leads"],
         "obligations": rows,
         "impact": impact.analyze(root, task)[0],
     }

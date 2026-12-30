@@ -1,6 +1,8 @@
 # Coverage review
 
-Read each row against the product promises. Add as many checks per area as needed. For inapplicable scenarios record the reason and cover the actual boundary instead. Group related checks only if one failing case fails the command.
+Choose checks based on the outcome a user relies on. If a customer receives an order number, for example, find that order after a restart. Repeat the request and check for a duplicate charge.
+
+Use this table to review any plan. For an existing [six-area gate](#six-area-gate), keep all six areas and add as many checks as needed. Explain exclusions and test the boundary that actually applies. Group related checks only when a single failure fails the command.
 
 | Area | What to exercise | Example observation |
 | --- | --- | --- |
@@ -15,7 +17,39 @@ For every check ask what plausible defect would still pass. Inspect skipped suit
 
 For visual or manual proof, retain a reviewed artifact and a test that validates its target and provenance. If automated verification cannot establish the observation, identify the remaining human judgment explicitly. Never substitute a command that just prints success.
 
+## Six-area gate
+
+Use this separate contract when a project needs a named command for each area. If you already have an engine plan that covers the same work, use [the combined workflow](RUN.md#full-workflow) directly. A web release also needs an engine plan and independent review.
+
+1. From the app root, run `python -B READY gate init` once. Replace `READY` with the installed path to `scripts/ready.py`. For an existing plan, review `.readiness/plan.json` instead.
+2. Fill in each entry in `checks`. Give each check a unique ID and a distinct command. Supply the path to a real project test as a separate argument. A failed or skipped test and a missing dependency must each return a nonzero exit code.
+3. For decisions, specify at least two cases with different expected results. The example below checks the amount due on two receipts. Add the other five areas before freezing.
+
+```json
+{
+  "id": "total",
+  "area": "data",
+  "expect": "Applying the discount changes the amount due",
+  "argv": ["python", "tests/receipt.py"],
+  "cases": {"standard": 30, "discounted": 24}
+}
+```
+
+4. Review every command and show that a plausible broken result fails. Freeze once with `python -B READY gate freeze --decisions`. For work without observable decisions, omit `--decisions` and document why.
+5. Run `python -B READY gate run` and then `python -B READY gate verify` in the same trusted checkout. Require exit code 0 from both in CI. Each command in the plan gets 300 seconds. Check `.readiness/evidence.json` for exit codes and the last 2 KiB of output per check.
+6. Preserve tests, `.readiness/plan.json`, and `.readiness/lock.json` in version control. Use `.readiness/*.json text eol=lf` in `.gitattributes`. Ignore `.readiness/evidence.*` and `.readiness/running/`. Keep secrets out of logs.
+
+If a run stops unexpectedly, confirm no process is active before clearing an abandoned `.readiness/running/`. If the contract needs to change, save the old evidence outside the application and review any removed checks before freezing a replacement.
+
+### What verification covers
+
+The gate checks the locked plan, project path, file contents and modes, gate code, results, and 24-hour freshness. Rerun after environment, service, dependency, or source changes. The snapshot skips the root `.readiness` folder and directories named `.git`, `node_modules`, `.venv`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, and `.ruff_cache`. Links in the scanned tree are unsupported.
+
+Local checksums detect changes. A writer can replace both the results and checksums. Protect the contract and CI configuration. Regenerate evidence in a trusted job and check the deployed artifact independently.
+
 ## How to prove a decision
+
+For a gate entry with `cases`, emit only a UTF-8 JSON object of observed results. Keep combined output, including stderr, within 2,048 bytes. The gate compares names and values on run and verify. Object key order is immaterial. List order, duplicate keys, extra keys, and numeric types matter. Frozen cases apply even if you omitted `--decisions` at freeze.
 
 Build paired fixtures from one valid starting point. Change one input at a time. When conditions can overlap, exercise each separately and together. Check the winning value, the attributes that must stay unchanged and any forbidden output. For invalid inputs, confirm the intended diagnostic and absence of side effects. Another error is a failed test.
 

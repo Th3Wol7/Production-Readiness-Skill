@@ -1,5 +1,6 @@
 """Exercise combined and standalone operation through the installed entry point."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,7 @@ entry = skill / "scripts/ready.py"
 
 
 def call(*args, status=0):
-    p = subprocess.run([sys.executable, "-B", entry, *args], cwd=root, capture_output=True)
+    p = subprocess.run([sys.executable, "-B", entry, *args], cwd=root, capture_output=True, check=False)
     assert p.returncode == status, (args, p.stderr[-500:], p.stdout[-700:])
     return p.stdout
 
@@ -41,11 +42,11 @@ with tempfile.TemporaryDirectory() as folder:
         "retain": [["previous.json", "current.json"]],
     }
     for name in ("a", "b"):
-        put(root / (name + ".json"), {"result": dict(base=1, equivalent=1, changed=2, incomplete=None)})
+        put(root / (name + ".json"), {"result": {"base": 1, "equivalent": 1, "changed": 2, "incomplete": None}})
     for name in ("left", "right"):
-        put(root / (name + ".json"), [dict(name="shared", n=n) for n in [1, 2]])
+        put(root / (name + ".json"), [{"name": "shared", "n": n} for n in [1, 2]])
     for name in ("previous", "current"):
-        put(root / (name + ".json"), dict(read=True))
+        put(root / (name + ".json"), {"read": True})
     put(root / "readiness.json", config)
     scan = json.loads(call("--task-file", "task.txt"))
     outside = json.loads(call("--implementation", str(entry), status=1))
@@ -70,6 +71,17 @@ with tempfile.TemporaryDirectory() as folder:
         row.update(expect="probe runs", argv=[sys.executable, "-B", "test_probe.py", row["area"]])
     put(state / "plan.json", checks)
     call("gate", "freeze")
+    def hook(phase):
+        packet = {"hook_event_name": phase, "session_id": "test", "cwd": str(root),
+                  "last_assistant_message": "READY"}
+        result = subprocess.check_output(
+            [sys.executable, "-I", "-B", entry.with_name("guard.py")],
+            input=json.dumps(packet).encode(), env=dict(os.environ, HOME=str(state), USERPROFILE=str(state))
+        )
+        return json.loads(result)
+
+    assert "Discovery ran" in hook("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"]
+    assert hook("Stop")["decision"] == "block"
     report = json.loads(call("--run"))
     assert report["status"] == "VERIFIED" and (state / "built").is_file()
     assert [s["step"] for s in report["steps"]] == [
@@ -77,9 +89,11 @@ with tempfile.TemporaryDirectory() as folder:
         "retain", "finish verify", "gate verify", "engine verify"
     ]
     (state / "built").unlink()
+    assert hook("Stop") == {}
     assert json.loads(call("--verify"))["status"] == "VERIFIED"
     assert not (state / "built").exists()
-    put(root / "current.json", dict(read=False))
+    put(root / "current.json", {"read": False})
+    assert hook("Stop")["decision"] == "block"
     call("--verify", status=1)
     assert json.loads(call("--run", status=1))["steps"][-1] == {"step": "retain", "exit": 1}
     call("--verify", status=1)

@@ -1,5 +1,7 @@
 # Acceptance record
 
+For the latest historical search comparison see [retrieval results and limitations](benchmark/RETRIEVAL.md). The original contract checks below cover earlier builds.
+
 **Mechanical checks passed. Full host acceptance remains unverified.**
 
 The [v1 contract](benchmark/README.md), public tests and [independent fingerprints](benchmark/seals.txt) were frozen at 00417e6 before implementation. Both additional suites matched their recorded SHA-256 values. [Windows and Linux CI](https://github.com/Th3Wol7/Production-Readiness-Skill/actions/runs/52554073072) tested 24dc10a.

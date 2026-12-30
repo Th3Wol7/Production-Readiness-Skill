@@ -1,6 +1,6 @@
 # Engineering reference coverage
 
-All 34 reference projects contribute three distinct upstream fixes each. Each link below opens a specific commit. The [offline records](skills/production-readiness/knowledge/failures.json) pair these 102 failures with the changed file, trigger vocabulary and a proposed regression experiment.
+[Search results](benchmark/RETRIEVAL.md) cover two different kinds of evidence. The [automatically collected index](CURATION.md) points to potential fixes across all 34 projects. This page lists the smaller reviewed set. Each reference project contributes three distinct fixes here. Each link below opens a specific commit. The [offline records](skills/production-readiness/knowledge/failures.json) pair these 102 failures with the changed file, trigger vocabulary and a proposed regression experiment.
 
 For example, run `python -B /path/to/production-readiness/scripts/engine.py lookup --terms "MariaDB"` to find an index range error at zero across a negative fractional time boundary. Use the exact project names below. For a search using local implementation evidence, use `suggest --terms "index fractional time range"`. Confirm the affected version and behavior locally.
 
