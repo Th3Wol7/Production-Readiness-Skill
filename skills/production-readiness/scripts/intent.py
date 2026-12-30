@@ -30,11 +30,12 @@ def infer(name, rule, sources):
     automatic = "models" not in rule
     if automatic:
         gate.require(
-            set(rule) <= {"anchors", "budget"},
-            "Automatic rules accept anchors and budget only",
+            set(rule) <= {"anchors", "budget", "modes"},
+            "Automatic rules accept anchors, modes and budget only",
         )
         models, cases = scenarios.generate(rule["anchors"])
     else:
+        gate.require("modes" not in rule, "Use grid for manual model axes")
         models, cases = rule["models"], rule["cases"]
     gate.require(
         isinstance(models, dict)
@@ -83,7 +84,32 @@ def infer(name, rule, sources):
         rows.append({"case": case, "predictions": guesses, "kind": kind})
     candidates = len(rows)
     if automatic:
-        rows = scenarios.select(rows, survivors, rule.get("budget", 24))
+        budget = rule.get("budget", 24)
+        if "modes" in rule:
+            axes = rule["modes"]
+            gate.require(
+                isinstance(axes, dict)
+                and axes
+                and all(
+                    isinstance(key, str)
+                    and key.strip()
+                    and isinstance(values, list)
+                    and len(values) >= 2
+                    and len(scenarios.unique(values)) == len(values)
+                    for key, values in axes.items()
+                ),
+                "Supply distinct mode choices",
+            )
+            modes = grid(**axes)
+            gate.require(
+                type(budget) is int and 3 * len(modes) <= budget <= 256,
+                "Allow at least three probes per mode combination, up to 256 total",
+            )
+            selected = scenarios.select(rows, survivors, budget // len(modes))
+            candidates *= len(modes)
+            rows = [{**r, "mode": mode} for r in selected for mode in modes]
+        else:
+            rows = scenarios.select(rows, survivors, budget)
     gaps = []
     if not survivors:
         gaps.append("No interpretation fits the evidence")
@@ -141,14 +167,22 @@ def run(frozen, observe):
             if row["kind"] == "unknown":
                 continue
             expected = row["predictions"][decision["survivors"][0]]
+            context = {"mode": row["mode"]} if "mode" in row else {}
             try:
-                actual = copy_json(observe(name, copy_json(row["case"])))
+                extra = [copy_json(row["mode"])] if "mode" in row else []
+                actual = copy_json(observe(name, copy_json(row["case"]), *extra))
             except Exception as error:  # noqa: BLE001 - record adapter failures separately
                 errors.append(
-                    {"rule": name, "case": row["case"], "error": type(error).__name__}
+                    {
+                        "rule": name,
+                        "case": row["case"],
+                        **context,
+                        "error": type(error).__name__,
+                    }
                 )
                 continue
             record = {
+                **context,
                 "rule": name,
                 "case": row["case"],
                 "kind": row["kind"],

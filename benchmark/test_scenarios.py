@@ -55,7 +55,7 @@ def invoke(flag, filename, expected=0):
         check=False,
     )
     assert p.returncode == expected, (p.stderr[-500:], p.stdout[:300])
-    return json.loads(p.stdout)
+    return json.loads(p.stdout) if p.stdout else {}
 
 
 with tempfile.TemporaryDirectory() as folder:
@@ -84,4 +84,31 @@ with tempfile.TemporaryDirectory() as folder:
     unsure = invoke("--freeze", "c.json")["decisions"][0]
     assert unsure["evidence_needed"] is not None and len(unsure["probes"]) == 3
     assert invoke("--seal", "c.json", 1)["pending"] == ["chars"]
+    modes = {"quiet": [False, True], "report": ["all", "short"]}
+    rule = {
+        "anchors": [
+            ({"needle": "X", "text": "aX"}, True, "public.txt", quote),
+            ({"needle": "X", "text": "x"}, False, "public.txt", quote),
+        ],
+        "budget": 24,
+        "modes": modes,
+    }
+    path.write_text(
+        "RULES="
+        + repr({"find": rule})
+        + """
+def observe(name,x,mode):
+    found = x['needle'] in x['text']
+    return not found if mode['quiet'] and mode['report']=='short' else found
+"""
+    )
+    rows = invoke("--freeze", "modes.json")["decisions"][0]["probes"]
+    assert len(rows) == 24 and all("mode" in r for r in rows)
+    result = invoke("--seal", "modes.json", 1)
+    assert len(result["violations"]) == 6 and not result["errors"]
+    assert all(
+        v["mode"] == {"quiet": True, "report": "short"} for v in result["violations"]
+    )
+    path.write_text(path.read_text().replace("'budget': 24", "'budget': 8"))
+    assert not invoke("--freeze", "invalid.json", 1)
 print("Verified generated alternatives, bounded selection, controls and ambiguity")

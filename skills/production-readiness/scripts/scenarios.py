@@ -144,6 +144,13 @@ def search(seed, expected):
             ),
             "ignore case": lambda c: c["text"].casefold().count(c["needle"].casefold()),
         }
+    if type(expected) is bool:
+        models = {
+            "contains": lambda c: c["needle"] in c["text"],
+            "exact": lambda c: c["needle"] == c["text"],
+            "prefix": lambda c: c["text"].startswith(c["needle"]),
+            "ignore case": lambda c: c["needle"].casefold() in c["text"].casefold(),
+        }
     cases = []
     for n in unique([needle, "a", "aa", "é", "."]):
         for s in [

@@ -26,11 +26,19 @@ Use one rule per business decision with up to 32 representative anchors. Generat
 | Text to integer | Character count, byte count or trimmed length. Includes whitespace and multibyte combinations. |
 | Text to text | Preserve, trim, collapse spaces, normalize newlines or infer scalar types. Include examples such as quoted numbers, significant spaces and line endings. |
 | List to list or integer | Ordering, duplicates, missing values, counts and integer totals. Include reversals, repeated elements and ordering ties in the evidence. |
-| {"text": "aba", "needle": "a"} to list of zero-based offsets or count | Literal search with character or byte offsets, overlap, first match, line or occurrence count and case handling. Try repeated, adjacent and multibyte matches. |
+| {"text": "aba", "needle": "a"} to list of zero-based offsets, count or presence boolean | Literal search with character or byte offsets, overlap, first match, line or occurrence count and case handling. Try repeated, adjacent and multibyte matches. |
 
 Generate and inspect the lock before any target execution. Use the public task and help as anchors, keep adapters thin and invoke real operations. For example, to test a formatter give it each generated value and read back the consumer's parsed value. For a query, insert the generated records and observe the real aggregate. Supply literal needles as data. Never interpolate generated strings into shell commands, query syntax or code.
 
 The generated count in each decision is the number of fresh candidates before selection. The default budget is 24 per rule. Selection retains available controls, challenges and unresolved cases, then prioritizes fresh disagreements between pairs of models. The budget limits selected probes. Coverage remains conditional on the examples, supported domain and selected probes. Do not execute inputs outside the business domain. Use manual rules for unsupported shapes, nonintegral rates, complex lifecycles or custom constraints. Keep old seals and distinguish later probes from blind discoveries.
+
+### Combine inputs with operating modes
+
+Look for options that change the path to a result. If a customer can retrieve the same decision through a batch job, a summary and an interactive view, test the same generated data on each. For a rule with anchors only, add a modes field such as `"modes": {"summary": [False, True], "batch": [False, True]}`. Use `observe(rule, case, mode=None)`. It receives a dictionary for every mode combination. Explicitly normalize the result to the same unit and meaning on each path. Use separate rules if the correct answer changes.
+
+Each axis needs at least two distinct values. Budget at least three probes per combination and up to 256 total per decision. Selection divides the budget evenly and repeats the highest ranked cases across all combinations. Reports preserve the mode for each observation and error. Confirm all combinations are valid before launch.
+
+For subprocesses use absolute executable paths resolved before changing the working directory, especially on Windows. Read back missing fields explicitly when presence matters. An unexpected exception identifies a broken observation, not a confirmed violation.
 
 ## Minimal working example
 
