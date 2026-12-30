@@ -1,5 +1,7 @@
 # Independent verification
 
+For web delivery, include the [independent first-use study](USABILITY.md) before freeze. Verification needs both the visual review and an independent session on the same candidate.
+
 Use Python 3.10 or newer from the application environment. Run at the project root. Replace ENGINE with the absolute path of this skill's scripts/engine.py. No network, package manager or background service is needed.
 
 ## Delivery mode

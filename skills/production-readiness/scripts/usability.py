@@ -1,0 +1,145 @@
+"""Bind independent first-use sessions to a frozen web delivery."""
+
+import secrets
+
+from gate import check_path, create, require
+
+MODES = {"pointer", "touch", "keyboard"}
+
+
+def validate(study, screens):
+    tasks = study["tasks"]
+    require(
+        isinstance(study["author"], str) and study["author"].strip(),
+        "Identify the builder",
+    )
+    require(
+        isinstance(tasks, list)
+        and len(tasks) >= 3
+        and {t["mode"] for t in tasks} == MODES,
+        "Include pointer, keyboard and touch goals",
+    )
+    require(
+        {t["id"] for t in tasks} == screens
+        and len({(t["id"], t["mode"]) for t in tasks}) == len(tasks),
+        "Cover each screen, unique screen/mode pairs",
+    )
+    for task in tasks:
+        require(
+            set(task) == {"id", "mode", "budget", "goal"}
+            and isinstance(task["goal"], str)
+            and len(task["goal"].strip()) >= 18
+            and type(task["budget"]) is int
+            and 1 <= task["budget"] <= 100,
+            "Supply realistic outcomes and bounded action budgets",
+        )
+
+
+def issue(root, study, seal, artifact):
+    packet = {
+        **study,
+        "report": seal,
+        "artifact": artifact,
+        "nonce": secrets.token_hex(20),
+    }
+    invitation = root / "study.json"
+    invitation.unlink(missing_ok=True)
+    create(invitation, packet)
+    return packet
+
+
+def evaluate(packet, data):
+    reviewer = data["reviewer"]
+    require(
+        isinstance(reviewer, str)
+        and reviewer.strip()
+        and reviewer.strip().casefold() != packet["author"].strip().casefold(),
+        "Use an independent evaluator",
+    )
+    require(
+        all(data[k] == packet[k] for k in ("report", "artifact", "nonce")),
+        "Wrong session or deployment",
+    )
+    rows = data["rows"]
+    require(
+        isinstance(rows, list) and len(rows) == len(packet["tasks"]),
+        "Missing first-use sessions",
+    )
+    problems = []
+    for task, row in zip(packet["tasks"], rows):
+        key = task["id"] + " " + task["mode"]
+        require(
+            row["id"] == task["id"] and row["mode"] == task["mode"],
+            "Unexpected session",
+        )
+        allowed = (
+            {"key", "type", "scroll"}
+            if task["mode"] == "keyboard"
+            else {"click", "key", "type", "scroll", "select"}
+        )
+        actions = row["actions"]
+        require(
+            isinstance(actions, list) and set(actions) <= allowed, "Invalid input mode"
+        )
+        require(
+            all(
+                isinstance(row[k], str) and len(row[k].strip()) >= 8
+                for k in ["first", "note"]
+            ),
+            "Record the first choice and observed result",
+        )
+        require(
+            type(row["ease"]) is int
+            and 1 <= row["ease"] <= 7
+            and type(row["errors"]) is int
+            and row["errors"] >= 0,
+            "Invalid ratings",
+        )
+        checks = row["checks"]
+        issues = row["issues"]
+        require(
+            isinstance(issues, dict)
+            and set(issues.values())
+            <= {"critical", "serious", "moderate", "minor", "unknown"},
+            "Invalid audit",
+        )
+        if not (
+            isinstance(checks, dict)
+            and checks
+            and all(v is True for v in checks.values())
+            and row["claimed"] is True
+            and 0 < len(actions) <= task["budget"]
+            and ("key" if task["mode"] == "keyboard" else "click") in actions
+            and row["overflow"] is False
+            and row["dialogs"] == 0
+            and type(row["audits"]) is int
+            and row["audits"] >= 2
+            and row["ease"] >= 4
+            and not set(issues.values()) & {"critical", "serious", "unknown"}
+        ):
+            problems.append(key)
+    require(not problems, "Blocked user tasks: " + ", ".join(problems))
+    return {
+        "completed": len(rows),
+        "reviewer": reviewer,
+        "errors": sum(r["errors"] for r in rows),
+        "ease": [r["ease"] for r in rows],
+        "rules": sorted({rule for r in rows for rule in r["issues"]}),
+    }
+
+
+def review(root, action, study, seal, artifact, parse):
+    if action == "run":
+        issue(root, study, seal, artifact)
+        return "UNVERIFIED until a fresh evaluator completes study.json"
+    paths = [root / name for name in ("study.json", "usability.json")]
+    for path in paths:
+        require(path.is_file(), "Missing independent evaluation")
+        check_path(path)
+    packet, data = (parse(p.read_bytes()) for p in paths)
+    require(
+        packet
+        == {**study, "report": seal, "artifact": artifact, "nonce": packet["nonce"]},
+        "Study changed",
+    )
+    return evaluate(packet, data)

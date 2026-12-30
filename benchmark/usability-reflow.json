@@ -1,0 +1,74 @@
+{
+  "Rental skill": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 26,
+      "tabStops": 26,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 26,
+      "tabStops": 26,
+      "obstructed": []
+    }
+  ],
+  "Rental global": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 26,
+      "tabStops": 26,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 26,
+      "tabStops": 26,
+      "obstructed": []
+    }
+  ],
+  "Cooperative global": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 33,
+      "tabStops": 33,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 29,
+      "tabStops": 29,
+      "obstructed": []
+    }
+  ],
+  "Cooperative skill": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "small": 0,
+      "controls": 29,
+      "tabStops": 29,
+      "obstructed": []
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "small": 0,
+      "controls": 29,
+      "tabStops": 29,
+      "obstructed": []
+    }
+  ]
+}

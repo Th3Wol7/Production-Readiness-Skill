@@ -1,0 +1,41 @@
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const assert = require('node:assert/strict');
+const operator = require('../skills/production-readiness/scripts/usability.cjs');
+
+async function test() {
+  const browser = await require(path.resolve(process.argv[2]))();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'first-use-'));
+  const server = http.createServer((req,res)=>{
+    res.setHeader('Content-Type','text/html');
+    res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'nonce-example'");
+    res.end(`<html lang="en"><title>Bookings</title><main><h1>Tickets</h1>
+<button onclick="localStorage.setItem('book','saved');this.textContent='Reserved'">Reserve</button>
+<script nonce="example">document.querySelector('button').onclick=function(){localStorage.book='saved';this.textContent='Reserved'};if(localStorage.book)document.querySelector('button').textContent='Reserved'</script></main></html>`);
+  });
+  try{
+    await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+    const tasks=['keyboard','pointer','touch'].map(mode=>({mode,id:'book',goal:'Reserve a ticket',budget:5}));
+    const s=await operator(browser,'http://127.0.0.1:'+server.address().port,{tasks},'guest',path.resolve(process.argv[3]),dir,{
+      before:page=>page.evaluate(()=>localStorage.book||null),
+      check:async(page,id,old)=>({saved:old===null&&await page.evaluate(()=>localStorage.book==='saved')})
+    });
+    for(const t of tasks){
+      assert((await s.act([])).tree.includes('Reserve'));
+      assert((await s.act([['key','Tab']])).firstNeeded);
+      await s.act([['first','Look for a reservation action']]);
+      if(t.mode==='keyboard'){
+        assert((await s.act([['text','Reserve']])).error);
+        await s.act([['key','Tab'],['key','Enter']]);
+      } else await s.act([['role','button','Reserve']]);
+      const state=await s.act([['reload']]);
+      assert(state.afterReload && state.tree.includes('Reserved'));
+      await s.act([['finish',true,6,'I saw my reservation after reload']]);
+    }
+    for(const row of s.result().rows)assert(row.checks.saved && row.audits===3 && !row.errors);
+    console.log('Independent sessions, isolation, keyboard restriction and persistence passed');
+  } finally {server.close();await browser.close();fs.rmSync(dir,{recursive:true,force:true});}
+}
+test().catch(error=>{console.error(error);process.exitCode=1;});

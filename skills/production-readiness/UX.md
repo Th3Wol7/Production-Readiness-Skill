@@ -1,5 +1,7 @@
 # Test the interface as a user
 
+For web delivery, include the [independent first-use study](USABILITY.md) before freeze. Verification needs both the visual review and an independent session on the same candidate.
+
 Launch the candidate yourself in an isolated environment. Use synthetic data, the shipped entry point and the actual service. Exercise the product before asking anyone to annotate it. Work within authorization and preserve read-only requests. Use the project's browser tooling. When unavailable use an approved isolated runner. If no real browser can run, report the browser work as unverified.
 
 ## Design from the task

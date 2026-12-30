@@ -1,11 +1,15 @@
 ---
 name: production-readiness
-description: Use when building, extending, repairing, deploying or assessing an application for real use. Launch and exercise user interfaces, inspect visual quality and accessibility, derive missing lifecycle requirements, test user journeys and operational failures, and enforce evidence before release claims. Skip unrelated questions and isolated edits with no application impact.
+description: Use when building, extending, repairing, deploying or assessing an application for real use. Launch and independently evaluate user interfaces, inspect visual quality and accessibility, derive missing lifecycle requirements, test user journeys and operational failures, and enforce evidence before release claims. Skip unrelated questions and isolated edits with no application impact.
 ---
 
 # Production readiness
 
 Own the outcome from a clean install through recovery. Preserve the requested scope. For review-only work use a disposable copy, report findings and leave the original unchanged. For implementation, fix failures and rerun until verified or blocked by a real dependency.
+
+## Independent first use
+
+For every web delivery read [USABILITY.md](USABILITY.md) and [UX.md](UX.md) first. Freeze neutral first-use goals with the journey plan. Arrange an independent operator in a fresh context, separate from the builder, with access only to the running interface. Observe real choices, completion after reload, keyboard access, touch, accessibility findings and ease. Never supply the intended path. Treat confusion and false completion as defects. Repair and repeat. The builder cannot sign off their own first-use study. If independent evaluation cannot be arranged, complete the available work and report UNVERIFIED.
 
 ## Start with the user's actual experience
 

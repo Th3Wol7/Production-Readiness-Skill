@@ -16,6 +16,7 @@ import delivery
 import experience
 import history
 import impact
+import usability
 from gate import STATE, check_path, create, digest, snapshot, unique_keys
 from handoffs import canonical
 
@@ -92,7 +93,7 @@ def prepare(plan, rules):
     insist(
         set(plan)
         - (
-            {"request", "journeys", "discovery", "outside"}
+            {"request", "journeys", "discovery", "outside", "study"}
             if delivery.DISCOVERY.exists()
             else {"request"}
         )
@@ -143,6 +144,12 @@ def prepare(plan, rules):
     insist(expected, "No positive obligations")
     if delivery.DISCOVERY.exists():
         delivery.validate(plan, expected, parse)
+        screens = experience.screens(plan["journeys"])
+        if screens:
+            insist("study" in plan, "Provide independent usability goals")
+            usability.validate(plan["study"], screens)
+        else:
+            insist("study" not in plan, "Use --web for usability")
     return expected
 
 
@@ -280,6 +287,11 @@ def main():
                 insist(not PLAN.exists(), "Existing plan")
                 create(delivery.DISCOVERY, inventory)
                 extra = {
+                    **(
+                        {"study": {"author": "", "tasks": []}}
+                        if inventory["web"]
+                        else {}
+                    ),
                     "journeys": {},
                     "outside": {},
                     "discovery": digest(delivery.DISCOVERY.read_bytes()),
@@ -359,6 +371,8 @@ def main():
                                 "delivery.py",
                                 "experience.py",
                                 "browser.cjs",
+                                "usability.py",
+                                "usability.cjs",
                                 "catalog.py",
                                 "impact.py",
                                 "history.py",
@@ -416,6 +430,15 @@ def main():
             result["details"]["visual_review"] = experience.review(
                 action, result["details"]["browser"], digest(data), parse
             )
+            if not result["failed"]:
+                result["details"]["usability"] = usability.review(
+                    STATE,
+                    action,
+                    plan["study"],
+                    digest(data),
+                    result["details"]["deployments"]["fresh"]["artifact"],
+                    parse,
+                )
         if result["failed"]:
             print(json.dumps({**result["details"], "failed": result["failed"]}))
             raise SystemExit(1)

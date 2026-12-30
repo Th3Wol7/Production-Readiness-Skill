@@ -75,6 +75,18 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
     args = ["--launcher", "test_launcher.py", "--driver", "test_probe.py"]
     run("freeze", *args, ok=False)
     row["screen"] = "reserve"
+    plan["study"] = {
+        "author": "maker",
+        "tasks": [
+            {
+                "goal": "Reserve one seat for the performance",
+                "mode": mode,
+                "id": "reserve",
+                "budget": 10,
+            }
+            for mode in ("pointer", "touch", "keyboard")
+        ],
+    }
     file.write_text(json.dumps(plan))
     run("freeze", *args)
     os.environ["NO_UI"] = "1"
@@ -89,6 +101,29 @@ pathlib.Path(os.environ['READINESS_EVIDENCE'],'deployment.json').write_text(json
         k: "Synthetic validation fixture for " + k for k in record["findings"]
     }
     review.write_text(json.dumps(record))
+    run("verify", ok=False)
+    packet = json.loads((state / "study.json").read_bytes())
+    rows = [
+        dict(
+            id=t["id"],
+            mode=t["mode"],
+            actions=["key" if t["mode"] == "keyboard" else "click"],
+            checks={"saved": True},
+            claimed=True,
+            errors=0,
+            overflow=False,
+            dialogs=0,
+            issues={},
+            audits=2,
+            first="Choose a seat",
+            note="Reservation stayed saved",
+            ease=6,
+        )
+        for t in packet["tasks"]
+    ]
+    (state / "usability.json").write_text(
+        json.dumps({**packet, "rows": rows, "reviewer": "independent"})
+    )
     assert run("verify")["upgrade_tested"] is False
     next(state.glob("fresh-*.png")).write_bytes(b"changed")
     run("verify", ok=False)

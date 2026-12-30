@@ -30,6 +30,7 @@ jobs:
       - run: python install.py .test-skills
       - run: python benchmark/holdout.py .test-skills/production-readiness/scripts/gate.py
       - run: python -B benchmark/test_engine.py .test-skills/production-readiness
+      - run: python -B benchmark/test_usability.py
       - run: python -B benchmark/test_delivery.py .test-skills/production-readiness
       - run: python -B benchmark/test_live_delivery.py .test-skills/production-readiness
       - run: python -B benchmark/replay_search.py .test-skills/production-readiness --completion --check
@@ -47,7 +48,8 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          npm install --prefix "$RUNNER_TEMP/check" --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.65.0
+          npm install --prefix "$RUNNER_TEMP/check" --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.65.0 axe-core@4.14.1
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          node benchmark/test_operator.cjs benchmark/launch.cjs "$NODE_PATH/axe-core/axe.min.js"
           node benchmark/test_browser.cjs benchmark/launch.cjs
           python -B benchmark/test_experience.py benchmark/launch.cjs .test-skills/production-readiness

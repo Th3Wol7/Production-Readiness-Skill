@@ -6,6 +6,12 @@
 
 Define release requirements before building. Keep them across sessions and reject failed, incomplete or stale test evidence. The [skill](skills/production-readiness/SKILL.md) guides product review. The [gate](skills/production-readiness/scripts/gate.py) runs the checks you define.
 
+## Independent first-use evaluation
+
+A builder can remember the correct path even when it is hard to find. For browser releases, [arrange an independent evaluation](skills/production-readiness/USABILITY.md) with a fresh operator who sees only a neutral goal and the running application. Test pointer, keyboard and touch tasks. Record the first choice, interaction errors, accessibility findings, difficulty and persisted result. Compare a completion claim with an independent outcome check whenever possible.
+
+A web plan needs a study before freeze. A passing builder probe alone leaves the release unverified. The operator host needs Node, a Playwright browser launcher and a trusted local axe-core bundle. Installation of the skill does not install these dependencies. Test only authorized disposable environments with synthetic data. Read the [blind trial results and limits](benchmark/USABILITY.md).
+
 ## Exercise the interface before handover
 
 For browser apps use [the UX workflow](skills/production-readiness/UX.md). Start with the actual entry page, map each role to visible actions, drive the deployed app with keyboard and touch, and review the desktop and mobile captures. Include failure recovery and the user's next step. The workflow distinguishes a page, an inspector, a dialog and inline feedback. It requires an explicit visual review before verification.
