@@ -35,3 +35,5 @@ jobs:
       - run: python -B benchmark/test_scope.py .test-skills/production-readiness
       - run: python -B benchmark/test_retention.py
       - run: python -B benchmark/test_impact.py .test-skills/production-readiness
+      - run: python -B benchmark/test_failures.py .test-skills/production-readiness
+      - run: python -B benchmark/test_precision.py .test-skills/production-readiness

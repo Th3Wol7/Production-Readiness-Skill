@@ -8,17 +8,19 @@ Define release requirements before building. Keep them across sessions and rejec
 
 ## Independent verification
 
-The [engine](skills/production-readiness/ENGINE.md) checks selected obligations against observed results. Its offline knowledge base has three layers.
+The [engine](skills/production-readiness/ENGINE.md) checks selected obligations against observed results. Its offline knowledge base has four layers.
 
 * [38 review rules](skills/production-readiness/knowledge/rules.json) across 17 topics. The selector checks local implementation signals and, where needed, evidence of the specific operation. An explicit topic includes every rule for it.
+* [102 commit-backed experiments](skills/production-readiness/knowledge/failures.json) from [34 projects](COVERAGE.md) across eleven engineering domains. Each includes the actual failure, changed file and a regression test idea.
 * [105 experiments](skills/production-readiness/knowledge/experiments.json) derived from historical engineering fixes. Each has a specific probe and a line reference into an upstream release document.
 * [5,549 indexed leads](skills/production-readiness/knowledge/history.json) from 20 upstream projects. These are searchable terms and references, with no guarantee of relevance or unique underlying incidents. The experiments reference a subset of these leads.
 
-See [reference project coverage](COVERAGE.md) for the sources and gaps in each engineering domain.
+See [reference project coverage](COVERAGE.md) for the sources in each engineering domain.
 
 Use the installed path in place of the example. Search with a few concrete terms from the change. Check competing explanations and nearby working examples before asserting a missing requirement.
 
 ```sh
+python -B /path/to/production-readiness/scripts/engine.py lookup --terms "Spring Boot"
 python -B /path/to/production-readiness/scripts/engine.py lookup --terms "broker restart"
 python -B /path/to/production-readiness/scripts/engine.py suggest --terms "csv integer"
 python -B /path/to/production-readiness/scripts/engine.py impact --task-file request.txt

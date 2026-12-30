@@ -204,7 +204,7 @@ def main():
             return {"task": request(Path(plan["request"]["path"]))[1] if "request" in plan else None,
                     "source": snapshot(), "root": str(Path.cwd().resolve()),
                     "interpreter": sys.executable, "version": sys.version,
-                    "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK, history.INDEX, history.CARDS,
+                    "inputs": [digest(p.read_bytes()) for p in (PLAN, LOCK, catalog.PACK, history.INDEX, history.CARDS, history.FAILURES,
                                *(scripts / x for x in ("engine.py","catalog.py","impact.py","history.py","gate.py","handoffs.py","discover.py")))]}
         before = context()
         if action == "run":

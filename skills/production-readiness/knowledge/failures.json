@@ -1,0 +1,988 @@
+{
+  "Django": {
+    "repository": "django/django",
+    "records": [
+      {
+        "sha": "15f641edbb3f1b056edcd8960e73e861bf4a7de0",
+        "file": "django/db/models/lookups.py",
+        "id": "api.null-dict-membership",
+        "terms": "json null dictionary unhashable membership lookup",
+        "failure": "A membership filter drops SQL nulls when its candidate list also contains an unhashable dictionary.",
+        "probe": "Store a null and two distinct objects in a nullable JSON field. Filter with data__in containing None and one object and expect exactly those two rows."
+      },
+      {
+        "sha": "f608b2407eb85b6874ba1b80c7fd4967bfef8164",
+        "file": "django/db/backends/base/schema.py",
+        "id": "migration.deferred-field-index",
+        "terms": "migration unique together deferred field index removal",
+        "failure": "Removing composite uniqueness during table creation discards a pending field index on the same columns.",
+        "probe": "Create an indexed weight field and add then remove unique_together on weight in one migration. Inspect the resulting table for a nonunique weight index."
+      },
+      {
+        "sha": "6fa1a5a554c0d6e0c643604d2125376d181eea7c",
+        "file": "django/utils/timesince.py",
+        "id": "time.leap-pivot",
+        "terms": "leap february pivot elapsed month days",
+        "failure": "Elapsed time gains a day when the month calculation clamps a date to February 28 in a leap year.",
+        "probe": "Call timesince at depth three from January 30 through March 13 in 2016 and 2015. Both should report one month, one week and six days."
+      }
+    ]
+  },
+  "Spring Boot": {
+    "repository": "spring-projects/spring-boot",
+    "records": [
+      {
+        "sha": "cb299ff1cf467d829b73675a7f1a2f9250050313",
+        "file": "module/spring-boot-mongodb/src/main/java/org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetails.java",
+        "id": "storage.blank-replica",
+        "terms": "replica set blank connection query delimiter",
+        "failure": "A blank replica set name adds a dangling question mark to an otherwise optionless database URI.",
+        "probe": "Build connection details for localhost and database test with a whitespace replica set name. Check that the generated URI ends exactly in /test."
+      },
+      {
+        "sha": "dd9e58cb67cf3e37f5a925f390412dd40683527e",
+        "file": "buildpack/spring-boot-buildpack-platform/src/main/java/org/springframework/boot/buildpack/platform/json/MappedObject.java",
+        "id": "api.unnamed-getter",
+        "terms": "mapped object getter empty property name",
+        "failure": "The mapped object proxy accepts a getter whose name yields an empty property key.",
+        "probe": "Map a person object to an interface declaring String get() and invoke it. Expect an IllegalStateException identifying the missing name."
+      },
+      {
+        "sha": "a3469712d2f95276ded963e6d259117b5e8fdf60",
+        "file": "core/spring-boot/src/main/java/org/springframework/boot/logging/StandardStackTracePrinter.java",
+        "id": "logging.trace-exact-fit",
+        "terms": "stack trace length ellipsis boundary truncation",
+        "failure": "The trace printer shortens complete traces when the remaining capacity is smaller than the ellipsis.",
+        "probe": "Render one exception without limits and again with a limit equal to the measured length. Compare every character including the last newline."
+      }
+    ]
+  },
+  "Laravel": {
+    "repository": "laravel/framework",
+    "records": [
+      {
+        "sha": "b8c166be56f6ee4a2aa0d4690a3ac39841c308af",
+        "file": "src/Illuminate/Bus/DebounceLock.php",
+        "id": "queue.debounce-clock",
+        "terms": "debounce lock timestamp maximum wait expiry",
+        "failure": "A long debounce window loses its start timestamp before the job reaches the maximum wait.",
+        "probe": "Acquire the same job every minute with a one minute debounce and a one hour cap. Expect maxWaitExceeded to turn true at minute sixty."
+      },
+      {
+        "sha": "8e91ee16548153b1655fbbeca6a043af7636807c",
+        "file": "src/Illuminate/Validation/ValidationData.php",
+        "id": "api.root-wildcard",
+        "terms": "root wildcard integer keys validation required",
+        "failure": "Root wildcard validation creates extra integer keys and fails required checks for populated lists.",
+        "probe": "Validate a list of two strings with a required string wildcard. Check for success and exactly two rule keys numbered zero and one."
+      },
+      {
+        "sha": "61d944a53bc0e8221ee259f1ecd1044904c61ae2",
+        "file": "src/Illuminate/Cache/DatabaseStore.php",
+        "id": "cache.numeric-keys",
+        "terms": "database cache numeric scientific notation keys",
+        "failure": "Bulk database cache reads confuse distinct keys with equal numeric values.",
+        "probe": "Disable key prefixes, store different colors under 10 and 1e1 as strings, and fetch both with many(). Each key should retain its own color."
+      }
+    ]
+  },
+  "FastAPI": {
+    "repository": "fastapi/fastapi",
+    "records": [
+      {
+        "sha": "3014d4eabe5c4927b4947cf8ef062501ca5e14d0",
+        "file": "fastapi/routing.py",
+        "id": "http.reset-length",
+        "terms": "205 reset content length empty response",
+        "failure": "A reset response clears its body while retaining a nonzero content length.",
+        "probe": "Set status 205 dynamically on a route returning a populated dictionary and supply a stale length header. Expect zero body bytes and Content-Length equal to zero."
+      },
+      {
+        "sha": "8f57e886cc04973eac9cf13c7bb6aabc982b16dd",
+        "file": "fastapi/datastructures.py",
+        "id": "ui.upload-array",
+        "terms": "upload file array binary schema picker",
+        "failure": "Array uploads lack a binary item format so the API explorer fails to show file controls.",
+        "probe": "Declare a multipart list of UploadFile objects. Inspect the item schema for binary format and verify the interactive form accepts two files."
+      },
+      {
+        "sha": "f02ef4900bacc28942a051b95b9719c5002a7858",
+        "file": "fastapi/dependencies/utils.py",
+        "id": "http.absent-boolean",
+        "terms": "boolean form omitted default false checkbox",
+        "failure": "Omitting a boolean form parameter forces false even when its declared default is true.",
+        "probe": "Post only a label to a form whose enabled flag defaults to true. Expect true on omission and false when the next post explicitly supplies false."
+      }
+    ]
+  },
+  "React": {
+    "repository": "react/react",
+    "records": [
+      {
+        "sha": "b8346a23d1f3d2d9343c87efcae3bd9421cd3047",
+        "file": "packages/react-dom-bindings/src/client/ReactDOMComponent.js",
+        "id": "ui.dialog-toggle",
+        "terms": "dialog hydration toggle event listener",
+        "failure": "Server rendered dialogs miss toggle callbacks after hydration because direct listeners are absent.",
+        "probe": "Hydrate a closed dialog with toggle and beforetoggle counters. Open it once, wait for dispatch and expect both counters to reach one."
+      },
+      {
+        "sha": "9b68ed61e4c2b1723e73693b9ed8525030e214f9",
+        "file": "packages/react-reconciler/src/ReactFiberHydrationContext.js",
+        "id": "ui.head-suspension",
+        "terms": "lazy head hydration body cursor suspension",
+        "failure": "Suspending a lazy head child during hydration loses the position of the following body content.",
+        "probe": "Save a server rendered body button node, hydrate with a pending lazy head child and resolve it. Expect the same button node to respond to a click."
+      },
+      {
+        "sha": "07249633570611df89145b91d2b668619bf8417d",
+        "file": "packages/react-reconciler/src/ReactFiberHooks.js",
+        "id": "ui.abandoned-count",
+        "terms": "suspended transition render state urgent increment",
+        "failure": "An urgent update can use state computed during a transition that never committed.",
+        "probe": "Display zero, start a transition that sets ten during render and suspends in a sibling, then urgently increment the count. Expect one on screen."
+      }
+    ]
+  },
+  "Angular": {
+    "repository": "angular/angular",
+    "records": [
+      {
+        "sha": "00b33b9638b94947565123928a28d741a1bf5e4e",
+        "file": "packages/compiler/src/shadow_css.ts",
+        "id": "ui.nested-host",
+        "terms": "nested host ampersand selector content attribute",
+        "failure": "A nested host modifier receives a child scoping attribute and stops matching the host.",
+        "probe": "Compile a host rule containing a nested &.md width rule. Give the host class md and verify the width applies without adding a child attribute."
+      },
+      {
+        "sha": "9242307e395d295c177a47956e5ca858be170389",
+        "file": "packages/core/schematics/ng-generate/ngstyle-to-style-migration/util.ts",
+        "id": "migration.style-collision",
+        "terms": "ngstyle migration adjacent style binding overwrite",
+        "failure": "Converting ngStyle alongside a style binding lets one binding overwrite the other.",
+        "probe": "Migrate a template with a color map bound to style and a width map bound to ngStyle. Render it and check that both color and width survive."
+      },
+      {
+        "sha": "65ea69b0daf89862d84cb559c30af7ddaabb3473",
+        "file": "packages/common/http/src/resource.ts",
+        "id": "cache.transfer-metadata",
+        "terms": "httpresource transfer cache headers status initial",
+        "failure": "An initial transfer cache hit populates the resource value but leaves its status and headers unavailable.",
+        "probe": "Cache a server response with status 200 and an included X-Total-Count of seven. Read the client resource before any network fetch and expect both values."
+      }
+    ]
+  },
+  "Vue": {
+    "repository": "vuejs/core",
+    "records": [
+      {
+        "sha": "e7d86d131fd87117e97d25c7c161cd655c2b36b0",
+        "file": "packages/runtime-dom/src/modules/events.ts",
+        "id": "ui.same-tick-event",
+        "terms": "event capture bubble same millisecond listener",
+        "failure": "A listener attached in the dispatch millisecond can miss the bubbling phase of an event.",
+        "probe": "Freeze the millisecond clock, attach capture and bubble handlers to one element and click immediately. Expect capture then bubble exactly once each."
+      },
+      {
+        "sha": "1dbc2e61ca19890d06ff4574c4ab40708b314497",
+        "file": "packages/reactivity/src/arrayInstrumentations.ts",
+        "id": "api.iterator-input",
+        "terms": "reactive array iterator next argument generator",
+        "failure": "The reactive array wrapper discards values passed to a custom iterator through next.",
+        "probe": "Install a generator yielding the first item then the item at the supplied index. Wrap the array, prime the iterator and expect next(1) to return the second item."
+      },
+      {
+        "sha": "b5a60898ab29285d9033cafefc8adc1ff245e77f",
+        "file": "packages/runtime-core/src/renderer.ts",
+        "id": "ui.persisted-switch",
+        "terms": "transition persisted keyed child show replacement",
+        "failure": "An out-in transition can stall on a removed v-show child because its leave completion never runs.",
+        "probe": "Place a visible keyed v-show header in an out-in transition with CSS disabled. Change the key and expect the new header after rendering settles."
+      }
+    ]
+  },
+  "Next.js": {
+    "repository": "vercel/next.js",
+    "records": [
+      {
+        "sha": "cd6276449c2801e17245ea65d9c22e489d9b23ca",
+        "file": "packages/next/src/build/analysis/get-page-static-info.ts",
+        "id": "deployment.proxy-reexport",
+        "terms": "proxy middleware default reexport validation module",
+        "failure": "The build rejects a valid proxy entry that forwards a default function from another module.",
+        "probe": "Default export a handler that sets a marker header and reexport its default from the proxy entry. Build and request a matched page to verify the marker."
+      },
+      {
+        "sha": "1bc2bff8513181360ad68bb8671cb8807c3a6d62",
+        "file": "packages/next/src/shared/lib/segment-cache/segment-value-encoding.ts",
+        "id": "deployment.unicode-segment",
+        "terms": "static route segment unicode encoding build",
+        "failure": "Static route names beyond Latin-1 break binary string encoding during route key generation.",
+        "probe": "Create a static page under a Japanese directory name, build for production and request its encoded path. Expect status 200 and the page marker."
+      },
+      {
+        "sha": "3fdbcfdc5431c20acb20c5e9345bf2c732d16b97",
+        "file": "packages/next/src/lib/helpers/get-npx-command.ts",
+        "id": "cli.legacy-runner",
+        "terms": "yarn classic upgrade dlx version runner",
+        "failure": "The upgrade command can select an unsupported dlx runner on version one of Yarn.",
+        "probe": "Stub Yarn to report 1.22 and accept the dlx help probe. Capture the upgrade subprocess and expect npx with the automatic yes flag."
+      }
+    ]
+  },
+  "PostgreSQL": {
+    "repository": "postgres/postgres",
+    "records": [
+      {
+        "sha": "3ad2af9495aa1e3ef924a23e0b5cd947e884d85c",
+        "file": "src/backend/utils/adt/ruleutils.c",
+        "id": "migration.stats-parentheses",
+        "terms": "extended statistics parentheses substring alter column",
+        "failure": "Rebuilding statistics during a type change can strip essential grouping and produce invalid SQL.",
+        "probe": "Define a text and integer less-than operator using repeat. Collect statistics on an integer and a SIMILAR substring of the parenthesized operator expression. Widen the integer and verify the statistics still parse."
+      },
+      {
+        "sha": "9d8fbcc2cb5a602247070efaa3a5222a3e066f2a",
+        "file": "src/backend/commands/dbcommands.c",
+        "id": "storage.subscription-template",
+        "terms": "database template disabled subscription orphan catalog",
+        "failure": "Cloning a database with subscriptions can strand dependent objects without their subscription records.",
+        "probe": "Create a disabled subscription in a template database and disconnect. Try cloning it from another database and expect a subscription error and no clone."
+      },
+      {
+        "sha": "6eaeecdaa7fe484f2a85b7f2eaf240b3e4b19cd1",
+        "file": "src/backend/utils/adt/tsquery_util.c",
+        "id": "storage.chained-rewrite",
+        "terms": "text search query successive rewrite substitutions",
+        "failure": "A second text search rewrite can miss a conjunction formed by the preceding replacement.",
+        "probe": "Start with a AND b in ts_rewrite and pass ordered rules replacing a with c then b AND c with done. Expect only done in the final query."
+      }
+    ]
+  },
+  "SQLite": {
+    "repository": "sqlite/sqlite",
+    "records": [
+      {
+        "sha": "64562cb7983dcc07a1a34a1d2b8a448d912942ae",
+        "file": "ext/rbu/sqlite3rbu.c",
+        "id": "storage.partial-disjunction",
+        "terms": "rbu incremental vacuum partial index disjunction",
+        "failure": "Resuming incremental vacuum can revisit entries and trigger a uniqueness error when a partial index uses an outer OR.",
+        "probe": "Index rows where category equals one or two using OR. Pause and resume RBU vacuum in small steps across both groups and verify completion and index integrity."
+      },
+      {
+        "sha": "d76e2e6cc08d4caf672a9bc841bfacac03e616b9",
+        "file": "src/shell.c.in",
+        "id": "cli.script-marker",
+        "terms": "shell script utf8 bom first command",
+        "failure": "A leading byte order mark prevents the shell from recognizing a first line dot command.",
+        "probe": "Pipe a UTF-8 script beginning with a BOM followed immediately by .print ready and a query returning seven. Expect ready then seven and a successful exit."
+      },
+      {
+        "sha": "f940917a641e6ef314c9c5c26a83fed5c13f328b",
+        "file": "ext/misc/csv.c",
+        "id": "import.csv-rescan",
+        "terms": "csv bom inner join rescan field",
+        "failure": "Repeated scans of a CSV virtual table leak the byte order mark into the first field.",
+        "probe": "Cross join two outer rows with a headerless UTF-8 CSV containing a BOM and first key ab. Expect the first key to have hex value 6162 on both passes."
+      }
+    ]
+  },
+  "MariaDB": {
+    "repository": "MariaDB/server",
+    "records": [
+      {
+        "sha": "1ef842e9c38418755d751d963eda6b2fa56cf4b5",
+        "file": "sql/sql_time.cc",
+        "id": "time.negative-range",
+        "terms": "negative fractional time indexed range zero",
+        "failure": "An indexed time comparison can omit zero when the lower bound is a negative fraction of a second.",
+        "probe": "Store minus one, zero and one second in an indexed TIME(0) field. Compare forced index and full scans at or above minus half a second. Both must return zero and one."
+      },
+      {
+        "sha": "5adece5b89d4574f3c257d90625bfaa3e17b2717",
+        "file": "sql/item_cmpfunc.cc",
+        "id": "cache.null-subquery",
+        "terms": "prepared statement null membership subquery empty",
+        "failure": "A prepared NULL membership expression reuses a stale result after its subquery becomes empty.",
+        "probe": "Prepare a NULL IN query against a populated table. Execute before deletion, after clearing it and after reinsertion. Expect NULL then zero then NULL."
+      },
+      {
+        "sha": "983d175680671acbcfb3cd59de24d2f2c578e967",
+        "file": "sql/json_table.cc",
+        "id": "storage.json-tail",
+        "terms": "json table negative index last path array",
+        "failure": "End-relative JSON_TABLE row paths yield no rows for nonempty arrays.",
+        "probe": "Project an integer from the array [4,8,12] using row paths $[-1] and $[last] separately. Expect one row containing twelve in each result."
+      }
+    ]
+  },
+  "Kubernetes": {
+    "repository": "kubernetes/kubernetes",
+    "records": [
+      {
+        "sha": "92eb32cdcf096ec5c6afa1dd179f71b32eb07dc3",
+        "file": "cmd/kubeadm/app/phases/kubelet/config.go",
+        "id": "deployment.kubelet-patch-removal",
+        "terms": "kubelet configuration patch remove merge healthz",
+        "failure": "Deleted health settings survive in memory when a patch is decoded over the original kubelet configuration.",
+        "probe": "Give a user configuration a custom health port and bind address. Remove both by JSON patch and by null merge fields in separate runs. Expect an unset port, empty address and retained user flag."
+      },
+      {
+        "sha": "070382f9986e69e407dcb50d9cddce0e967ffb42",
+        "file": "pkg/scheduler/framework/preemption/util.go",
+        "id": "queue.overlapping-disruption-budgets",
+        "terms": "scheduler preemption pod disruption budget victims overlap",
+        "failure": "Preemption stops charging budgets at the first violation and leaves extra allowance for subsequent victims.",
+        "probe": "Set budget A to zero and B to one. Evaluate a pod matching both then one matching only B. Both should violate budgets regardless of budget order."
+      },
+      {
+        "sha": "6a08d902dcb6f060e3668f76125c7c8ebb0b68fd",
+        "file": "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher.go",
+        "id": "cache.watch-missing-selector",
+        "terms": "watch cache predicate field selector nil index",
+        "failure": "An indexed watch panics while extracting selector constraints when the field predicate is absent.",
+        "probe": "Create a pod watch with a node index and no field predicate. Compare selector results with an explicit match-all predicate and expect identical unrestricted filtering."
+      }
+    ]
+  },
+  "Kafka": {
+    "repository": "apache/kafka",
+    "records": [
+      {
+        "sha": "c935e5fb9ed8b479743f85fa29e2257d6e002fde",
+        "file": "raft/src/main/java/org/apache/kafka/raft/RaftUtil.java",
+        "id": "api.snapshot-error-encoding",
+        "terms": "raft snapshot fetch error serialization records",
+        "failure": "A snapshot error response has a null records buffer that crashes the protocol encoder.",
+        "probe": "Request an unknown snapshot and serialize the partition error at the request version. Decode the reply and check for the original error and zero record bytes."
+      },
+      {
+        "sha": "4f214d37168af99f388158734defa98d9c686982",
+        "file": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/AsyncKafkaConsumer.java",
+        "id": "retry.consumer-zero-backoff",
+        "terms": "async consumer poll backoff zero wait fetch",
+        "failure": "With retry delay set to zero an idle consumer can spin through immediate fetch waits until its deadline.",
+        "probe": "Poll an empty async consumer for 100 ms with zero retry delay and a manager reporting zero wait. Trace waits and require at least one millisecond while time remains and immediate return for a zero budget."
+      },
+      {
+        "sha": "46997fd592ccf8554faeb5e34a09fb680bab452e",
+        "file": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamThread.java",
+        "id": "queue.partition-end-metadata",
+        "terms": "stream task metadata partition offset fetch watermark",
+        "failure": "Task metadata substitutes the last delivered record offset for the exclusive partition end.",
+        "probe": "Write ten records starting at offset zero and limit each poll to two. After the first fetch expect end offset ten, then confirm it stays ten when caught up."
+      }
+    ]
+  },
+  "etcd": {
+    "repository": "etcd-io/etcd",
+    "records": [
+      {
+        "sha": "62968b9981b95ac2654afa67e31ab49c1a858725",
+        "file": "tools/etcd-dump-logs/raw.go",
+        "id": "cli.raw-wal-default-type",
+        "terms": "wal dump raw raft entry type optional",
+        "failure": "Raw log dumping dereferences an omitted type on ordinary raft entries.",
+        "probe": "Write a normal log entry with term and index but no explicit type. Dump raw records starting at zero and require its term and index to print without a panic."
+      },
+      {
+        "sha": "099de8cf3e985d400dcd1a7110459249a9068723",
+        "file": "server/etcdserver/bootstrap.go",
+        "id": "storage.cluster-index-ahead",
+        "terms": "bootstrap cluster wal backend consistent index recovery",
+        "failure": "Forced cluster recreation can advance the commit index beyond the last available log entry.",
+        "probe": "Bootstrap a disposable data directory with a log ending at 31 and backend index 32 under force-new-cluster. Expect a clean startup error and compare with a matching index of 31."
+      },
+      {
+        "sha": "9acc0ebe37a7ef891e6d91428bcd7ab3641702e9",
+        "file": "server/etcdserver/v3_server.go",
+        "id": "pagination.shared-range-key",
+        "terms": "range stream keys only concurrent cursor buffer",
+        "failure": "Concurrent keys-only streams append a cursor byte into shared key storage at a page boundary.",
+        "probe": "Stream the same ordered key range concurrently with small chunks and spare capacity on boundary keys under the race detector. Expect no conflicting writes and each key once per stream."
+      }
+    ]
+  },
+  "Keycloak": {
+    "repository": "keycloak/keycloak",
+    "records": [
+      {
+        "sha": "cf72deffacbebe4b33338091e2aab22fb8c1ad6a",
+        "file": "themes/src/main/resources/theme/base/login/user-profile-commons.ftl",
+        "id": "ui.profile-disabled-style",
+        "terms": "profile readonly disabled field form control",
+        "failure": "Read-only profile controls look editable because their wrappers lack the disabled style.",
+        "probe": "Open the required profile update with a locked surname and editable first name. Inspect the form wrappers and require disabled styling only on the surname."
+      },
+      {
+        "sha": "59afbdb04082b18e9813e4ec7a9e233890cb229c",
+        "file": "scim/model/src/main/java/org/keycloak/scim/model/schema/SchemaResourceTypeProvider.java",
+        "id": "api.scim-complex-children",
+        "terms": "scim schema multivalued complex attributes email",
+        "failure": "Schema discovery omits child definitions for complex values in multi-valued fields.",
+        "probe": "Request the user schema and inspect emails for string value and boolean primary definitions. Confirm the scalar username advertises no children."
+      },
+      {
+        "sha": "8db14bea370c574b19f08ec077bcf82652835731",
+        "file": "model/jpa/src/main/java/org/keycloak/connections/jpa/updater/liquibase/custom/JpaUpdate26_8_0_DomainIdpRoutingMigration.java",
+        "id": "migration.shared-domain-exclusion",
+        "terms": "migration organization domain exclusion routing duplicate",
+        "failure": "Migrating two organizations with the same excluded domain can fail on duplicate domain insertion.",
+        "probe": "Give two organizations in one realm wildcard routing with a shared excluded domain. Apply the routing upgrade and verify it completes without duplicate rows or routing the excluded domain."
+      }
+    ]
+  },
+  "Authelia": {
+    "repository": "authelia/authelia",
+    "records": [
+      {
+        "sha": "eb56230c2301961fa535366103728d4627c958de",
+        "file": "internal/oidc/util.go",
+        "id": "http.sector-body-close",
+        "terms": "http response body close sector identifier cache",
+        "failure": "Fetching a sector identifier document leaves the response body open after processing.",
+        "probe": "Serve a valid redirect list through a transport that counts closes. Fill the sector cache from a cold start and require the response stream to close once before return."
+      },
+      {
+        "sha": "4cdd4e8d91aac14cb11efa694d6a8b4dbdb51c13",
+        "file": "web/src/views/LoginPortal/FirstFactor/FirstFactorForm.tsx",
+        "id": "ui.failed-submit-focus",
+        "terms": "form focus disabled password submit failure",
+        "failure": "A rejected submission requests password focus while the input is disabled and leaves keyboard focus elsewhere.",
+        "probe": "Submit an incorrect password while the parent disables the form during the request. After rejection enable the form and check that typing immediately enters the password field."
+      },
+      {
+        "sha": "e12e97634a98e77522b58e9b24c3a1d5c0eddd30",
+        "file": "internal/storage/sql_provider_queries.go",
+        "id": "storage.enrollment-without-preferences",
+        "terms": "user preferences factor enrollment totp lookup",
+        "failure": "A missing preferences row hides an existing one-time password enrollment during user lookup.",
+        "probe": "Store a TOTP configuration before any preferences are saved. Read user information and expect the enrollment flag set, an empty preferred method and other factors absent."
+      }
+    ]
+  },
+  "Celery": {
+    "repository": "celery/celery",
+    "records": [
+      {
+        "sha": "372ea194d3d616c7ab84e8e083000592f765c5ce",
+        "file": "celery/bin/control.py",
+        "id": "cli.status-json-trailer",
+        "terms": "cli status json stdout summary worker",
+        "failure": "The worker status command appends a human summary to JSON and breaks whole-output parsing.",
+        "probe": "Arrange one responding worker and run status with both JSON flag spellings separately. Parse all stdout as a single object and verify it contains the worker reply."
+      },
+      {
+        "sha": "07ec498c4c259c159f62ae535b34afd9cbdc9c3a",
+        "file": "celery/backends/base.py",
+        "id": "time.poll-request-budget",
+        "terms": "poll timeout backend request elapsed interval",
+        "failure": "Result polling counts only sleep time so slow backend calls can extend a timeout by several polls.",
+        "probe": "Advance a fake clock by half a second per pending read and by the requested sleep. With a one second timeout and 200 ms interval expect timeout after two reads."
+      },
+      {
+        "sha": "acb1428d2e01b963a325707c3c4a9331caf45ee7",
+        "file": "celery/backends/redis.py",
+        "id": "queue.reconnect-result-window",
+        "terms": "result consumer reconnect subscription pending metadata",
+        "failure": "A result written between the reconnect lookup and subscription activation can leave the waiter stuck.",
+        "probe": "Disconnect a pending task subscriber and store success after the first metadata lookup but before resubscription. Expect delivery without publishing another event."
+      }
+    ]
+  },
+  "Temporal": {
+    "repository": "temporalio/temporal",
+    "records": [
+      {
+        "sha": "6098eee77e4f78b42253b71ab853650b73b06886",
+        "file": "common/persistence/visibility/store/elasticsearch/visibility_store.go",
+        "id": "pagination.visibility-range-syntax",
+        "terms": "visibility list pagination range query cursor version",
+        "failure": "The version 9 search backend rejects obsolete range fields generated for subsequent workflow pages.",
+        "probe": "Index three workflows with distinct close times on version 9. List one per page by descending close time and follow tokens to obtain all three in order without query errors."
+      },
+      {
+        "sha": "8e3e0aaa32de40c0dd071212d6542886fd1d2f35",
+        "file": "service/worker/scheduler/spec.go",
+        "id": "time.schedule-duplicate-calendar",
+        "terms": "schedule calendar canonicalize duplicate update cron",
+        "failure": "Equivalent calendar entries accumulate when schedule updates combine described and newly supplied rules.",
+        "probe": "Create a daily 9 AM rule twice. Describe the schedule, append an equivalent cron rule and update. Expect one daily calendar after both writes."
+      },
+      {
+        "sha": "2092bafc7b001a0a922cf047b3d918a9afa79612",
+        "file": "common/archiver/gcloud/connector/client.go",
+        "id": "pagination.archive-early-completion",
+        "terms": "archive visibility filtered page offset completion",
+        "failure": "Filling a filtered archive page prematurely signals end of results and hides later matches.",
+        "probe": "List two matching archive objects with a page size of one. Require an incomplete first page with offset one and a completed second page containing the other object."
+      }
+    ]
+  },
+  "BullMQ": {
+    "repository": "taskforcesh/bullmq",
+    "records": [
+      {
+        "sha": "fafbf23d1a92e1ba4526a8621c31b0bccea2d02c",
+        "file": "src/classes/worker.ts",
+        "id": "queue.processor-null-rejection",
+        "terms": "worker processor rejection null failure reason",
+        "failure": "A processor rejecting with null disrupts worker failure handling instead of recording a failed job.",
+        "probe": "Reject a single-attempt processor promise with null. Require a failed event with an error message of null and a persisted failed state rather than an active job."
+      },
+      {
+        "sha": "5a607793f078c958f4c65e704030b3990d022393",
+        "file": "src/classes/job.ts",
+        "id": "queue.wait-setup-failure",
+        "terms": "job wait readiness status listeners rejection",
+        "failure": "Failures during event readiness or the initial status check leave completion waiters unresolved.",
+        "probe": "Force readiness and status lookup to reject in separate runs. Expect the original error immediately and verify completion, failure and closing listener counts return to baseline."
+      },
+      {
+        "sha": "03ac5675b11084bea8a6a9f9a242dea138108fa6",
+        "file": "python/bullmq/worker.py",
+        "id": "time.completion-event-timestamp",
+        "terms": "worker completion event finish timestamp persisted",
+        "failure": "The Python completion event exposes a job without its stored finish timestamp.",
+        "probe": "Complete a job and capture finishedOn inside the completion callback. Reload the job from storage and require identical nonempty timestamps."
+      }
+    ]
+  },
+  "Grafana": {
+    "repository": "grafana/grafana",
+    "records": [
+      {
+        "sha": "9cf3e191e2016d88248a2876d79fbbfe18d22e1f",
+        "file": "public/app/features/dashboard-scene/panel-edit/PanelEditNext/PanelDataPaneNext.tsx",
+        "id": "ui.query-copy-alias",
+        "terms": "query editor duplicate nested mutable datasource",
+        "failure": "Duplicating a query shares nested state so editing the copy can alter the source.",
+        "probe": "Duplicate a panel query and change its nested data source UID in place. Require a fresh reference ID on the copy and the original UID on the source."
+      },
+      {
+        "sha": "85caeeb64c10310cede6dd48fe9ee7b84a9d6490",
+        "file": "packages/grafana-data/src/transformations/transformers/calculateField.ts",
+        "id": "ui.trailing-null-mean",
+        "terms": "trailing window mean null eviction transform",
+        "failure": "A null entering a trailing mean prevents the expired sample from leaving the running sum.",
+        "probe": "Use a trailing window of two on 12, 6, null, 4. Expect 9 at the second position, 6 at the third and 4 at the fourth."
+      },
+      {
+        "sha": "b530a2d12817d3d1fbb42a130dc702c6adf92758",
+        "file": "packages/grafana-ui/src/components/Table/cellUtils.ts",
+        "id": "ui.json-cell-integer",
+        "terms": "table json inspector integer precision formatting",
+        "failure": "Formatting JSON in a table cell rounds integer identifiers beyond the safe numeric range.",
+        "probe": "Pass raw JSON text containing the unquoted numeric ID 9007199254740993 to the table cell and its code viewer. Verify both display the exact digits without quotes."
+      }
+    ]
+  },
+  "Prometheus": {
+    "repository": "prometheus/prometheus",
+    "records": [
+      {
+        "sha": "a476866d64dcebc799a69a9e504e495ab04db3de",
+        "file": "storage/remote/codec.go",
+        "id": "storage.mixed-sample-seek",
+        "terms": "remote series iterator seek histogram float",
+        "failure": "Seeking to the current timestamp can skip the next remote sample when its type changes.",
+        "probe": "Read a float at time one then seek back to one. Expect the next read to yield the histogram at two. Repeat with the types exchanged."
+      },
+      {
+        "sha": "3914081c6944af4edb88157ea2dc216dbbd2f12f",
+        "file": "storage/secondary.go",
+        "id": "storage.late-info-selection",
+        "terms": "remote read secondary select info query",
+        "failure": "An info query can panic when it requests metadata after advancing a secondary result iterator.",
+        "probe": "Enable remote read alongside local metrics. Give each store a distinct instance and matching metadata. Evaluate info(metric) and require both enriched instances and a responsive process."
+      },
+      {
+        "sha": "02e7eb9b76b6dbec913138a7c18d48967b06b025",
+        "file": "promql/engine.go",
+        "id": "api.histogram-bucket-reset",
+        "terms": "histogram buckets reset query optimization timestamp",
+        "failure": "An outer timestamp operation can suppress bucket decoding needed to detect an inner histogram reset.",
+        "probe": "Feed two gauge histograms with larger total count but a decreasing middle bucket. Require one reset and a timestamp result for the positive reset filter over the same interval."
+      }
+    ]
+  },
+  "OpenTelemetry": {
+    "repository": "open-telemetry/opentelemetry-collector",
+    "records": [
+      {
+        "sha": "a0b7f4f5859d1744a987c216d51757ce743ee57b",
+        "file": "exporter/exporterhelper/internal/request/sizer.go",
+        "id": "export.queue-sizer-text",
+        "terms": "exporter queue batch sizer configuration marshal",
+        "failure": "Reporting queue configuration turns sizing modes into empty objects when marshaling by value.",
+        "probe": "Configure a sending queue measured in requests and its batch in bytes. Serialize the value through the configuration map and require both textual units to survive."
+      },
+      {
+        "sha": "7d21f6723339caada4561679537de3102a0b0bb3",
+        "file": "cmd/builder/internal/builder/config.go",
+        "id": "deployment.local-replace-path",
+        "terms": "builder relative module replace output directory",
+        "failure": "A local module below the build output directory generates an invalid replacement path without a relative prefix.",
+        "probe": "Place a local receiver in out/plugins/input and generate the module file in out. Require a replacement of ./plugins/input and parse the file with the module parser."
+      },
+      {
+        "sha": "28189710bd9ee5a14b15512942147658eb912e0d",
+        "file": "internal/fanoutconsumer/logs.go",
+        "id": "logging.pooled-fanout-release",
+        "terms": "logs fanout pooling consumer release ownership",
+        "failure": "An early consumer can return pooled log data before later consumers receive the batch.",
+        "probe": "Fan out three log records to two synchronous consumers with pooling enabled. Let the first release ownership immediately and verify both observe three records as with pooling disabled."
+      }
+    ]
+  },
+  "Terraform": {
+    "repository": "hashicorp/terraform",
+    "records": [
+      {
+        "sha": "2577b809fae980513a1a83cba2956eed85e7023c",
+        "file": "internal/command/fmt.go",
+        "id": "cli.multiline-conditional",
+        "terms": "fmt interpolation multiline conditional parentheses lookup",
+        "failure": "Formatting an interpolated multiline conditional can produce invalid syntax when only the condition is parenthesized and the last branch calls a function.",
+        "probe": "Format an interpolation with a wrapped condition and a lookup call on the next line after the branch separator. Parse the result and verify one pair encloses the full expression."
+      },
+      {
+        "sha": "73f40fded0ef80c37a14c1bd718041b7cf42bf72",
+        "file": "internal/command/fmt.go",
+        "id": "cli.hidden-format-diff",
+        "terms": "fmt check diff list false stdout",
+        "failure": "Disabling filename listings also suppresses requested formatting diffs in check mode.",
+        "probe": "Run fmt -check -diff -list=false on a misaligned assignment. Expect a patch on stdout, exit code 3 and unchanged file bytes."
+      },
+      {
+        "sha": "05569c58bd893553000e25631e921799d40f3363",
+        "file": "internal/command/arguments/state_migrate.go",
+        "id": "cli.migration-flag-defaults",
+        "terms": "state migrate invalid flag input view",
+        "failure": "An unknown migration flag causes argument parsing to return before setting the default output view.",
+        "probe": "Parse state migrate with -invalid. Verify the parser reports the unknown flag and returns human output mode with input enabled."
+      }
+    ]
+  },
+  "Ansible": {
+    "repository": "ansible/ansible",
+    "records": [
+      {
+        "sha": "e06664752f3adfdbd5d636993340d5d5f662207d",
+        "file": "lib/ansible/module_utils/common/text/formatters.py",
+        "id": "files.rounded-size-unit",
+        "terms": "bytes human rounding unit boundary megabytes",
+        "failure": "Automatic byte formatting displays 1024.00 in the smaller unit just below a binary unit boundary.",
+        "probe": "Pass 1048575 bytes to the human size formatter without forcing a unit. Verify the label reads 1.00 MB."
+      },
+      {
+        "sha": "8b4c729ef790728aac342fbdbab07a9f4d46e1e5",
+        "file": "lib/ansible/modules/git.py",
+        "id": "cli.detached-shallow-tag",
+        "terms": "git shallow detached checkout remote head tag",
+        "failure": "A shallow fetch of a named tag fails when a detached checkout lacks the remote HEAD reference.",
+        "probe": "In a disposable detached clone without origin/HEAD request a second explicit tag at depth one. Verify the checkout reaches that tag."
+      },
+      {
+        "sha": "7dbd135e0cc1e9c24682eb70aeabe28113681c46",
+        "file": "lib/ansible/modules/user.py",
+        "id": "api.empty-supplementary-groups",
+        "terms": "user groups empty append darwin membership",
+        "failure": "An explicitly empty group list leaves supplementary memberships intact on Darwin.",
+        "probe": "Create a disposable account with two extra groups. Apply an empty group list with append enabled and verify both memberships remain. Disable append and apply the same list again. Verify both memberships disappear."
+      }
+    ]
+  },
+  "Helm": {
+    "repository": "helm/helm",
+    "records": [
+      {
+        "sha": "bf2843abef4710c16ef9550a912b6fa988d64f6a",
+        "file": "internal/plugin/installer/http_installer.go",
+        "id": "cli.plugin-directory-list",
+        "terms": "plugins directory http installer path list",
+        "failure": "Installing a plugin over HTTP ignores the configured plugin search directories.",
+        "probe": "Set HELM_PLUGINS to two temporary directories separated by the platform delimiter. Install an HTTP archive and locate the plugin under the first directory only."
+      },
+      {
+        "sha": "cab109702873e8fe15bcc24f73e28915b4823d2b",
+        "file": "pkg/action/rollback.go",
+        "id": "deployment.rollback-hook-status",
+        "terms": "rollback hook failure revision pending status",
+        "failure": "A failing rollback hook leaves the new release revision pending and blocks later operations.",
+        "probe": "Force the pre-rollback hook to fail on a real rollback in a test namespace. Inspect release history for a failed revision and verify another rollback can start."
+      },
+      {
+        "sha": "97e53479190a982b5c09518c84b8f2c21f868e69",
+        "file": "internal/storage/driver/sql.go",
+        "id": "storage.missing-release-update",
+        "terms": "sql update missing release zero rows",
+        "failure": "The SQL driver reports success when a release update matches no stored revision.",
+        "probe": "Update an absent revision in an empty SQL release store. Expect ErrReleaseNotFound and verify the store remains empty."
+      }
+    ]
+  },
+  "ERPNext": {
+    "repository": "frappe/erpnext",
+    "records": [
+      {
+        "sha": "23df4b6cddec9fd20544af872abb2d61554d3247",
+        "file": "erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py",
+        "id": "time.short-depreciation-period",
+        "terms": "asset repair depreciation extension prorated schedule",
+        "failure": "A repair that extends asset life by part of a depreciation period can move the final posting beyond the revised end date.",
+        "probe": "Extend an annually depreciated asset by three months through a capitalized repair. Check that the last row ends three months after the original expiry and charges only that fraction."
+      },
+      {
+        "sha": "1fb040f5cf5f9f23153095a64e4456eb21404940",
+        "file": "erpnext/accounts/general_ledger.py",
+        "id": "money.voucher-rounding-lines",
+        "terms": "ledger voucher rounding precision debit adjustment",
+        "failure": "Balancing a voucher with two rounding lines discounts both from the calculation but replaces only the last, leaving a residual imbalance.",
+        "probe": "Post a voucher with a 0.02 precision debit and a separate rounding adjustment on the same account. Verify the first debit survives and total debits equal credits."
+      },
+      {
+        "sha": "f6ec3a9fc51faf5653d3b612fafb2c1c0c0a0e94",
+        "file": "erpnext/controllers/buying_controller.py",
+        "id": "money.receipt-allocation",
+        "terms": "purchase receipt assets valuation rounding remainder",
+        "failure": "Rounding each asset independently can lose a cent when a purchase row is divided into three assets.",
+        "probe": "Receive three separate assets at 1000 each with a shared valuation charge of 100. Check that two cost 1033.33 and one costs 1033.34."
+      }
+    ]
+  },
+  "Odoo": {
+    "repository": "odoo/odoo",
+    "records": [
+      {
+        "sha": "dca49e65a049ed7b47d4ba9259b05ab6708fa036",
+        "file": "addons/sale/models/sale_order_line.py",
+        "id": "money.foreign-deposit-quantity",
+        "terms": "down payment invoice exchange rate quantity",
+        "failure": "A currency rate change leaves a nonzero invoiced quantity on a fully deducted down payment.",
+        "probe": "Invoice a foreign currency deposit and deduct it in full on a later invoice at a different rate. Inspect the deposit order line for zero invoiced quantity."
+      },
+      {
+        "sha": "542e6c15cb2a67ea6200ee1dea6ea4003d149afc",
+        "file": "addons/l10n_it_edi/models/account_move.py",
+        "id": "import.domestic-exempt-invoice",
+        "terms": "invoice italian vendor natura reverse charge exemption",
+        "failure": "Importing a domestic Italian invoice with N3.2 exemption lines incorrectly applies reverse charge tax.",
+        "probe": "Import an electronic invoice from an Italian supplier with four zero rate N3.2 lines. Verify all four keep the matching exempt purchase tax and no 22 percent charge appears."
+      },
+      {
+        "sha": "904e94e1efd85abd856eafca2d5d2f58aad586b0",
+        "file": "addons/point_of_sale/static/src/app/models/product_pricelist.js",
+        "id": "money.pricelist-unit-match",
+        "terms": "pricelist fixed price unit pack register",
+        "failure": "A register can charge a pack price for an individual item when the rule targets a different unit.",
+        "probe": "Set a single item price of 5 and a six pack rule of 24. Scan one item in a session using this list and verify the charge is 5."
+      }
+    ]
+  },
+  "Saleor": {
+    "repository": "saleor/saleor",
+    "records": [
+      {
+        "sha": "a500e153ff548eb7e197acbbce59a3aa42a86621",
+        "file": "saleor/core/search.py",
+        "id": "api.search-trailing-backslash",
+        "terms": "product search trailing backslash tsquery prefix",
+        "failure": "A trailing backslash can turn product search into an invalid database query and return HTTP 500.",
+        "probe": "Index a product named lantern and search for lan followed by one backslash. Expect a successful response containing the same match as lan."
+      },
+      {
+        "sha": "f2f4d44476e0237916c37ff3cffcda2e8b87af8e",
+        "file": "saleor/checkout/complete_checkout.py",
+        "id": "money.undiscounted-shipping-tax",
+        "terms": "checkout shipping tax undiscounted gross total",
+        "failure": "An order created from checkout can omit delivery tax from its undiscounted gross amount.",
+        "probe": "Complete a checkout with net goods of 30 and shipping of 10, both taxed at 23 percent. Verify the undiscounted net is 40 and gross is 49.20."
+      },
+      {
+        "sha": "b8025bac2a0bdcf9f23e65be1db72e6b7ecfe043",
+        "file": "saleor/graphql/order/mutations/order_line_update.py",
+        "id": "api.concurrent-line-repricing",
+        "terms": "order line update recalculation lock deadlock",
+        "failure": "An order line update can deadlock against concurrent repricing when the two transactions acquire locks in opposite orders.",
+        "probe": "Pause repricing after it locks a draft order. Start a quantity edit on another connection and resume repricing. Both transactions should commit without a deadlock."
+      }
+    ]
+  },
+  "Nextcloud": {
+    "repository": "nextcloud/server",
+    "records": [
+      {
+        "sha": "9ec123d8b8d18f3894fa043ef10e0aba9312dd21",
+        "file": "apps/dav/lib/CardDAV/Plugin.php",
+        "id": "http.carddav-etag-report",
+        "terms": "carddav addressbook report etag address data",
+        "failure": "An address book report can fail when the client requests only entity tags and omits contact data.",
+        "probe": "Send an addressbook-query REPORT requesting getetag alone for a book with one versioned card. Expect status 207 with the card path and tag but no contact data."
+      },
+      {
+        "sha": "44071646eb9f69ba54fd73325c93667c2568d493",
+        "file": "lib/private/ServerInfo.php",
+        "id": "api.zero-server-id",
+        "terms": "snowflake serverid zero hostname fallback",
+        "failure": "A valid server identifier of zero gets replaced by a value derived from the hostname.",
+        "probe": "On a host whose generated identifier is nonzero, configure serverid as zero. Read the identifier twice and verify both calls return zero."
+      },
+      {
+        "sha": "1e6d886cc2e452dc1d0d43068746502ff2057e5a",
+        "file": "apps/dav/lib/CalDAV/CalDavBackend.php",
+        "id": "time.floating-event-range",
+        "terms": "calendar floating event timezone occurrence range",
+        "failure": "The stored range for a floating calendar event can exclude its actual time in zones far from UTC.",
+        "probe": "Store a floating one hour event at noon. Verify its indexed range covers both the start in UTC+14 and the end in UTC-12."
+      }
+    ]
+  },
+  "Gitea": {
+    "repository": "go-gitea/gitea",
+    "records": [
+      {
+        "sha": "34f22299671944015f4dc955d70cf171d21f3ef4",
+        "file": "modules/base/natural_sort.go",
+        "id": "ui.padded-version-sort",
+        "terms": "natural sort padded numeric prefix version",
+        "failure": "Comparing version labels by spelling before checking for extra components creates inconsistent ordering.",
+        "probe": "Sort every permutation of v1.2, v1.2.0 and v1.02.1 with the natural comparator. Verify that exact ascending order each time."
+      },
+      {
+        "sha": "47805c415130cf6e2310ea88d9ea30eff6e097a5",
+        "file": "modules/packages/nuget/metadata.go",
+        "id": "import.utf16-package-manifest",
+        "terms": "nuspec package manifest utf16 xml encoding",
+        "failure": "Package metadata parsing fails when the embedded nuspec XML uses UTF-16.",
+        "probe": "Pack identical manifests in UTF-8 and UTF-16 with matching declarations and byte order marks. Parse both archives and compare package identifiers and versions."
+      },
+      {
+        "sha": "8efe3e658cf35d3f5d1d8eaac6df51f4a329d558",
+        "file": "services/pull/comment.go",
+        "id": "queue.duplicate-push-comment",
+        "terms": "push queue pull request duplicate comments",
+        "failure": "Opening a pull request before the push worker processes its branch can duplicate commit comments.",
+        "probe": "Pause push processing, push two commits and open a pull request. Drain the queue and count each commit once in the push timeline."
+      }
+    ]
+  },
+  "Immich": {
+    "repository": "immich-app/immich",
+    "records": [
+      {
+        "sha": "a88c60d46e8140536407656fd89468d0e66c9266",
+        "file": "web/src/routes/(user)/search/[[photos=photos]]/[[assetId=id]]/+page.svelte",
+        "id": "ui.search-delete-reappearance",
+        "terms": "search results keyboard delete album photos",
+        "failure": "Photos deleted by keyboard can return when another action refreshes the current search results.",
+        "probe": "Search for favorites outside albums, delete one by keyboard and add another to an album. Check that both leave the results and the remaining favorite stays visible."
+      },
+      {
+        "sha": "bd79aa9afde9abf8c9cf7708b3957dec7e82b991",
+        "file": "server/src/schema/functions.ts",
+        "id": "storage.ocr-unacknowledged-reset",
+        "terms": "ocr session sync checkpoint reset unacknowledged",
+        "failure": "Clearing OCR data skips the reset for sessions that have received records without acknowledging them.",
+        "probe": "Stream OCR records to a new session, clear all OCR data before its first acknowledgement and then acknowledge the old batch. The next sync should deliver a reset."
+      },
+      {
+        "sha": "ca99c08a4eca03b54e90d9b56630a2d4a130b989",
+        "file": "server/src/repositories/media.repository.ts",
+        "id": "import.unknown-audio-profile",
+        "terms": "aac profile unknown numeric enum metadata",
+        "failure": "An unknown AAC profile encoded as negative one can produce a string where a numeric profile is expected.",
+        "probe": "Pass the AAC profile as the string '-1' and then as the string 'LC'. Expect a null profile for the first stream and the numeric LC value for the second."
+      }
+    ]
+  },
+  "Gradle": {
+    "repository": "gradle/gradle",
+    "records": [
+      {
+        "sha": "0f6e64b3eb3f540f9b9b0ba5d030372e9d8e1030",
+        "file": "platforms/software/testing-base/src/main/resources/org/gradle/api/internal/tasks/testing/report/generic/style.css",
+        "id": "ui.retry-duration-overflow",
+        "terms": "html test report retry duration overflow",
+        "failure": "Multiple run durations for a retried class extend beyond the fixed summary box in the HTML report.",
+        "probe": "Render a report with four retries of a slow class. Compare text and box bounds in the browser and verify every duration fits inside the border."
+      },
+      {
+        "sha": "83f4095e77586d6a1cb5bcb64a6d3ce140864b9e",
+        "file": "platforms/core-configuration/model-core/src/main/java/org/gradle/api/internal/provider/DefaultMapProperty.java",
+        "id": "api.replaced-map-provider",
+        "terms": "map property replaced provider evaluation order",
+        "failure": "Reading a map can evaluate an obsolete provider even after another value replaces its key.",
+        "probe": "Insert a throwing provider at key a, add key b and overwrite a with a constant. Read the map and expect the constant followed by b without evaluating the provider."
+      },
+      {
+        "sha": "1b9482463a174c9cd276433f7730135b446fa9f2",
+        "file": "platforms/core-configuration/model-reflect/src/main/java/org/gradle/internal/reflect/validation/TypeValidationProblemRenderer.java",
+        "id": "logging.command-suggestion-case",
+        "terms": "validation solution lowercase command capitalization",
+        "failure": "Rendering type validation advice capitalizes the first letter of a lowercase command and changes its spelling.",
+        "probe": "Supply gradlew help as a validation remedy alone and in a list. Verify both rendered forms retain the lowercase executable name and end in a period."
+      }
+    ]
+  },
+  "Maven": {
+    "repository": "apache/maven",
+    "records": [
+      {
+        "sha": "598e691e55584afcbda4e9e4ce39f8c9b695d29d",
+        "file": "impl/maven-impl/src/main/java/org/apache/maven/impl/model/DefaultModelBuilder.java",
+        "id": "files.consumer-pom-grandparent",
+        "terms": "consumer pom grandparent relative path install",
+        "failure": "Building a consumer POM can fail to locate a grandparent available only through the local parent file.",
+        "probe": "Link child, parent and grandparent via relative paths. Install only the child with neither ancestor published and verify consumer model creation succeeds."
+      },
+      {
+        "sha": "edd58872f927fd7c4c642021a70dc8359bdc9cf5",
+        "file": "impl/maven-core/src/main/java/org/apache/maven/lifecycle/internal/concurrent/BuildPlan.java",
+        "id": "cli.aggregator-only-build",
+        "terms": "concurrent builder aggregator goal module plan",
+        "failure": "Running only an aggregator goal in a concurrent multimodule build can dereference a missing module plan.",
+        "probe": "Create a root with one child and invoke a single aggregating goal using the concurrent builder. Verify setup and teardown finish and the goal runs once at the root."
+      },
+      {
+        "sha": "5f8cd7b831b5a65ecac373111167e1161c26df77",
+        "file": "compat/maven-embedder/src/main/java/org/fusesource/jansi/Ansi.java",
+        "id": "logging.plain-ansi-render",
+        "terms": "ansi color disabled markup formatted output",
+        "failure": "The colorless renderer leaves style markup visible in console messages.",
+        "probe": "Disable color and render a bold string placeholder followed by a numeric placeholder with values done and 3. Expect plain text done 3 without delimiters or escape bytes."
+      }
+    ]
+  },
+  "Homebrew": {
+    "repository": "Homebrew/brew",
+    "records": [
+      {
+        "sha": "92200e63d0c9c93e2cc5658dd10544f2338121e9",
+        "file": "Library/Homebrew/retryable_download.rb",
+        "id": "cli.piped-download-json",
+        "terms": "download progress piped stdout json concurrency",
+        "failure": "Serial download progress can corrupt machine readable command output during a metadata refresh.",
+        "probe": "Set download concurrency to one and pipe info --json through a parser while refreshing stale metadata. Verify valid JSON on stdout and download details on stderr."
+      },
+      {
+        "sha": "854a9e42e55bc83252244dc979424e315dbfc611",
+        "file": "Library/Homebrew/livecheck/packages/references.rb",
+        "id": "api.untapped-core-reference",
+        "terms": "livecheck core formula untapped reference api",
+        "failure": "A version check can fail to resolve a referenced core formula when the local core tap is absent.",
+        "probe": "Point a third party formula at a core livecheck rule with no core checkout and API access enabled. Compare its resolved version with a locally tapped run."
+      },
+      {
+        "sha": "ab2e75e6d417465b081f824f865913de342e05ad",
+        "file": "Library/Homebrew/keg_relocate/text.rb",
+        "id": "files.binary-prefix-assignment",
+        "terms": "binary build prefix embedded assignment relocation",
+        "failure": "A binary can be omitted from relocation records when its only build path appears in an embedded shell assignment.",
+        "probe": "Create sibling directories named build and buildextra in a temporary directory. Embed each absolute path as a separate null-terminated PREFIX assignment in a binary. Scan for the build directory and verify only its assignment matches."
+      }
+    ]
+  }
+}

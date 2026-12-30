@@ -89,8 +89,9 @@ def inspect(root, added, evidence=None):
                 continue
             ref = f"{rel}:{i}"
             if evidence is not None:
-                for term in re.findall(r"[a-z][a-z0-9_]{2,43}", line.lower()):
-                    evidence.setdefault(term, ref)
+                expanded = re.sub(r"([a-z])([A-Z])", r"\1 \2", line).replace("_", " ")
+                for term in re.findall(r"[a-z][a-z0-9_]{2,43}", (line + " " + expanded).lower()):
+                    evidence.setdefault(term, {}).setdefault(rel, ref)
             for key, pattern in MATCH.items():
                 if (key not in nearby or len(signals.get(key, ())) < 4) and pattern.search(line):
                     nearby.add(key)

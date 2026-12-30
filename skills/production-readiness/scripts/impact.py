@@ -402,6 +402,17 @@ def analyze(root, task, docs=None):
 def relevant(task, inventory, report, code, chosen, docs):
     """Separate operation-specific concerns from unrelated project capabilities."""
     active = set(report["affected"])
+    # Limit incidental protocol and persistence signals to application modules.
+    # Keep the full reachable graph for consumers and explicit feature requests.
+    entries = {edge["to"] for edge in report["edges"] if edge["kind"] == "launch"}
+    directories = {posixpath.dirname(p) for p in entries}
+    service = {
+        p for p in active if posixpath.dirname(p) in directories and p != "Dockerfile"
+    }
+    if not service or len(service) == 1 and len(active) > 4:
+        service = active
+    service.update(p for p in report["roots"] if p in task)
+    local_code = "\n".join(code[n] for n in sorted(service))
     nearby = "\n".join(code[n] for n in sorted(active))
     launch = "\n".join(v for n, v in code.items() if n.endswith("Dockerfile"))
     prompt = task.lower()
@@ -409,6 +420,9 @@ def relevant(task, inventory, report, code, chosen, docs):
 
     def request(pattern):
         return re.search(pattern, prompt, re.IGNORECASE)
+
+    def operation(pattern):
+        return re.search(pattern, local_code, re.IGNORECASE)
 
     def signals(pattern):
         return re.search(pattern, nearby, re.IGNORECASE)
@@ -469,28 +483,57 @@ def relevant(task, inventory, report, code, chosen, docs):
             protected.add(key)
 
     if not report["fallback"]:
-        file_io = signals(
+
+        def omit(key):
+            if "explicit" not in inventory.get(key, []):
+                chosen.pop(key, None)
+                protected.discard(key)
+
+        if http and not request(
+            r"\b(?:command.line|cli|shell|stdout|stderr|exit code|entrypoint|startup|noninteractive)\b"
+        ):
+            direct["cli"] = False
+            for key in ("cli.status", "cli.streams", "cli.batch"):
+                omit(key)
+        numeric = request(
+            r"\b(?:numbers?|numeric|floats?|decimal\w*|finite|nonfinite|nan|infinity|stats|measurements?|readings?|metrics?|arbitrary json|json values?)\b"
+        )
+        fractional = request(
+            r"\b(?:round\w*|tax\w*|rates?|discount\w*|percent\w*|basis points|bps|prorat\w*|division|divide\w*|fractions?)\b"
+        )
+        if (
+            not fractional
+            and request(r"\bcents?\b")
+            and not operation(r"\b(?:round|quantize)\(")
+        ):
+            omit("money.round")
+        has_empty = (
+            request(r"\b204\b|no.content|bodyless")
+            or operation(r"\b204\b|NO_CONTENT")
+            or (request(r"\bdav\b") and signals(r"\b204\b|NO_CONTENT"))
+        )
+        if not has_empty:
+            omit("http.no-content")
+        file_io = operation(
             r"os\.replace\(|os\.rename\(|shutil\.move\(|fsync\(|fdatasync\("
         )
+        transient = operation(r"TemporaryDirectory\(|mkdtemp\(") and not operation(
+            r"os\.replace\(|os\.rename\(|shutil\.move\("
+        )
+        if transient and not request(r"fsync|file publication|save to disk|filesystem"):
+            file_io = False
         if not file_io and not request(
             r"\bfiles?\b|on.disk|directory|filesystem|artifacts?|snapshot|manifest"
         ):
             for key in ("files.replace", "files.flush"):
-                if (
-                    "explicit" not in inventory.get(key, [])
-                    and chosen.get(key) == "persistent state"
+                if "explicit" not in inventory.get(key, []) and chosen.get(key) in (
+                    "persistent state",
+                    "file-backed state",
                 ):
                     chosen.pop(key)
                     protected.discard(key)
-        if (
-            "api.nonfinite" in chosen
-            and not request(
-                r"\b(?:numbers?|numeric|floats?|decimal\w*|finite|nonfinite|nan|infinity|stats|measurements?|readings?|metrics?|arbitrary json|json values?)\b"
-            )
-            and "explicit" not in inventory.get("api.nonfinite", [])
-        ):
-            chosen.pop("api.nonfinite")
-            protected.discard("api.nonfinite")
+        if not numeric:
+            omit("api.nonfinite")
         local = {
             k
             for k, refs in inventory.items()
@@ -513,9 +556,32 @@ def relevant(task, inventory, report, code, chosen, docs):
         ):
             retain("storage.rollback", "referenced all-or-nothing update")
             retain("storage.visibility", "atomic changes observed by readers")
+        if (
+            mutation
+            and operation(r"\bretr(?:y|ies)\b")
+            and operation(r"attempts?.{0,20}[<>]=?\s*\d+")
+        ):
+            retain("retry.attempts", "bounded attempts in the active service")
+        if (
+            mutation
+            and request(
+                r"batch|transfer|jobs?|builds?|queue|replay|redeliver|messag|dispatch|worker"
+            )
+            and operation(
+                r"select\b.{0,80}\bfrom\s+(?:receipts?|dedup\w*|idempotenc\w*)\b"
+            )
+            and operation(r"insert\s+into\s+(?:receipts?|dedup\w*|idempotenc\w*)\b")
+        ):
+            retain("queue.duplicate", "existing request replay ledger")
+        if (
+            mutation
+            and request(r"legacy (?:api|clients?|writes?)|mixed (?:clients?|versions?)")
+            and request(r"baseline|fallback|defaults?|inherit\w*")
+        ):
+            retain("migration.default", "mixed-client default behavior")
         # A change to eligibility or routing can affect in-flight work even if
         # the request never names a broker. Require state and a consuming operation.
-        for path in sorted(active):
+        for path in sorted(service if not direct["queue"] else active):
             unit = code[path]
             state = re.search(
                 r"(?:[.'\"](?:queued|requeued|pending|outbox)\b|\b(?:from|into|update)\s+(?:jobs|tasks|messages|outbox)\b)",
@@ -545,6 +611,10 @@ def relevant(task, inventory, report, code, chosen, docs):
                 continue
             if topic == "storage" and k != "storage.empty-aggregate" and not mutation:
                 continue
+            if k == "migration.json-blob" and not operation(
+                r"jsonb|json_extract|json_valid|cast\(.{0,60} as blob"
+            ):
+                continue
             if k == "storage.backup" and not request(r"backup|upgrad|restore"):
                 continue
             if k == "storage.empty-aggregate" and not request(
@@ -561,9 +631,25 @@ def relevant(task, inventory, report, code, chosen, docs):
                 continue
             if topic == "api" and not http and not request(r"json"):
                 continue
-            if k == "api.nonfinite" and not request(
-                r"num(?:ber|eric)|float|decimal|finite|metric|reading|amount|stats|measur"
+            if k == "api.nonfinite" and not numeric:
+                continue
+            if k == "money.round" and not fractional and request(r"\bcents?\b"):
+                continue
+            if k == "http.no-content" and not has_empty:
+                continue
+            if (
+                k == "http.stale-write"
+                and not operation(r"if[-_]match|HTTP_IF_MATCH|\.headers.{0,30}ETag")
+                and not request(
+                    r"if.match|conditional|optimistic|stale|precondition|version conflict"
+                )
             ):
+                continue
+            if k == "logging.observation" and not request(
+                r"\b(?:log\w*|timestamps?|audit\w*|observed time|event time)\b"
+            ):
+                continue
+            if k == "retry.budget" and not request(r"budget|shared|global|rate limit"):
                 continue
             if topic == "export" and not signals(
                 r"csv\.writer|dictwriter|to_csv|write_csv|writerow"
@@ -590,8 +676,19 @@ def relevant(task, inventory, report, code, chosen, docs):
             and signals(r"sqlite3|jsonb")
             and signals(r"\b(?:blob|payload|receipt|jsonb)\b|json\.loads\(\w+\[")
             and (
-                request(r"populated|legacy|upgrad|mixed versions?")
-                or signals(r"json_valid|json_extract|\bblob\b|isinstance\(.{0,60}bytes")
+                (
+                    request(r"populated|legacy|upgrad|mixed versions?")
+                    and operation(r"json\.loads\(\w+\[")
+                )
+                or any(
+                    re.search(r"json\.loads\(", code[n])
+                    and re.search(
+                        r"json_valid|json_extract|\bblob\b|jsonb",
+                        code[n],
+                        re.IGNORECASE,
+                    )
+                    for n in service
+                )
             )
         ):
             retain("migration.json-blob", "persisted serialized records")
@@ -621,11 +718,16 @@ def relevant(task, inventory, report, code, chosen, docs):
             and signals(r"@\w+\.get\(|\.route\(|def do_GET")
         ):
             retain("http.head-length", "existing HTTP representation")
-        if http and signals(r"\b204\b|NO_CONTENT") and mutation:
+        if http and has_empty and mutation:
             retain("http.no-content", "bodyless response in changed service")
         if mutation and (
             request(r"if.match|version conflict|stale (?:request|edit|revision)")
-            or signals(r"if.match|HTTP_IF_MATCH|if_match")
+            or signals(r"\bif[-_]match\b|HTTP_IF_MATCH")
+            or (
+                http
+                and request(r"""["'](?:rev|revision|version)["']\s*:""")
+                and operation(r"\b(?:rev|revision|version)\b")
+            )
         ):
             retain("http.stale-write", "conditional mutation")
         if request(
@@ -640,9 +742,9 @@ def relevant(task, inventory, report, code, chosen, docs):
                 r"\batomic\w*|rollback|multiple|partial|(?:conflict|batch|all.or.nothing|transfer|exclusive|transaction|together)\w*"
             ):
                 retain("storage.rollback", "failed multi-record write")
-        if mutation and signals(r"os\.replace\(|os\.rename\(|shutil\.move\("):
+        if mutation and operation(r"os\.replace\(|os\.rename\(|shutil\.move\("):
             retain("files.replace", "persistent file publication")
-        if mutation and signals(r"\bfsync\(|\bfdatasync\("):
+        if file_io and mutation and operation(r"\bfsync\(|\bfdatasync\("):
             retain("files.flush", "file synchronization")
         if http and request(r"container launch|entrypoint|server startup") and launch:
             retain("cli.status", "service process launch")

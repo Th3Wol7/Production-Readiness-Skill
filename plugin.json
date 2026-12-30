@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "production-readiness",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "Find missing requirements, test real workflows and verify release evidence after the last code change.",
   "author": {
     "name": "Th3Wol7",

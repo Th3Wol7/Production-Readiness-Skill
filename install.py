@@ -13,6 +13,7 @@ FILES = (
     "knowledge/rules.json",
     "knowledge/history.json",
     "knowledge/experiments.json",
+    "knowledge/failures.json",
     "scripts/history.py",
     "scripts/impact.py",
     "scripts/engine.py",
