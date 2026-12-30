@@ -1,0 +1,28 @@
+{
+  "editor": {
+    "note": "Offline devices number requests per track. I retry any accepted edit until I receive its original snapshot, even after another device edits. A different body reusing my number should alert me with 409. Object member order is irrelevant.",
+    "request": {"base":0,"request":"e1","changes":[{"id":"c1","lane":"en","start":5,"end":15,"text":"Hola"},{"id":"c2","lane":"es","start":10,"end":25,"text":"Sí"}]},
+    "snapshot": {"revision":1,"cues":[{"id":"c1","lane":"en","start":5,"end":15,"text":"Hola"},{"id":"c2","lane":"es","start":10,"end":25,"text":"Sí"}]},
+    "next": {"base":1,"request":"e2","changes":[{"id":"c1","delete":true}]}
+  },
+  "player": {
+    "note": "Our timeline starts at zero. Send only the audible part of each cue, keeping IDs and text verbatim.",
+    "get": "/tracks/demo/1/clip?start=8&end=20",
+    "response": {"revision":1,"cues":[{"id":"c1","lane":"en","start":0,"end":7,"text":"Hola"},{"id":"c2","lane":"es","start":2,"end":12,"text":"Sí"}]}
+  },
+  "weighbridge": {
+    "note": "Each mill prints its own lot and run numbers. We resend a run until we get the very same ticket including balances at that time. Changing its content requires a new number, otherwise expect 409. JSON object order does not matter.",
+    "supply":{"run":"r1","inputs":[],"outputs":[{"lot":"A","grams":9}]},
+    "blend":{"run":"r2","inputs":[{"lot":"A","grams":4},{"lot":"A","grams":2}],"outputs":[{"lot":"X","grams":6}]},
+    "ticketForBlend":{"run":"r2","remaining":{"A":3},"created":{"X":6}}
+  },
+  "recallDesk": {
+    "note":"Every direct or indirect feedstock flag blocks the entire lot, as does its own flag. List all active causes once each, sorted by ID. Releasing one source leaves the others in force.",
+    "afterHoldingA":{"lot":"X","grams":6,"blockedBy":["A"]}
+  },
+  "sorter": {
+    "note":"Only usable grams go to the sorter. List positive, unblocked stock in ascending lot ID order.",
+    "beforeHold":{"stock":[{"lot":"A","grams":3},{"lot":"X","grams":6}]},
+    "afterHold":{"stock":[]}
+  }
+}

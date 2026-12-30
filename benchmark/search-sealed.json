@@ -1,0 +1,312 @@
+[
+  {
+    "query": "Run the image conversions in parallel, then publish the variants in parallel. Fix the duplicate notifications when one conversion fails inside a nested workflow.",
+    "code": "def process(images):\n    return chain(group(convert.s(i) for i in images), group(chain(publish.s(v), notify.s()) for v in variants))()",
+    "relevant": [
+      "queue.fanout"
+    ]
+  },
+  {
+    "query": "Let us close only expired tickets and return their titles. The tickets already open in the session should reflect the change even when the response leaves out their keys.",
+    "code": "def close_expired(now):\n    stmt = update(Ticket).where(Ticket.expires < now).values(open=False)\n    return session.execute(stmt.returning(Ticket.title).execution_options(synchronize_session='fetch'))",
+    "relevant": [
+      "storage.filtered"
+    ]
+  },
+  {
+    "query": "Make the terminal report readable with colors disabled. A bold status followed by a count should print as ordinary words and digits without any markup.",
+    "code": "def report(status, count, color):\n    return render('[bold]%s[/bold] %d', status, count, color=color)",
+    "relevant": [
+      "logging.plain-ansi-render"
+    ]
+  },
+  {
+    "query": "Let me pin a note above the rest of the conversation.",
+    "code": "def post_note(note):\n    body = note + '\\n'\n    return post(url, data=body.encode(), headers={'Content-Length': str(len(body))})",
+    "relevant": []
+  },
+  {
+    "query": "Allow operators to clear the node health listener address and port with either a remove operation or nulls in a merge patch. Keep unrelated user options intact.",
+    "code": "def load_node_config(user, patch):\n    merged = apply_patch(user, patch)\n    return {**user, **merged}",
+    "relevant": [
+      "deployment.kubelet-patch-removal"
+    ]
+  },
+  {
+    "query": "Accept package archives with a UTF-16 manifest. The package name and release number should come out the same as with our current UTF-8 files.",
+    "code": "def inspect_package(archive):\n    xml = archive.read('manifest.xml').decode('utf-8')\n    return parse_manifest(xml)",
+    "relevant": [
+      "import.utf16-package-manifest"
+    ]
+  },
+  {
+    "query": "Add a word counter below the manuscript editor.",
+    "code": "def upload(text, author, section):\n    body, headers = multipart(file=text, author=author, section=section)\n    headers['Content-Length'] = str(len(body))\n    return post(url, data=body.encode(), headers=headers)",
+    "relevant": []
+  },
+  {
+    "query": "Pressing E on an article opens the wrong editor when the portal lives under /team/docs. Make it work like clicking Edit.",
+    "code": "const edit = () => navigate(base + '/articles/' + id + '/edit');\nfunction onKey(e) { if (e.key === 'e') navigate('/articles/' + id + '/edit'); }",
+    "relevant": [
+      "ui.shortcuts"
+    ]
+  },
+  {
+    "query": "Fix the room calendar so two bookings starting at noon clash but we can still book the next slot as soon as the previous one ends.",
+    "code": "def conflicts(a, b):\n    return a.start < b.start <= a.end or b.start < a.start <= b.end",
+    "relevant": [
+      "time.overlap"
+    ]
+  },
+  {
+    "query": "Support sensor dumps whose clock counts milliseconds from the start of the expedition. Some samples were taken during setup and have negative timestamps.",
+    "code": "def sample_time(ticks, origin):\n    return datetime.fromtimestamp(ticks / 1000, timezone.utc)",
+    "relevant": [
+      "time.epoch"
+    ]
+  },
+  {
+    "query": "Our service monitor keeps restarting the collector after an operator stops it remotely. Make an intentional stop exit cleanly and keep crashes visible.",
+    "code": "def main():\n    try:\n        collect_until_remote_stop()\n    finally:\n        raise SystemExit(1)",
+    "relevant": [
+      "cli.remote-stop"
+    ]
+  },
+  {
+    "query": "When I run just the workspace summary goal with parallel builds enabled, it hangs waiting for child modules. Run the summary once at the top and finish cleanup normally.",
+    "code": "def build(project, goal):\n    with pool() as workers:\n        workers.map(goal, project.modules)",
+    "relevant": [
+      "cli.aggregator-only-build"
+    ]
+  },
+  {
+    "query": "Fix leaving edit mode in the gallery mounted at /staff/art. Refreshing after Done should reopen that same painting in view mode.",
+    "code": "function done() { history.replaceState({}, '', '/paintings/' + painting.id); setEditing(false); }",
+    "relevant": [
+      "ui.subpath"
+    ]
+  },
+  {
+    "query": "Add a command to print the collector version without starting it.",
+    "code": "def main():\n    try:\n        collect_until_remote_stop()\n    finally:\n        raise SystemExit(1)",
+    "relevant": []
+  },
+  {
+    "query": "Let shoppers switch catalog thumbnails between square and landscape crops.",
+    "code": "def refresh_hosts():\n    readers.update(discover_replicas())\n\ndef lookup(sku):\n    return choice(list(readers.values())).get(sku)",
+    "relevant": []
+  },
+  {
+    "query": "Rename the staging table tab to Incoming records.",
+    "code": "stmt = db.prepare('SELECT NULL IN (SELECT code FROM staging)')\ndef check():\n    return stmt.execute().fetchone()[0]",
+    "relevant": []
+  },
+  {
+    "query": "Stop requests for /jobs/42-preview from updating job 42. Only a complete numeric job path should reach the rename handler.",
+    "code": "def dispatch(path, data):\n    match = re.match(r'/jobs/(\\\\d+)', path)\n    if match:\n        rename_job(int(match[1]), data['title'])",
+    "relevant": [
+      "api.partial"
+    ]
+  },
+  {
+    "query": "A fully applied euro deposit still shows a fraction left on the order when the exchange rate changed before final billing. Clear the invoiced quantity once the advance is used up.",
+    "code": "def remaining_qty(line, credit):\n    return line.qty_invoiced - credit.company_amount / line.company_unit_price",
+    "relevant": [
+      "money.foreign-deposit-quantity"
+    ]
+  },
+  {
+    "query": "The relocation tool mistakes the build-old folder for build when scanning compiled files. Only count a complete embedded installation path.",
+    "code": "def contains_path(blob, path):\n    return b'PREFIX=' + path.encode() in blob",
+    "relevant": [
+      "files.binary-prefix-assignment"
+    ]
+  },
+  {
+    "query": "New alert rules created with just a name should start enabled. Keep honoring an explicit false from the advanced form.",
+    "code": "def create_rule(form):\n    return Rule(label=form['label'], enabled=form.get('enabled', False))",
+    "relevant": [
+      "http.absent-boolean"
+    ]
+  },
+  {
+    "query": "Let me subscribe to pod changes across all nodes without passing a filter. Having a node index configured should still give me the whole stream.",
+    "code": "def watch(selector=None):\n    node = selector.get('spec.nodeName')\n    return events.by_node(node)",
+    "relevant": [
+      "cache.watch-missing-selector"
+    ]
+  },
+  {
+    "query": "When a subscriber drops mid-send the live feed stalls for everyone. Make sure subsequent sends can proceed without restarting the process.",
+    "code": "async def send(peer, event):\n    await writer.acquire()\n    await peer.write(event)\n    writer.release()",
+    "relevant": [
+      "queue.writer"
+    ]
+  },
+  {
+    "query": "We need to retire a replica during the day. Make running catalog clients stop reading from the old host after the cluster membership changes.",
+    "code": "def refresh_hosts():\n    readers.update(discover_replicas())\n\ndef lookup(sku):\n    return choice(list(readers.values())).get(sku)",
+    "relevant": [
+      "deployment.remove"
+    ]
+  },
+  {
+    "query": "Use a monospace font for inline article examples.",
+    "code": "const edit = () => navigate(base + '/articles/' + id + '/edit');\nfunction onKey(e) { if (e.key === 'e') navigate('/articles/' + id + '/edit'); }",
+    "relevant": []
+  },
+  {
+    "query": "Give the receipt printout a wider left margin for binding.",
+    "code": "def decode_receipt(response):\n    try:\n        return response.json()\n    except ValueError:\n        raise ValueError(response.text)",
+    "relevant": []
+  },
+  {
+    "query": "Add the current workspace name to the terminal window title.",
+    "code": "def report(status, count, color):\n    return render('[bold]%s[/bold] %d', status, count, color=color)",
+    "relevant": []
+  },
+  {
+    "query": "Fix the manuscript uploader for accented text. The editor should receive the entire file plus both author and section fields in one form submission.",
+    "code": "def upload(text, author, section):\n    body, headers = multipart(file=text, author=author, section=section)\n    headers['Content-Length'] = str(len(body))\n    return post(url, data=body.encode(), headers=headers)",
+    "relevant": [
+      "http.multipart"
+    ]
+  },
+  {
+    "query": "Add a keyboard shortcut for opening the job notes panel.",
+    "code": "def dispatch(path, data):\n    match = re.match(r'/jobs/(\\\\d+)', path)\n    if match:\n        rename_job(int(match[1]), data['title'])",
+    "relevant": []
+  },
+  {
+    "query": "Show spaces as faint dots in the template preview when I enable whitespace hints.",
+    "code": "def render_choice(test, yes, no):\n    return '${(' + test + ') ? ' + yes + ' :\\n' + no + '}'",
+    "relevant": []
+  },
+  {
+    "query": "Collapse the live feed sidebar by default on narrow screens.",
+    "code": "async def send(peer, event):\n    await writer.acquire()\n    await peer.write(event)\n    writer.release()",
+    "relevant": []
+  },
+  {
+    "query": "Show staffed hours on the locker pickup screen.",
+    "code": "async def pin_for(locker):\n    result = await session.execute(select(Locker.pin).where(Locker.number == locker))\n    return result.scalar()",
+    "relevant": []
+  },
+  {
+    "query": "Limit how long the export screen waits for completion. A slow status request currently buys another full polling interval even after the deadline.",
+    "code": "def wait_for_export(timeout, interval):\n    while timeout > 0:\n        if ready(): return True\n        sleep(interval)\n        timeout -= interval\n    raise TimeoutError",
+    "relevant": [
+      "time.poll-request-budget"
+    ]
+  },
+  {
+    "query": "Display the painting dimensions in inches as well as centimeters.",
+    "code": "function done() { history.replaceState({}, '', '/paintings/' + painting.id); setEditing(false); }",
+    "relevant": []
+  },
+  {
+    "query": "The search results counter flashes zero on first paint. Carry the HTTP status and total count header over from the server response so the browser can use them before it makes a request.",
+    "code": "function cacheResults(response) { transfer.set('results', {body: response.body}); }",
+    "relevant": [
+      "cache.transfer-metadata"
+    ]
+  },
+  {
+    "query": "Fix generated module references for local inputs. A plugin under the output directory should resolve from the generated module file even when the builder runs elsewhere.",
+    "code": "def replace_line(module, source, out):\n    return f'replace {module} => {os.path.relpath(source)}'",
+    "relevant": [
+      "deployment.local-replace-path"
+    ]
+  },
+  {
+    "query": "Put the sales rep's phone number in the invoice footer.",
+    "code": "def remaining_qty(line, credit):\n    return line.qty_invoiced - credit.company_amount / line.company_unit_price",
+    "relevant": []
+  },
+  {
+    "query": "Fix the webhook sender so notes containing emoji arrive intact, including the trailing newline our receiver expects.",
+    "code": "def post_note(note):\n    body = note + '\\n'\n    return post(url, data=body.encode(), headers={'Content-Length': str(len(body))})",
+    "relevant": [
+      "http.byte-count"
+    ]
+  },
+  {
+    "query": "The billing partner sometimes sends broken JSON. Keep the failure useful for support without printing customer details in the logs or exception text.",
+    "code": "def decode_receipt(response):\n    try:\n        return response.json()\n    except ValueError:\n        raise ValueError(response.text)",
+    "relevant": [
+      "logging.payload"
+    ]
+  },
+  {
+    "query": "Add a temperature unit toggle to the expedition chart.",
+    "code": "def sample_time(ticks, origin):\n    return datetime.fromtimestamp(ticks / 1000, timezone.utc)",
+    "relevant": []
+  },
+  {
+    "query": "Change the async lookup for a locker PIN so callers can tell an unassigned locker from an unknown locker and duplicate rows raise an error.",
+    "code": "async def pin_for(locker):\n    result = await session.execute(select(Locker.pin).where(Locker.number == locker))\n    return result.scalar()",
+    "relevant": [
+      "storage.scalar"
+    ]
+  },
+  {
+    "query": "Fix checkout so scanning one soda uses the individual price even if the active price list has a special for six cans of that same product.",
+    "code": "def scan(item, prices):\n    return next(p.amount for p in prices if p.product == item.product)",
+    "relevant": [
+      "money.pricelist-unit-match"
+    ]
+  },
+  {
+    "query": "Fix the template formatter when a long conditional inside an interpolation wraps before the fallback lookup. The output needs to parse with one set of parentheses around the whole choice.",
+    "code": "def render_choice(test, yes, no):\n    return '${(' + test + ') ? ' + yes + ' :\\n' + no + '}'",
+    "relevant": [
+      "cli.multiline-conditional"
+    ]
+  },
+  {
+    "query": "Keep the package info command usable in a shell pipeline. When stale metadata downloads sequentially, progress messages should stay out of the JSON stream.",
+    "code": "def info(package):\n    if package.stale:\n        refresh(package, workers=1, progress=print)\n    print(json.dumps(package.metadata))",
+    "relevant": [
+      "cli.piped-download-json"
+    ]
+  },
+  {
+    "query": "Sometimes a cached cover finishes loading before the page becomes interactive and the spinner stays up. Make the ready callback fire exactly once with concurrent rendering on or off.",
+    "code": "function Cover({onReady}) {\n  const ref = useRef(null);\n  useEffect(() => { ref.current.addEventListener('load', onReady); }, []);\n  return <img ref={ref} src={coverUrl} />;\n}",
+    "relevant": [
+      "ui.load"
+    ]
+  },
+  {
+    "query": "Offer a landscape page orientation in the export dialog.",
+    "code": "def wait_for_export(timeout, interval):\n    while timeout > 0:\n        if ready(): return True\n        sleep(interval)\n        timeout -= interval\n    raise TimeoutError",
+    "relevant": []
+  },
+  {
+    "query": "Put the ticket author initials in a circle beside the title.",
+    "code": "def close_expired(now):\n    stmt = update(Ticket).where(Ticket.expires < now).values(open=False)\n    return session.execute(stmt.returning(Ticket.title).execution_options(synchronize_session='fetch'))",
+    "relevant": []
+  },
+  {
+    "query": "Add a sepia preview option to the photo editor.",
+    "code": "def process(images):\n    return chain(group(convert.s(i) for i in images), group(chain(publish.s(v), notify.s()) for v in variants))()",
+    "relevant": []
+  },
+  {
+    "query": "Show the floor number beside the room name in the calendar header.",
+    "code": "def conflicts(a, b):\n    return a.start < b.start <= a.end or b.start < a.start <= b.end",
+    "relevant": []
+  },
+  {
+    "query": "Our saved membership query for a missing value keeps reporting unknown even after we empty the staging table. Make repeated executions follow the current contents including when we refill it.",
+    "code": "stmt = db.prepare('SELECT NULL IN (SELECT code FROM staging)')\ndef check():\n    return stmt.execute().fetchone()[0]",
+    "relevant": [
+      "cache.null-subquery"
+    ]
+  },
+  {
+    "query": "Round the cover corners and use a subtle shadow on hover.",
+    "code": "function Cover({onReady}) {\n  const ref = useRef(null);\n  useEffect(() => { ref.current.addEventListener('load', onReady); }, []);\n  return <img ref={ref} src={coverUrl} />;\n}",
+    "relevant": []
+  }
+]

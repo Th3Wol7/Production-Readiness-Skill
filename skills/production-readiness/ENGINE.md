@@ -1,5 +1,11 @@
 # Independent verification
 
+## How a search match is chosen
+
+A feature can have familiar behavior without a familiar library name. For example, two intervals may touch when one ends exactly where the next begins. The search looks for a question about that boundary alongside source identifiers for ordering, starts and ends within a 12-line span in one file. It can return the overlap experiment even when no function is named overlap. Separate UI and API consequences may both need tests.
+
+The [operation signatures](scripts/history.py) pair groups of source terms with symptom terms. A match points to lines to inspect. It does not establish control flow. The scanner records the first occurrence per file, so verify later uses and any connections across files manually. Search each independent operation in a compound request, check the opposite direction of a data transfer, and keep a nearby valid input. For the score definitions and held-out results see the repository benchmark guide.
+
 If the first page has no experiment supported by the code, a strong match to the request may appear under `request_only`. This is one unconfirmed idea for a missing feature. Check it against the promised behavior before adding a test. It carries no local evidence.
 
 For web delivery, include the [independent first-use study](USABILITY.md) before freeze. Verification needs both the visual review and an independent session on the same candidate.

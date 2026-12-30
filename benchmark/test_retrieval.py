@@ -24,9 +24,9 @@ import history
 # Preserve the precision and recall of each earlier suite separately.
 floors = {
     "search-cases": (27, 28, 31),
-    "confirmation-search": (24, 27, 50),
-    "completion-search": (37, 38, 41),
-    "experience-search": (39, 39, 44),
+    "confirmation-search": (30, 32, 50),
+    "completion-search": (38, 39, 41),
+    "experience-search": (41, 41, 44),
 }
 total = 0
 for suite, (hits, returned, labels) in floors.items():
@@ -58,11 +58,24 @@ for suite, (hits, returned, labels) in floors.items():
     )
     assert expected == labels
     if not args.baseline:
-        assert relevant >= hits and relevant * returned >= hits * selected, suite
+        assert relevant == labels and relevant * returned >= hits * selected, suite
+        assert selected - relevant <= (2 if suite == "confirmation-search" else 0), suite
     total += relevant
 if args.baseline:
     sys.exit(0)
-assert total > sum(r[0] for r in floors.values())
+assert total == 166
+
+# Test alternative names and syntactically similar code without a local witness.
+assert history.SIGNATURES.keys() <= history.profiles()[0].keys()
+terms = "Do adjacent windows overlap?"
+interval = {"sort": "time.py:4", "start": "time.py:5", "end": "time.py:6"}
+assert "time.overlap" in history.operations(terms, {k: {k} for k in interval}, interval)
+for location in ("time.py:90", "other.py:6"):
+    separated = dict(interval, end=location)
+    assert not history.operations(terms, {k: {k} for k in interval}, separated)
+assert not history.operations("Improve typography", {k: {k} for k in interval}, interval)
+assert not history.search("Translate this message", interval)["experiments"]
+
 
 # A missing implementation must not invent evidence in the project.
 query = json.loads((here / "search-paraphrases.json").read_bytes())[0]["task"]

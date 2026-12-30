@@ -1,4 +1,6 @@
-# Historical search regression results
+# Historical search regression results for version 1.1
+
+See [the next comparison](TRANSFER.md) for version 1.2. The earlier figures below describe commit 6b3fbf3.
 
 Across 186 previously labeled questions, the updated default search recovered 136 of 166 expected experiments (81.9%) and made 3 extra suggestions (97.8% precision). The earlier search recovered 127 of 166 (76.5%) and made 5 extra suggestions (96.2% precision). Thirty labels still went unrecovered.
 
@@ -26,13 +28,15 @@ The initial tie prompted development of the request-only fallback. Its first fou
 
 ## Reproduce
 
-From the repository root, run the following with Python 3.10 or newer. The first command extracts only the earlier skill from the repository's own history into an unused directory. The second measures that copy. The final command checks the current skill, requiring at least the earlier precision and recall in each fixture, a pooled recall improvement, paging, per-project commit retrieval, unrelated-file isolation and negative controls.
+Run these commands from the repository root using Python 3.10 or newer. Extract the two historical versions into unused directories. The baseline flag prints each historical score without applying the newer release thresholds.
 
 ```sh
 git archive --format=zip --output=earlier-skill.zip 96537bd skills/production-readiness
 python -m zipfile -e earlier-skill.zip earlier-skill
+git archive --format=zip --output=earlier-v11.zip 6b3fbf3 skills/production-readiness
+python -m zipfile -e earlier-v11.zip earlier-v11
 python -B benchmark/test_retrieval.py earlier-skill/skills/production-readiness --baseline
-python -B benchmark/test_retrieval.py
+python -B benchmark/test_retrieval.py earlier-v11/skills/production-readiness --baseline
 python -B benchmark/measure_holdout.py earlier-skill/skills/production-readiness search-paraphrases.json search-transfer.json
-python -B benchmark/measure_holdout.py skills/production-readiness search-paraphrases.json search-transfer.json
+python -B benchmark/measure_holdout.py earlier-v11/skills/production-readiness search-paraphrases.json search-transfer.json
 ```

@@ -89,6 +89,10 @@ def inspect(root, added, evidence=None):
                 continue
             ref = f"{rel}:{i}"
             if evidence is not None:
+                if re.search(r"\$\{[A-Za-z_]\w*\}", line):
+                    evidence.setdefault("interpolation", {}).setdefault(rel, ref)
+                if re.search(r"&[.:\[]", line):
+                    evidence.setdefault("nested_selector", {}).setdefault(rel, ref)
                 expanded = re.sub(r"([a-z])([A-Z])", r"\1 \2", line).replace("_", " ")
                 for term in re.findall(r"[a-z][a-z0-9_]{2,43}", (line + " " + expanded).lower()):
                     evidence.setdefault(term, {}).setdefault(rel, ref)

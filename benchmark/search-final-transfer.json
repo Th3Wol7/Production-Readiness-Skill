@@ -1,0 +1,306 @@
+[
+  {
+    "query": "Show the illustrator's name underneath the book title on the details pane.",
+    "code": "const Details = lazy(() => import(\"./Details\"));\ncreateRoot(host).render(<Suspense fallback={<Spinner/>}>\n  <img src={cover} onLoad={markReady} alt={title}/><Details/>\n</Suspense>);",
+    "relevant": []
+  },
+  {
+    "query": "Offer three additional colors for shared calendars in the settings panel.",
+    "code": "def event_range(event):\n    start = event.dtstart.replace(tzinfo=timezone.utc)\n    return start.timestamp(), (start + event.duration).timestamp()",
+    "relevant": []
+  },
+  {
+    "query": "The preview spinner stays up when the cover image is already in the browser cache and the lazy details pane is still loading. Get it to clear reliably on both slow and fast connections.",
+    "code": "const Details = lazy(() => import(\"./Details\"));\ncreateRoot(host).render(<Suspense fallback={<Spinner/>}>\n  <img src={cover} onLoad={markReady} alt={title}/><Details/>\n</Suspense>);",
+    "relevant": [
+      "ui.load"
+    ]
+  },
+  {
+    "query": "Our booking checker should flag two reservations that start together, but a new group can walk in the minute the last one leaves. Fix the clash indicator.",
+    "code": "def clashes(slots):\n    intervals = pd.IntervalIndex.from_tuples(slots, closed=\"both\")\n    return intervals.is_overlapping",
+    "relevant": [
+      "time.overlap"
+    ]
+  },
+  {
+    "query": "The login gateway keeps connections occupied after looking up the sector identifier URL for new clients. Fix the leak even when we successfully read and remember the callback list.",
+    "code": "func loadSector(uri string) error {\n    res, err := http.Get(uri)\n    if err != nil { return err }\n    var redirects []string\n    if err := json.NewDecoder(res.Body).Decode(&redirects); err != nil { return err }\n    sectors[uri] = redirects\n    return nil\n}",
+    "relevant": [
+      "http.sector-body-close"
+    ]
+  },
+  {
+    "query": "The shop list briefly drops to zero while the background thread refreshes our region map. Make sure readers always see a complete set of stores.",
+    "code": "def refresh(stores):\n    cache.clear()\n    cache.update((s.id, s.region) for s in stores)\n\ndef in_region(region):\n    return [k for k, v in cache.items() if v == region]",
+    "relevant": [
+      "cache.parallel"
+    ]
+  },
+  {
+    "query": "Fix our parallel Maven build for a parent and one child. We only run a single goal that produces a report for the whole reactor and startup blows up before it gets to the parent.",
+    "code": "void schedule(MojoExecution goal, MavenProject project) {\n    ModulePlan plan = plans.get(project);\n    if (goal.getMojoDescriptor().isAggregator()) {\n        plan.addRootGoal(goal);\n    }\n}",
+    "relevant": [
+      "cli.aggregator-only-build"
+    ]
+  },
+  {
+    "query": "Packages exported by the older Windows build box fail to import. It writes the .nuspec as little-endian UTF-16 with a BOM. Read the same version and package name as the newer exports.",
+    "code": "def read_package(path):\n    with ZipFile(path) as package:\n        name = next(n for n in package.namelist() if n.endswith(\".nuspec\"))\n        return ET.fromstring(package.read(name).decode(\"utf-8\"))",
+    "relevant": [
+      "import.utf16-package-manifest"
+    ]
+  },
+  {
+    "query": "The sign-in proxy loses the language cookie when the server also sets the session cookie. Preserve both when we merge the upstream response with our own fields.",
+    "code": "def relay(upstream):\n    headers = httpx.Headers({\"Via\": \"1.1 edge\"})\n    headers.update(dict(upstream.headers))\n    return headers",
+    "relevant": [
+      "http.headers"
+    ]
+  },
+  {
+    "query": "Since we started sending heavy jobs to the GPU pool, opening a run sometimes shows the output from the normal pool. Make the log tab show the messages for the selected attempt.",
+    "code": "def read_log(run):\n    executor = pools[run.pool]\n    return executor.get_log_file(run.task_id).read_text()",
+    "relevant": [
+      "logging.executor"
+    ]
+  },
+  {
+    "query": "When somebody passes a bad month to our receipts command the file we pipe into billing contains a sentence. Can you get the command to fail cleanly while keeping the reason visible in the terminal?",
+    "code": "@click.command()\n@click.argument(\"month\")\ndef receipts(month):\n    if not valid_month(month):\n        click.echo(\"Use YYYY-MM\")\n        return\n    click.echo(render_csv(month))",
+    "relevant": [
+      "cli.errors"
+    ]
+  },
+  {
+    "query": "Add a recently used color palette to the diagram editor.",
+    "code": "async function openProject(folder) {\n  const file = await fs.promises.realpath(path.join(folder, \"project.json\"));\n  return fs.promises.readFile(file, \"utf8\");\n}",
+    "relevant": []
+  },
+  {
+    "query": "Add a page count column to the manuals catalog using the PDF metadata.",
+    "code": "def download(url):\n    reply = session.get(url, allow_redirects=False)\n    while reply.is_redirect:\n        reply = session.get(urljoin(reply.url, reply.headers[\"Location\"]), allow_redirects=False)\n    return reply.content",
+    "relevant": []
+  },
+  {
+    "query": "A mirror sometimes sends the downloader back to itself or over to another mirror that sends it straight back. Make it give up quickly and carry on with the next manual.",
+    "code": "def download(url):\n    reply = session.get(url, allow_redirects=False)\n    while reply.is_redirect:\n        reply = session.get(urljoin(reply.url, reply.headers[\"Location\"]), allow_redirects=False)\n    return reply.content",
+    "relevant": [
+      "http.loop"
+    ]
+  },
+  {
+    "query": "When someone opens a pull request immediately after pushing a branch, each commit gets mentioned twice in the activity. Fix the interaction with the delayed push job.",
+    "code": "def open_review(branch):\n    review = reviews.create(branch)\n    review.add_comments(branch.commits())\n\ndef handle_push(event):\n    for review in reviews.for_branch(event.branch):\n        review.add_comments(event.commits)",
+    "relevant": [
+      "queue.duplicate-push-comment"
+    ]
+  },
+  {
+    "query": "Add a character counter to the invitation message box.",
+    "code": "PREPARE eligible FROM 'SELECT NULL IN (SELECT customer_id FROM invites)';\nEXECUTE eligible;\nDELETE FROM invites;\nEXECUTE eligible;",
+    "relevant": []
+  },
+  {
+    "query": "Our monitoring script can't parse the worker status command because it prints an extra line about the number online. Make both spellings of the JSON option safe to pipe to jq.",
+    "code": "@click.option(\"-j\", \"--json\", \"machine\", is_flag=True)\ndef status(machine):\n    replies = workers.ping()\n    if machine:\n        click.echo(json.dumps(replies))\n    click.echo(f\"{len(replies)} online\")",
+    "relevant": [
+      "cli.status-json-trailer"
+    ]
+  },
+  {
+    "query": "The order filter should find both rows with no preferences saved and rows whose JSON is just a pickup flag. Currently only the pickup orders come back.",
+    "code": "orders = Order.objects.filter(preferences__in=[None, {\"pickup\": True}])",
+    "relevant": [
+      "api.null-dict-membership"
+    ]
+  },
+  {
+    "query": "Add a French translation for the password reset confirmation screen.",
+    "code": "def relay(upstream):\n    headers = httpx.Headers({\"Via\": \"1.1 edge\"})\n    headers.update(dict(upstream.headers))\n    return headers",
+    "relevant": []
+  },
+  {
+    "query": "Our date checker says duplicates disappeared after we added the sorted indicator. It seems to happen if the first reading has no timestamp. Fix the check so changing the column order makes no difference.",
+    "code": "def indicators(times):\n    index = pd.DatetimeIndex(times)\n    return index.is_monotonic_increasing, index.is_unique",
+    "relevant": [
+      "cache.derived"
+    ]
+  },
+  {
+    "query": "Update the command help to mention that totals exclude tax and include a January example.",
+    "code": "@click.command()\n@click.argument(\"month\")\ndef receipts(month):\n    if not valid_month(month):\n        click.echo(\"Use YYYY-MM\")\n        return\n    click.echo(render_csv(month))",
+    "relevant": []
+  },
+  {
+    "query": "Add a metric for how long the resize itself takes, broken down by output format.",
+    "code": "def shutdown(worker):\n    worker.stop_accepting()\n    worker.pool.terminate()\n    worker.queue.disconnect()",
+    "relevant": []
+  },
+  {
+    "query": "The section title vanishes when I switch tabs with animations turned off. Fix the Vue transition so the next title appears even though we use v-show and change the key.",
+    "code": "<Transition mode=\"out-in\" :css=\"false\">\n  <h2 v-show=\"expanded\" :key=\"section.id\">{{ section.title }}</h2>\n</Transition>",
+    "relevant": [
+      "ui.persisted-switch"
+    ]
+  },
+  {
+    "query": "When we assign a parcel to a driver, return the parcel number and driver's display name in the same database round trip. We need the value from the matched driver on the receipt.",
+    "code": "UPDATE parcel AS p SET driver_id = d.id\nFROM driver AS d WHERE p.id = $1 AND d.badge = $2\nRETURNING p.number, d.display_name AS driver_name",
+    "relevant": [
+      "storage.multitable"
+    ]
+  },
+  {
+    "query": "Enriching a graph with host labels crashes the metrics service when remote read is enabled alongside the local store. Support looking up the extra info after we start consuming samples from both.",
+    "code": "series := merged.Select(ctx, true, nil, metric)\nfor series.Next() {\n    labels := merged.Select(ctx, false, nil, infoMatcher(series.At()))\n    emit(series.At(), labels)\n}",
+    "relevant": [
+      "storage.late-info-selection"
+    ]
+  },
+  {
+    "query": "Use a clock icon instead of a calendar in the readings sidebar.",
+    "code": "def indicators(times):\n    index = pd.DatetimeIndex(times)\n    return index.is_monotonic_increasing, index.is_unique",
+    "relevant": []
+  },
+  {
+    "query": "The release editor tells us a rollback note was saved even if another operator already pruned that revision. Make the database backend report that it couldn't find the revision.",
+    "code": "func saveNote(key string, note string) error {\n    _, err := db.Exec(\"UPDATE releases SET note = ? WHERE revision = ?\", note, key)\n    return err\n}",
+    "relevant": [
+      "storage.missing-release-update"
+    ]
+  },
+  {
+    "query": "Our release dropdown jumps around after each refresh. Sort 3.4 before 3.4.0 and then 3.04.2 even though one minor number has a leading zero.",
+    "code": "function versions(tags) {\n  return tags.sort((a, b) => a.localeCompare(b, \"en\", {numeric: true}) || a.localeCompare(b));\n}",
+    "relevant": [
+      "ui.padded-version-sort"
+    ]
+  },
+  {
+    "query": "Add a keyboard shortcut to copy the current section URL.",
+    "code": "<Transition mode=\"out-in\" :css=\"false\">\n  <h2 v-show=\"expanded\" :key=\"section.id\">{{ section.title }}</h2>\n</Transition>",
+    "relevant": []
+  },
+  {
+    "query": "Our server renderer started trying to initialize the map after we deferred it for a second. Keep the placeholder in the HTML until the browser takes over.",
+    "code": "@defer (on timer(1s)) {\n  <venue-map />\n} @placeholder {\n  <p>Map pending</p>\n}",
+    "relevant": [
+      "ui.ssr"
+    ]
+  },
+  {
+    "query": "We lost a render machine while the scheduler was coming back up and its frames have been stuck as running ever since. Make the next sweep pick them up without stealing work from a live machine.",
+    "code": "def sweep(now):\n    for job in jobs.running():\n        if now - job.worker.heartbeat > timeout:\n            jobs.requeue(job.id)",
+    "relevant": [
+      "queue.recovery"
+    ]
+  },
+  {
+    "query": "We want to transcode each lecture in parallel and then send the playlist to several destinations. Check the workflow still publishes once per destination and handles a failed transcode.",
+    "code": "def distribute(clips, targets):\n    return chain(group(transcode.s(c) for c in clips),\n                 group(publish.s(t) for t in targets)).apply_async()",
+    "relevant": [
+      "queue.fanout"
+    ]
+  },
+  {
+    "query": "A calendar invite set for noon wherever you are goes missing from day searches on Pacific islands. Fix how we index appointments that have no zone attached.",
+    "code": "def event_range(event):\n    start = event.dtstart.replace(tzinfo=timezone.utc)\n    return start.timestamp(), (start + event.duration).timestamp()",
+    "relevant": [
+      "time.floating-event-range"
+    ]
+  },
+  {
+    "query": "Change the editor shortcut for italic text to Ctrl+I.",
+    "code": "func saveNote(key string, note string) error {\n    _, err := db.Exec(\"UPDATE releases SET note = ? WHERE revision = ?\", note, key)\n    return err\n}",
+    "relevant": []
+  },
+  {
+    "query": "Fix the vendor feed importer. Their payload includes both a field called ship_city and a city inside ship. I need both values in the spreadsheet.",
+    "code": "def vendor_table(records):\n    return pd.json_normalize(records, sep=\"_\")",
+    "relevant": [
+      "import.prefix"
+    ]
+  },
+  {
+    "query": "Reordering our .env file broke the asset links. Make the build resolve the images URL even if the host setting comes later in the file.",
+    "code": "VITE_IMAGES=${VITE_HOST}/media\nVITE_HOST=https://assets.example.org",
+    "relevant": [
+      "deployment.environment"
+    ]
+  },
+  {
+    "query": "Let store managers upload a square photo for their public profile.",
+    "code": "def refresh(stores):\n    cache.clear()\n    cache.update((s.id, s.region) for s in stores)\n\ndef in_region(region):\n    return [k for k, v in cache.items() if v == region]",
+    "relevant": []
+  },
+  {
+    "query": "Let us roll out a new thumbnail worker without losing pictures. A stop can arrive with one photo still resizing and the next already reserved. Check what gets saved when the worker comes back.",
+    "code": "def shutdown(worker):\n    worker.stop_accepting()\n    worker.pool.terminate()\n    worker.queue.disconnect()",
+    "relevant": [
+      "queue.shutdown"
+    ]
+  },
+  {
+    "query": "Our contacts app checks which cards have changed before downloading them. Let its CardDAV query ask for just the ETags without requiring a full vCard in the response.",
+    "code": "def sync(book):\n    xml = '<c:addressbook-query xmlns:c=\"urn:ietf:params:xml:ns:carddav\" xmlns:d=\"DAV:\"><d:prop><d:getetag/></d:prop><c:filter/></c:addressbook-query>'\n    return client.request(\"REPORT\", book, content=xml, headers={\"Depth\": \"1\"})",
+    "relevant": [
+      "http.carddav-etag-report"
+    ]
+  },
+  {
+    "query": "Fix the prepared eligibility check for a missing customer number. After we empty the invite list it still returns unknown instead of false until we reconnect.",
+    "code": "PREPARE eligible FROM 'SELECT NULL IN (SELECT customer_id FROM invites)';\nEXECUTE eligible;\nDELETE FROM invites;\nEXECUTE eligible;",
+    "relevant": [
+      "cache.null-subquery"
+    ]
+  },
+  {
+    "query": "Make the deploy job switch from one release tag to the next in a depth-one working copy. On runners with a detached HEAD the default branch pointer for origin is often absent.",
+    "code": "def deploy(tag):\n    default = git(\"symbolic-ref\", \"refs/remotes/origin/HEAD\")\n    git(\"fetch\", \"--depth=1\", \"origin\", \"tag\", tag)\n    git(\"checkout\", \"--detach\", tag)",
+    "relevant": [
+      "cli.detached-shallow-tag"
+    ]
+  },
+  {
+    "query": "Move the print receipt button to the top of the order details page.",
+    "code": "orders = Order.objects.filter(preferences__in=[None, {\"pickup\": True}])",
+    "relevant": []
+  },
+  {
+    "query": "The server-rendered checkout button gets replaced when the lazy page metadata finishes loading. Keep the original button working while the browser attaches handlers to the document.",
+    "code": "const Meta = lazy(() => import(\"./Meta\"));\nhydrateRoot(document, <html><head><Meta/></head>\n  <body><button onClick={pay}>Pay</button></body></html>);",
+    "relevant": [
+      "ui.head-suspension"
+    ]
+  },
+  {
+    "query": "Add a link to the contributor guide in the generated report footer.",
+    "code": "void schedule(MojoExecution goal, MavenProject project) {\n    ModulePlan plan = plans.get(project);\n    if (goal.getMojoDescriptor().isAggregator()) {\n        plan.addRootGoal(goal);\n    }\n}",
+    "relevant": []
+  },
+  {
+    "query": "Make the package gallery show a star next to favorites.",
+    "code": "def read_package(path):\n    with ZipFile(path) as package:\n        name = next(n for n in package.namelist() if n.endswith(\".nuspec\"))\n        return ET.fromstring(package.read(name).decode(\"utf-8\"))",
+    "relevant": []
+  },
+  {
+    "query": "Two clients listing just the names under the same prefix trip the race detector when the store hands back small pages. Make both walks safe even if they read from the same backing slices.",
+    "code": "func stream(start, end []byte) {\n    for {\n        page := store.Range(start, end, KeysOnly, 8)\n        if len(page) == 0 { return }\n        send(page)\n        start = append(page[len(page)-1].Key, 0)\n    }\n}",
+    "relevant": [
+      "pagination.shared-range-key"
+    ]
+  },
+  {
+    "query": "Deeply nested project folders work in Explorer but the desktop importer loses the file when resolving the full name asynchronously on Windows. Fix it and verify we open the right project.",
+    "code": "async function openProject(folder) {\n  const file = await fs.promises.realpath(path.join(folder, \"project.json\"));\n  return fs.promises.readFile(file, \"utf8\");\n}",
+    "relevant": [
+      "files.long"
+    ]
+  },
+  {
+    "query": "Add a word count to the review description editor.",
+    "code": "def open_review(branch):\n    review = reviews.create(branch)\n    review.add_comments(branch.commits())\n\ndef handle_push(event):\n    for review in reviews.for_branch(event.branch):\n        review.add_comments(event.commits)",
+    "relevant": []
+  }
+]

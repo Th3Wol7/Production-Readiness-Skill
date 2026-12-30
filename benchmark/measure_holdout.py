@@ -31,6 +31,12 @@ for name in sys.argv[2:]:
         extra += len(observed - wanted)
         proposed += len(ideas)
         matches += len(ideas & wanted)
+    if hasattr(history, "SIGNATURES") and name == "search-operation-transfer.json":
+        assert len(rows) == 36 and hits == 24 and extra == 0
+    if name == "search-targeted.json" and hasattr(history, "SIGNATURES"):
+        assert len(rows) == 40 and hits >= 17 and hits * 19 >= 17 * (hits + extra)
+    if name == "search-sealed.json" and hasattr(history, "SIGNATURES"):
+        assert len(rows) == 50 and hits >= 22 and hits * 32 >= 22 * (hits + extra)
     if hasattr(history, "FIXES"):
         floor = {
             "search-paraphrases.json": (20, 15, 19),

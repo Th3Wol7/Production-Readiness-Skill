@@ -1,6 +1,6 @@
 # Acceptance record
 
-For the latest historical search comparison see [retrieval results and limitations](benchmark/RETRIEVAL.md). The original contract checks below cover earlier builds.
+For the latest historical search comparison see [retrieval results and limitations](benchmark/TRANSFER.md). The original contract checks below cover earlier builds.
 
 **Mechanical checks passed. Full host acceptance remains unverified.**
 

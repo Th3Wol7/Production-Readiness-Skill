@@ -1,0 +1,258 @@
+[
+  {
+    "query": "We let dispatchers set delivery zones on a depot. Keep inherited zones when the field is absent and preserve explicit null, [] and {} as different choices on the way back out.",
+    "code": "zones = body.get(\"zones\") or inherited",
+    "relevant": [
+      "api.null-default"
+    ]
+  },
+  {
+    "query": "Live scores gain extra blank rows when the carriage return and line feed arrive in separate network packets. Keep the last score even if the connection closes mid-line.",
+    "code": "for packet in response.iter_bytes(): yield from packet.splitlines()",
+    "relevant": [
+      "http.lines"
+    ]
+  },
+  {
+    "query": "Make sure the ticket redemption endpoint only accepts a complete six digit number. Adding a letter to the URL should never redeem a ticket.",
+    "code": "match = re.match(r\"/redeem/([0-9]{6})\", path)",
+    "relevant": [
+      "api.partial"
+    ]
+  },
+  {
+    "query": "Changing the badge SVG in our theme should show up immediately during development. Right now we have to touch the CSS file that embeds it as a data URL.",
+    "code": "css = memoize(theme.mtime, lambda: inline_images(theme))",
+    "relevant": [
+      "cache.asset"
+    ]
+  },
+  {
+    "query": "When a label printer is busy, try again after 45 seconds using the original tray number and run the same notification when it finishes.",
+    "code": "print_label.retry(parcel, tray=3, delay=45, on_done=notify)",
+    "relevant": [
+      "retry.arguments"
+    ]
+  },
+  {
+    "query": "Restore the departures feed when the lobby display loses its connection. Each subsequent platform change should ring the bell once.",
+    "code": "socket.onopen = () => feed.subscribe(\"platform\", ring)",
+    "relevant": [
+      "queue.subscribe"
+    ]
+  },
+  {
+    "query": "Start stitching each panorama as soon as all exposures for that camera finish. A slow camera in another room should not hold up the first one.",
+    "code": "stitch[room].requires(all_done(exposures))",
+    "relevant": [
+      "queue.dependencies"
+    ]
+  },
+  {
+    "query": "Our command line barcode reader hangs when the pipe closes just after the last digit. Count that scan once and exit cleanly.",
+    "code": "while True: process(sys.stdin.readline())",
+    "relevant": [
+      "cli.eof"
+    ]
+  },
+  {
+    "query": "When merging the upstream response into our gateway, preserve both Link fields so clients can discover the next page and the help link separately.",
+    "code": "out.headers.update(dict(origin.headers.items()))",
+    "relevant": [
+      "http.headers"
+    ]
+  },
+  {
+    "query": "Stop accepting two rehearsal bookings that begin together, but let the next band start at the exact minute the first one leaves.",
+    "code": "conflict = booked.start < request.start < booked.end",
+    "relevant": [
+      "time.overlap"
+    ]
+  },
+  {
+    "query": "The calendar import should combine arrivals expressed in UTC and local time with an explicit offset when they mean the same moment. Reject dates with no zone.",
+    "code": "arrivals = {datetime.fromisoformat(s) for s in cells}",
+    "relevant": [
+      "time.aware"
+    ]
+  },
+  {
+    "query": "Let me ignore damaged rows 499 and 500 in a large meter dump without changing which readings we import when I vary the block size.",
+    "code": "for block in read_csv(file, chunksize=500, skiprows=bad_rows): ingest(block)",
+    "relevant": [
+      "import.batches"
+    ]
+  },
+  {
+    "query": "Two thumbnail workers sometimes render the same uncached cover at once. Killing the earlier worker must leave a complete image for the next visitor.",
+    "code": "if not cache.has(isbn): cache.put(isbn, render(book))",
+    "relevant": [
+      "cache.race"
+    ]
+  },
+  {
+    "query": "Removing the kiosk entry point during a live rebuild should also remove its bundle from the published asset map. A fresh compile already does this.",
+    "code": "manifest.update(compile_entries(changed))",
+    "relevant": [
+      "deployment.manifest"
+    ]
+  },
+  {
+    "query": "Keep the URL preview service responsive when a site sends us back to itself or bounces between two addresses. The next preview should still work.",
+    "code": "while reply.is_redirect: reply = client.get(reply.headers[\"Location\"])",
+    "relevant": [
+      "http.loop"
+    ]
+  },
+  {
+    "query": "Our mail spooler should exit if the message server is unavailable at launch but keep trying to reconnect if it drops during the shift.",
+    "code": "worker.connect(retry_on_start=False, reconnect=True)",
+    "relevant": [
+      "retry.startup"
+    ]
+  },
+  {
+    "query": "The crash report loses its last few characters even when the entire call stack fits the log field exactly. Only add dots when something was actually cut.",
+    "code": "return trace[:limit-3] + \"...\" if len(trace) >= limit else trace",
+    "relevant": [
+      "logging.trace-exact-fit"
+    ]
+  },
+  {
+    "query": "We group cart edits until shoppers pause for ten seconds. Even if they keep editing, send a single update after five minutes measured from the first edit.",
+    "code": "first = store.setdefault(cart, now(), ttl=10)",
+    "relevant": [
+      "queue.debounce-clock"
+    ]
+  },
+  {
+    "query": "Fetching several catalog prices from the SQL cache mixes up product codes \"200\" and \"2e2\". Keep each code tied to its own price.",
+    "code": "prices = db_cache.get_many([\"200\", \"2e2\"], prefix=\"\")",
+    "relevant": [
+      "cache.numeric-keys"
+    ]
+  },
+  {
+    "query": "Show the full extent of the event log on the lag dashboard even if the consumer has only read three messages. The end should point one past the newest event.",
+    "code": "meta[shard].end = batch[-1].offset",
+    "relevant": [
+      "queue.partition-end-metadata"
+    ]
+  },
+  {
+    "query": "After the vault rejects a passphrase, I want to type again immediately without clicking. The page locks the field while it checks my entry.",
+    "code": "key.disabled = true; try { await unlock() } catch { key.focus() } finally { key.disabled = false }",
+    "relevant": [
+      "ui.failed-submit-focus"
+    ]
+  },
+  {
+    "query": "Stop checking for my converted file after eight seconds including time spent waiting for the status server. Slow replies currently extend the deadline.",
+    "code": "while remaining > 0 and pending(job): sleep(1); remaining -= 1",
+    "relevant": [
+      "time.poll-request-budget"
+    ]
+  },
+  {
+    "query": "The old invoice browser drops the Next button after finding three overdue bills even when more are stored further back. Keep paging through the filtered archive.",
+    "code": "return archive_page(matches[:3], complete=len(matches) <= 3)",
+    "relevant": [
+      "pagination.archive-early-completion"
+    ]
+  },
+  {
+    "query": "The firmware picker gives different results depending on discovery order. Always list r4.8 before r4.8.0 and then r4.08.2 even with the extra zero.",
+    "code": "firmware_versions.sort(key=natural_order)",
+    "relevant": [
+      "ui.padded-version-sort"
+    ]
+  },
+  {
+    "query": "Removing a volunteer on page two of the roster leaves an empty last page. Recalculate the total and page links after reopening the list.",
+    "code": "total = volunteers.count(); rows = volunteers.active().page(n)",
+    "relevant": [
+      "pagination.total"
+    ]
+  },
+  {
+    "query": "Show both runs of a failed backup after I try it again. The overview and job screen disagree when I use the browser back button.",
+    "code": "runs = {run.backup_id: run for run in history}",
+    "relevant": [
+      "ui.history"
+    ]
+  },
+  {
+    "query": "Keep the build log I picked on screen when a newer build starts. Auto refresh currently puts new output under the older run number.",
+    "code": "picker.value = selected; output.textContent = runs.at(-1).log",
+    "relevant": [
+      "ui.refresh"
+    ]
+  },
+  {
+    "query": "My compact audio player ignores the smaller height when I put the compact class on the component itself. Make the nested style work without a wrapper.",
+    "code": ":host { display: block; &.compact { height: 32px; } }",
+    "relevant": [
+      "ui.nested-host"
+    ]
+  },
+  {
+    "query": "Use a dotted underline for glossary terms in the reading pane.",
+    "code": ".term { text-decoration: underline; }",
+    "relevant": []
+  },
+  {
+    "query": "Add a transpose button to the chord practice screen that raises the root by a semitone.",
+    "code": "root = (root + 1) % 12",
+    "relevant": []
+  },
+  {
+    "query": "Mirror the left shoe illustration to make a matching right shoe.",
+    "code": ".shoe-right { transform: scaleX(-1); }",
+    "relevant": []
+  },
+  {
+    "query": "Let me choose a hexagonal brush in the pixel editor.",
+    "code": "polygon(cursor, radius, sides=6)",
+    "relevant": []
+  },
+  {
+    "query": "Convert the oven temperature from Celsius to Fahrenheit on the recipe card.",
+    "code": "degrees_f = degrees_c * 1.8 + 32",
+    "relevant": []
+  },
+  {
+    "query": "Change the default grass color in the terrain shader to olive.",
+    "code": "vec3 grass = vec3(0.5, 0.5, 0.0);",
+    "relevant": []
+  },
+  {
+    "query": "Add a faint horizontal guide at middle C in the piano roll.",
+    "code": "draw_line(0, pitch_y(60), width, pitch_y(60))",
+    "relevant": []
+  },
+  {
+    "query": "Use the median instead of the mean for the typical lap shown on the training screen.",
+    "code": "typical = statistics.median(laps)",
+    "relevant": []
+  },
+  {
+    "query": "Give the marble a little more bounce when it hits the floor.",
+    "code": "ball.restitution = 0.85",
+    "relevant": []
+  },
+  {
+    "query": "Show a crescent moon in place of the light bulb on the dark theme switch.",
+    "code": "icon.name = \"crescent\"",
+    "relevant": []
+  },
+  {
+    "query": "Allow the map compass to rotate with the boat heading.",
+    "code": "needle.rotation = heading * Math.PI / 180",
+    "relevant": []
+  },
+  {
+    "query": "Make the knitting chart use a checkerboard pattern for alternating stitches.",
+    "code": "dark = (row + column) % 2 == 0",
+    "relevant": []
+  }
+]

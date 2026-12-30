@@ -94,6 +94,10 @@ A [weekly workflow](.github/workflows/refresh.yml) collects new commit reference
 | Check sources or refresh historical records | [Reference projects](COVERAGE.md) and [knowledge maintenance](CURATION.md) |
 | Evaluate the skill itself | [Acceptance tests](benchmark/README.md), [results](RESULTS.md), and [deployment trials](benchmark/COMPLETION.md) |
 
+## How well does it work?
+
+See the [search and deployment trials](benchmark/TRANSFER.md) for what changed, how the tests were run and what the skill missed. Search results identify test ideas. Only observed behavior on your application can establish whether a user journey works.
+
 ## Update or remove
 
 Back up local edits before upgrading. For a manual install, move the current skill folder outside the search path and reinstall from the reviewed release. The Python installer accepts identical files and refuses to overwrite a different installation. If your installer compares versions numerically, explicitly reinstall when moving from a development snapshot to the `v1` series.

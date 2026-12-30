@@ -1,0 +1,230 @@
+[
+  {
+    "query": "Reconcile our till extracts by outlet and SKU. A receipt can have several lines for 007 and we also sell a different item called 7. Keep unmatched sales.",
+    "code": "def reconcile(sales, stock):\n    return sales.merge(stock, on=['outlet','sku'], how='left')",
+    "relevant": [
+      "storage.join"
+    ]
+  },
+  {
+    "query": "Change the checkout page font to a monospaced face for receipt numbers.",
+    "code": "def reconcile(sales, stock):\n    return sales.merge(stock, on=['outlet','sku'], how='left')",
+    "relevant": []
+  },
+  {
+    "query": "Make the nightly catalog sync load staged prices in one SQL statement. Existing barcodes should get the revised amount and new ones should appear in the shop.",
+    "code": "def sync(db):\n    db.execute('INSERT INTO catalog SELECT barcode, price FROM staging ON CONFLICT (barcode) DO UPDATE SET price=excluded.price')",
+    "relevant": [
+      "storage.upsert"
+    ]
+  },
+  {
+    "query": "Our rolling restart sometimes leaves a transcode stuck as running when the old process dies. Reclaim those leases without disturbing live encoders.",
+    "code": "def reap(queue, cutoff):\n    for job in queue.running():\n        if job.heartbeat < cutoff:\n            queue.requeue(job.id)",
+    "relevant": [
+      "queue.recovery"
+    ]
+  },
+  {
+    "query": "Use a shorter chime for the end of a training video.",
+    "code": "def reap(queue, cutoff):\n    for job in queue.running():\n        if job.heartbeat < cutoff:\n            queue.requeue(job.id)",
+    "relevant": []
+  },
+  {
+    "query": "After I trash a ticket on page two, the footer still offers a phantom last page. Fix the pager and the number of hits shown when I reopen the inbox.",
+    "code": "def inbox(db, page):\n    return db.tickets.offset(page*20).limit(20).all(), db.tickets.count()",
+    "relevant": [
+      "pagination.total"
+    ]
+  },
+  {
+    "query": "Two render workers can miss the same thumbnail at once. Make sure a crashed renderer cannot leave the other process serving half a JPEG.",
+    "code": "def thumbnail(cache, key, render):\n    if key not in cache:\n        cache[key] = render(key)\n    return cache[key]",
+    "relevant": [
+      "cache.race"
+    ]
+  },
+  {
+    "query": "Give the gallery a warmer background color and remove the rounded corners.",
+    "code": "def thumbnail(cache, key, render):\n    if key not in cache:\n        cache[key] = render(key)\n    return cache[key]",
+    "relevant": []
+  },
+  {
+    "query": "The run details pane shows output from yesterday's local build when the same step runs on the fallback executor. Fetch the trace for the selected attempt.",
+    "code": "def trace(run, logs):\n    return logs.open(run.executor, run.task_id, run.attempt)",
+    "relevant": [
+      "logging.executor"
+    ]
+  },
+  {
+    "query": "Japanese IME candidates show up twice in the chat composer after I confirm a word. Keep normal typing working too.",
+    "code": "def beforeinput(event, draft):\n    if not event.isComposing:\n        draft.append(event.data)",
+    "relevant": [
+      "ui.input"
+    ]
+  },
+  {
+    "query": "Write a friendly welcome message for the chat lobby.",
+    "code": "def beforeinput(event, draft):\n    if not event.isComposing:\n        draft.append(event.data)",
+    "relevant": []
+  },
+  {
+    "query": "Let payroll ask for bank holidays since a date or through a date. Keep the cutoff day if it's a holiday, just like the two-date report.",
+    "code": "def closures(calendar, since=None, through=None):\n    return calendar.holidays(start=since, end=through)",
+    "relevant": [
+      "time.open-range"
+    ]
+  },
+  {
+    "query": "Our webhook receiver loses the closing newline whenever the order note has a rocket emoji. Correct the payload length on the wire.",
+    "code": "def post(client, note):\n    body = note + '\\n'\n    return client.post('/orders', data=body.encode(), headers={'Content-Length':str(len(body))})",
+    "relevant": [
+      "http.byte-count"
+    ]
+  },
+  {
+    "query": "Make a black and white illustration of a delivery bike for the order page.",
+    "code": "def post(client, note):\n    body = note + '\\n'\n    return client.post('/orders', data=body.encode(), headers={'Content-Length':str(len(body))})",
+    "relevant": []
+  },
+  {
+    "query": "A customer picked a bucket size of 0 seconds and the chart invented a date in 1970. Handle that setting explicitly when snapping sensor times to the grid.",
+    "code": "def bucket(stamp, seconds):\n    return stamp.round(f'{seconds}s')",
+    "relevant": [
+      "time.zero"
+    ]
+  },
+  {
+    "query": "A rejected first bid still makes the auction leaderboard appear in the key browser with no scores. Keep the key absent if that first add fails.",
+    "code": "def bid(store, auction, bidder, score):\n    return store.zadd(auction, {bidder:score})",
+    "relevant": [
+      "storage.residue"
+    ]
+  },
+  {
+    "query": "Replace the gavel icon with a trophy in the auction banner.",
+    "code": "def bid(store, auction, bidder, score):\n    return store.zadd(auction, {bidder:score})",
+    "relevant": []
+  },
+  {
+    "query": "Retire a shard host while customers keep reading carts. Once the machine is powered off, clients must find the new owner without a manual reconnect.",
+    "code": "def retire(cluster, host):\n    cluster.move_slots(host)\n    cluster.remove_node(host)\n    cluster.refresh()",
+    "relevant": [
+      "deployment.remove"
+    ]
+  },
+  {
+    "query": "The recorder stores time in whole seconds. Moving an event by one frame interval and undoing it should leave the original instant and timestamp unit intact.",
+    "code": "def nudge(timestamp, delta):\n    return timestamp + delta",
+    "relevant": [
+      "time.resolution"
+    ]
+  },
+  {
+    "query": "Suggest a shorter title for the recorder's getting started guide.",
+    "code": "def nudge(timestamp, delta):\n    return timestamp + delta",
+    "relevant": []
+  },
+  {
+    "query": "The pipe importer hangs if my scanner omits the trailing line break. Consume the last badge once and exit when the scanner closes.",
+    "code": "def scan(stdin, accept):\n    for line in iter(stdin.readline, ''):\n        accept(line.rstrip('\\n'))",
+    "relevant": [
+      "cli.eof"
+    ]
+  },
+  {
+    "query": "We allow Ops and ops as separate teams but searching for the latter returns both rosters. Make the team picker agree with opening a team directly.",
+    "code": "def members(groups, name):\n    return [g.members for g in groups if g.name.lower() == name.lower()]",
+    "relevant": [
+      "api.case"
+    ]
+  },
+  {
+    "query": "Write three icebreaker questions for our team retreat.",
+    "code": "def members(groups, name):\n    return [g.members for g in groups if g.name.lower() == name.lower()]",
+    "relevant": []
+  },
+  {
+    "query": "Our server prerender starts the recommendations carousel before hydration. Defer that idle callback until the browser takes over.",
+    "code": "def render(page, scheduler):\n    scheduler.on_idle(page.start_carousel)\n    return page.html()",
+    "relevant": [
+      "ui.ssr"
+    ]
+  },
+  {
+    "query": "Shipping and billing use the same address model. Make the downloaded API spec usable by an offline generator that follows local pointers for both fields.",
+    "code": "def invoice_schema(invoice):\n    return invoice.model_json_schema(ref_template='#/$defs/{model}')",
+    "relevant": [
+      "api.references"
+    ]
+  },
+  {
+    "query": "Translate the invoice thank-you message into Finnish.",
+    "code": "def invoice_schema(invoice):\n    return invoice.model_json_schema(ref_template='#/$defs/{model}')",
+    "relevant": []
+  },
+  {
+    "query": "In the plain text ledger dump, suppressing column titles still leaves an account label above the first transaction. Deliver just the fixed-width records.",
+    "code": "def ledger(frame):\n    frame.index.name = 'account'\n    return frame.to_string(header=False)",
+    "relevant": [
+      "export.headerless"
+    ]
+  },
+  {
+    "query": "The diagnostics command fails in cron when I send both streams to the null device. Keep its exit code consistent with writing the transcript to a file.",
+    "code": "def diagnose(stdout, stderr):\n    print('running', file=stderr)\n    print('ok', file=stdout)",
+    "relevant": [
+      "cli.redirect"
+    ]
+  },
+  {
+    "query": "Draft a short agenda for our monthly operations meeting.",
+    "code": "def diagnose(stdout, stderr):\n    print('running', file=stderr)\n    print('ok', file=stdout)",
+    "relevant": []
+  },
+  {
+    "query": "While the background thread refreshes service discovery, the routing table sometimes lists only half the healthy backends. Publish each snapshot in one step.",
+    "code": "def refresh(cache, registry):\n    cache.clear()\n    cache.update(registry.healthy())",
+    "relevant": [
+      "cache.parallel"
+    ]
+  },
+  {
+    "query": "In the saved job API, leaving options out should inherit workspace settings. Preserve explicit null, [] and {} as distinct choices when I fetch the job again.",
+    "code": "def save(payload, jobs):\n    jobs.put(options=payload.get('options') or jobs.defaults)",
+    "relevant": [
+      "api.null-default"
+    ]
+  },
+  {
+    "query": "Make the job editor's sidebar 40 pixels wider on desktop.",
+    "code": "def save(payload, jobs):\n    jobs.put(options=payload.get('options') or jobs.defaults)",
+    "relevant": []
+  },
+  {
+    "query": "Deleting a stylesheet while the dev server watches the project leaves an obsolete fingerprint in the asset map. Make incremental output agree with a fresh build.",
+    "code": "def rebuild(manifest, bundle):\n    manifest.update(bundle.assets())\n    bundle.publish(manifest)",
+    "relevant": [
+      "deployment.manifest"
+    ]
+  },
+  {
+    "query": "After losing a database pod, bring the StatefulSet back to three instances with the same ordinal and volume for the replacement.",
+    "code": "def reconcile(controller, statefulset):\n    for ordinal in range(statefulset.replicas):\n        controller.ensure_pod(ordinal, volume=statefulset.claim(ordinal))",
+    "relevant": [
+      "deployment.eviction"
+    ]
+  },
+  {
+    "query": "Choose a consistent color palette for the infrastructure slide deck.",
+    "code": "def reconcile(controller, statefulset):\n    for ordinal in range(statefulset.replicas):\n        controller.ensure_pod(ordinal, volume=statefulset.claim(ordinal))",
+    "relevant": []
+  },
+  {
+    "query": "If the socket drops halfway through an async publish, the next send on that pooled connection waits forever. Make sure the write mutex is available again.",
+    "code": "async def publish(pool, message):\n    async with pool.acquire() as conn:\n        async with conn.writer_lock:\n            await conn.send(message)",
+    "relevant": [
+      "queue.writer"
+    ]
+  }
+]
